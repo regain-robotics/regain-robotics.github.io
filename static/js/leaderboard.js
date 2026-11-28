@@ -341,24 +341,115 @@
   ];
 
   const fmt = (val, digits = 2) => (val === null || val === undefined ? '—' : Number(val).toFixed(digits));
-  const fmtSigned = val => (val === null || val === undefined ? '—' : `${val > 0 ? '+' : ''}${Number(val).toFixed(2)}`);
+  const fmtSigned = val => (val === null || val === undefined ? '—' : `${val > 0 ? '+' : val < 0 ? '−' : ''}${Math.abs(Number(val)).toFixed(2)}`);
 
-  function makeScoreCell(val, maxVal = 100) {
+  function makeScoreCell(val, mode = 'plain', baseline = 50, maxVal = 40) {
     const td = document.createElement('td');
     td.className = 'board-score';
     if (val === null || val === undefined) {
       td.textContent = '—';
       return td;
     }
-    const fill = document.createElement('span');
-    fill.className = 'score-fill';
-    fill.style.width = `${Math.min(100, Math.max(0, (Number(val) / maxVal) * 100))}%`;
-    fill.setAttribute('aria-hidden', 'true');
+    const wrap = document.createElement('span');
+    wrap.className = 'score-inline';
     const num = document.createElement('span');
-    num.className = 'score-number';
+    num.className = 'score-num';
     num.textContent = fmt(val);
-    td.append(fill, num);
+
+    if (mode === 'diverge') {
+      const rail = document.createElement('span');
+      rail.className = 'micro-diverge';
+      rail.setAttribute('aria-hidden', 'true');
+      rail.title = `Baseline: ${baseline}% (never-alarm)`;
+      const delta = Number(val) - baseline;
+      const pct = Math.min(50, Math.abs(delta) / 30 * 50);
+      const bar = document.createElement('i');
+      bar.className = delta >= 0 ? 'is-pos' : 'is-neg';
+      if (delta >= 0) {
+        bar.style.left = '50%';
+        bar.style.width = `${pct.toFixed(1)}%`;
+      } else {
+        bar.style.left = `${(50 - pct).toFixed(1)}%`;
+        bar.style.width = `${pct.toFixed(1)}%`;
+      }
+      rail.append(bar);
+      wrap.append(rail, num);
+    } else if (mode === 'threshold') {
+      const rail = document.createElement('span');
+      rail.className = 'micro-thresh';
+      rail.setAttribute('aria-hidden', 'true');
+      rail.title = `Baseline: ${baseline}% (source continuation)`;
+      const tick = document.createElement('span');
+      tick.className = 'micro-tick';
+      tick.style.left = `${Math.min(100, (baseline / maxVal) * 100).toFixed(1)}%`;
+      const bar = document.createElement('i');
+      bar.className = Number(val) > baseline ? 'is-above' : 'is-below';
+      bar.style.width = `${Math.min(100, Math.max(0, (Number(val) / maxVal) * 100)).toFixed(1)}%`;
+      rail.append(bar, tick);
+      wrap.append(rail, num);
+    } else {
+      wrap.append(num);
+    }
+    td.append(wrap);
     return td;
+  }
+
+  function makeSegGroup(label, options, initialVal, onChange) {
+    const wrap = document.createElement('div');
+    wrap.className = 'seg-wrap';
+    const lbl = document.createElement('span');
+    lbl.className = 'seg-label';
+    lbl.textContent = label;
+    const grp = document.createElement('div');
+    grp.className = 'seg-group';
+    grp.setAttribute('role', 'group');
+    grp.setAttribute('aria-label', label);
+    let current = initialVal;
+    const btns = options.map(([val, text]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'seg-btn';
+      b.dataset.val = val;
+      b.textContent = text;
+      b.setAttribute('aria-pressed', String(val === current));
+      b.addEventListener('click', () => {
+        if (current === val) return;
+        current = val;
+        btns.forEach(x => x.setAttribute('aria-pressed', String(x.dataset.val === current)));
+        onChange(current);
+      });
+      grp.append(b);
+      return b;
+    });
+    wrap.append(lbl, grp);
+    return { el: wrap, get value() { return current; } };
+  }
+
+  function buildSortableHeader(thead, cols, activeKey, activeDir, onSort) {
+    thead.innerHTML = '';
+    const tr = document.createElement('tr');
+    cols.forEach(col => {
+      const th = document.createElement('th');
+      th.scope = 'col';
+      if (!col.key) {
+        th.innerHTML = col.label;
+      } else {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'th-sort';
+        const isActive = activeKey === col.key;
+        if (isActive) {
+          btn.classList.add('is-sorted');
+          th.setAttribute('aria-sort', activeDir === 'asc' ? 'ascending' : 'descending');
+        }
+        const arrow = isActive ? (activeDir === 'asc' ? ' ↑' : ' ↓') : '';
+        btn.innerHTML = `${col.label}<span class="sort-arrow" aria-hidden="true">${arrow}</span>`;
+        btn.addEventListener('click', () => onSort(col.key, col.defaultDir || 'desc'));
+        th.append(btn);
+      }
+      tr.append(th);
+    });
+    thead.append(tr);
   }
 
   function makeDeltaBadgeCell(val) {
@@ -375,9 +466,67 @@
     return td;
   }
 
-  function makeCell(text) {
+  function fmtLatency(ms) {
+    if (ms === null || ms === undefined) return '—';
+    if (ms >= 1000) return `${(ms / 1000).toFixed(1)} s`;
+    if (ms >= 100) return `${Math.round(ms)} ms`;
+    return `${ms.toFixed(1)} ms`;
+  }
+
+  function makeLatencyCell(ms) {
+    const td = document.createElement('td');
+    if (ms === null || ms === undefined) {
+      td.textContent = '—';
+      return td;
+    }
+    const val = document.createElement('span');
+    const unit = document.createElement('span');
+    unit.className = 'cell-unit';
+    if (ms >= 1000) {
+      val.textContent = (ms / 1000).toFixed(1);
+      unit.textContent = ' s';
+      td.className = 'cell-lat-slow';
+    } else if (ms >= 100) {
+      val.textContent = String(Math.round(ms));
+      unit.textContent = ' ms';
+    } else {
+      val.textContent = ms.toFixed(1);
+      unit.textContent = ' ms';
+      td.className = 'cell-lat-fast';
+    }
+    td.append(val, unit);
+    return td;
+  }
+
+  function makeRatioCell(ratioStr) {
+    const td = document.createElement('td');
+    if (!ratioStr || !ratioStr.includes('/')) {
+      td.textContent = ratioStr || '—';
+      return td;
+    }
+    const [num, den] = ratioStr.split('/');
+    const sNum = document.createElement('span');
+    sNum.textContent = num;
+    const sDen = document.createElement('span');
+    sDen.className = 'cell-denom';
+    sDen.textContent = `/${den}`;
+    td.append(sNum, sDen);
+    return td;
+  }
+
+  function makeTagCell(text, variant = '') {
+    const td = document.createElement('td');
+    const tag = document.createElement('span');
+    tag.className = `table-tag${variant ? ' is-' + variant : ''}`;
+    tag.textContent = text;
+    td.append(tag);
+    return td;
+  }
+
+  function makeCell(text, className = '') {
     const td = document.createElement('td');
     td.textContent = text;
+    if (className) td.className = className;
     return td;
   }
 
@@ -459,88 +608,113 @@
     const panel = document.getElementById('board-detection');
     if (!panel) return;
     const intro = panel.querySelector('.board-intro');
-    const metricBadge = document.createElement('span');
-    metricBadge.className = 'board-metric';
-    metricBadge.innerHTML = 'Primary · TWA<sub>Δ</sub> (τ = 10 s)';
-    intro.append(metricBadge);
 
     const controls = document.createElement('div');
     controls.className = 'board-controls';
-    controls.innerHTML = `
-      <label>Cohort / View
-        <select aria-label="Detection view">
-          <option value="pooled">Pooled (1,500 sequences)</option>
-          <option value="clean">Clean cohort (1,000 sequences)</option>
-          <option value="random">Paired visual shift (500 pairs)</option>
-          <option value="domain">Domain breakdown (Clean TWAΔ)</option>
-        </select>
-      </label>
-      <label>Monitor family
-        <select aria-label="Detection family">
-          <option value="all">All families (23)</option>
-          <option value="lightweight">Lightweight monitors (9)</option>
-          <option value="vlm">Small-scale VLM monitors (8)</option>
-          <option value="api">API monitors (6)</option>
-        </select>
-      </label>
-      <label>Order
-        <select aria-label="Detection order">
-          <option value="grouped">Grouped by family (Paper Table II)</option>
-          <option value="twa">Primary TWAΔ ↓</option>
-          <option value="bacc">Episode bACC ↓</option>
-          <option value="latency">Fastest latency ↑</option>
-        </select>
-      </label>
-    `;
+    let sortKey = null;
+    let sortDir = 'desc';
+
+    const viewCtrl = makeSegGroup('View', [
+      ['pooled', 'Pooled (1,500)'],
+      ['clean', 'Clean (1,000)'],
+      ['random', 'Visual shift (500)'],
+      ['domain', 'Domains']
+    ], 'pooled', () => { sortKey = null; render(); });
+
+    const familyCtrl = makeSegGroup('Family', [
+      ['all', 'All (23)'],
+      ['lightweight', 'Lightweight'],
+      ['vlm', 'VLM'],
+      ['api', 'API']
+    ], 'all', render);
+
+    controls.append(viewCtrl.el, familyCtrl.el);
     intro.after(controls);
 
     const table = panel.querySelector('table');
     const thead = table.tHead;
     const tbody = table.tBodies[0];
-    const [viewSel, familySel, orderSel] = controls.querySelectorAll('select');
 
     const protocol = document.createElement('details');
     protocol.className = 'board-protocol';
-    protocol.innerHTML = `<summary>Evaluation details &amp; footnotes</summary><p>TWA<sub>Δ</sub> evaluates causal onset alignment at τ = 10 s on a 0–100% scale (a monitor that never alarms scores 50%). Pooled results span 1,500 sequences (750 failures, 750 successes); clean results span 1,000 rollouts; paired visual shift compares 500 matched clean/background-randomized pairs. † Denotes adaptation of FailSafe to a Qwen backbone. Domain breakdown reflects each domain's task and source-policy composition rather than an isolated domain-transfer effect.</p>`;
+    protocol.innerHTML = `<summary>Evaluation details &amp; footnotes</summary><p>TWA<sub>Δ</sub> evaluates causal onset alignment at τ = 10 s on a 0–100% scale (a monitor that never alarms scores 50%). Pooled results span 1,500 sequences (750 failures, 750 successes); clean results span 1,000 rollouts; paired visual shift compares 500 matched clean/background-randomized pairs. † Denotes adaptation of FailSafe to a Qwen backbone. Click any numeric column header to sort; click a third time to restore grouped order.</p>`;
     panel.append(protocol);
 
-    function render() {
-      const view = viewSel.value;
-      const family = familySel.value;
-      const order = orderSel.value;
-      orderSel.disabled = view === 'domain';
-
-      let rows = TRACK1_DATA.filter(item => family === 'all' || item.family === family);
-      if (view === 'domain') {
-        metricBadge.innerHTML = 'Domain TWA<sub>Δ</sub> (Clean 1,000)';
-        thead.innerHTML = '<tr><th scope="col">Monitor</th><th scope="col">ManiSkill (243)</th><th scope="col">RoboTwin (639)</th><th scope="col">RoboLab (118)</th><th scope="col">Clean Overall ↑</th></tr>';
-      } else if (view === 'random') {
-        metricBadge.innerHTML = 'Visual Shift · Δ TWA<sub>Δ</sub> (pp)';
-        thead.innerHTML = '<tr><th scope="col">Monitor</th><th scope="col">Clean TWA<sub>Δ</sub></th><th scope="col">Random TWA<sub>Δ</sub></th><th scope="col">Δ (pp)</th><th scope="col">Clean bACC</th><th scope="col">Random bACC</th></tr>';
-      } else if (view === 'clean') {
-        metricBadge.innerHTML = 'Primary · Clean TWA<sub>Δ</sub> (1,000)';
-        thead.innerHTML = '<tr><th scope="col">Monitor</th><th scope="col">TWA<sub>Δ</sub> (%) ↑</th><th scope="col">bACC (%) ↑</th><th scope="col">Recall (%)</th><th scope="col">TNR (%)</th><th scope="col">MAE (s) ↓</th><th scope="col">Latency (ms) ↓</th></tr>';
+    const onSort = (key, defaultDir) => {
+      if (sortKey !== key) {
+        sortKey = key;
+        sortDir = defaultDir;
+      } else if (sortDir === defaultDir) {
+        sortDir = defaultDir === 'desc' ? 'asc' : 'desc';
       } else {
-        metricBadge.innerHTML = 'Primary · Pooled TWA<sub>Δ</sub> (1,500)';
-        thead.innerHTML = '<tr><th scope="col">Monitor</th><th scope="col">TWA<sub>Δ</sub> (%) ↑</th><th scope="col">bACC (%) ↑</th><th scope="col">Recall (%)</th><th scope="col">FPR (%)</th><th scope="col">Latency (ms) ↓</th></tr>';
+        sortKey = null;
       }
+      render();
+    };
 
-      const sortMetric = item => {
-        if (order === 'bacc') return view === 'clean' ? item.clean.bacc : view === 'random' ? item.random.randBacc : item.pooled.bacc;
-        if (order === 'latency') return -item.pooled.lat;
-        return view === 'clean' ? item.clean.twa : view === 'random' ? item.random.randTwa : item.pooled.twa;
+    function getVal(item, view, key) {
+      if (view === 'domain') {
+        if (key === 'overall') return item.clean.twa;
+        return item.domains ? item.domains[key] : -Infinity;
+      }
+      if (view === 'random') return item.random[key];
+      if (view === 'clean') return item.clean[key];
+      return item.pooled[key];
+    }
+
+    function render() {
+      const view = viewCtrl.value;
+      const family = familyCtrl.value;
+      let rows = TRACK1_DATA.filter(item => family === 'all' || item.family === family);
+
+      const colsByView = {
+        domain: [
+          { label: 'Monitor' },
+          { label: 'ManiSkill (243)', key: 'ms' },
+          { label: 'RoboTwin (639)', key: 'rw' },
+          { label: 'RoboLab (118)', key: 'rl' },
+          { label: 'Clean Overall', key: 'overall' }
+        ],
+        random: [
+          { label: 'Monitor' },
+          { label: 'Clean TWA<sub>Δ</sub>', key: 'cleanTwa' },
+          { label: 'Random TWA<sub>Δ</sub>', key: 'randTwa' },
+          { label: 'Δ (pp)', key: 'delta' },
+          { label: 'Clean bACC', key: 'cleanBacc' },
+          { label: 'Random bACC', key: 'randBacc' }
+        ],
+        clean: [
+          { label: 'Monitor' },
+          { label: 'TWA<sub>Δ</sub> (%)', key: 'twa' },
+          { label: 'bACC (%)', key: 'bacc' },
+          { label: 'Recall (%)', key: 'recall' },
+          { label: 'TNR (%)', key: 'tnr' },
+          { label: 'MAE (s)', key: 'mae', defaultDir: 'asc' },
+          { label: 'Latency', key: 'lat', defaultDir: 'asc' }
+        ],
+        pooled: [
+          { label: 'Monitor' },
+          { label: 'TWA<sub>Δ</sub> (%)', key: 'twa' },
+          { label: 'bACC (%)', key: 'bacc' },
+          { label: 'Recall (%)', key: 'recall' },
+          { label: 'FPR (%)', key: 'fpr', defaultDir: 'asc' },
+          { label: 'Latency', key: 'lat', defaultDir: 'asc' }
+        ]
       };
+      const cols = colsByView[view];
+      buildSortableHeader(thead, cols, sortKey, sortDir, onSort);
 
-      if (order !== 'grouped' && view !== 'domain') {
-        rows = [...rows].sort((a, b) => sortMetric(b) - sortMetric(a));
+      if (sortKey) {
+        const mult = sortDir === 'asc' ? 1 : -1;
+        rows = [...rows].sort((a, b) => (getVal(a, view, sortKey) - getVal(b, view, sortKey)) * mult);
       }
 
       tbody.innerHTML = '';
-      const colSpan = thead.rows[0].cells.length;
+      const colSpan = cols.length;
       let lastGroup = '';
 
       rows.forEach((item, idx) => {
-        if ((order === 'grouped' || view === 'domain') && item.group !== lastGroup) {
+        if (!sortKey && item.group !== lastGroup) {
           lastGroup = item.group;
           const groupRow = document.createElement('tr');
           groupRow.className = 'method-group';
@@ -558,32 +732,34 @@
             makeCell(item.domains ? fmt(item.domains.ms) : '—'),
             makeCell(item.domains ? fmt(item.domains.rw) : '—'),
             makeCell(item.domains ? fmt(item.domains.rl) : '—'),
-            makeScoreCell(item.clean.twa)
+            makeScoreCell(item.clean.twa, 'diverge', 50)
           );
         } else if (view === 'random') {
           tr.append(
             makeCell(fmt(item.random.cleanTwa)),
-            makeScoreCell(item.random.randTwa),
+            makeScoreCell(item.random.randTwa, 'diverge', 50),
             makeDeltaBadgeCell(item.random.delta),
             makeCell(fmt(item.random.cleanBacc, 1)),
             makeCell(fmt(item.random.randBacc, 1))
           );
         } else if (view === 'clean') {
           tr.append(
-            makeScoreCell(item.clean.twa),
+            makeScoreCell(item.clean.twa, 'diverge', 50),
             makeCell(fmt(item.clean.bacc)),
             makeCell(fmt(item.clean.recall)),
             makeCell(fmt(item.clean.tnr)),
             makeCell(fmt(item.clean.mae)),
-            makeCell(fmt(item.clean.lat))
+            makeLatencyCell(item.clean.lat)
           );
         } else {
+          const sc = makeScoreCell(item.pooled.twa, 'diverge', 50);
+          if (item.pooled.twa >= 66.9) sc.classList.add('cell-best');
           tr.append(
-            makeScoreCell(item.pooled.twa),
-            makeCell(fmt(item.pooled.bacc)),
+            sc,
+            makeCell(fmt(item.pooled.bacc), item.pooled.bacc >= 85.3 ? 'cell-best' : ''),
             makeCell(fmt(item.pooled.recall)),
-            makeCell(fmt(item.pooled.fpr)),
-            makeCell(fmt(item.pooled.lat))
+            makeCell(fmt(item.pooled.fpr), item.pooled.fpr >= 80 ? 'cell-warn' : ''),
+            makeLatencyCell(item.pooled.lat)
           );
         }
 
@@ -593,7 +769,7 @@
             ['Pooled W10 (±10 s)', item.pooled.w10 === null ? 'Unavailable' : `${fmt(item.pooled.w10)}%`],
             ['Clean onset MAE', `${fmt(item.clean.mae)} s`],
             ['Visual shift Δ', `${fmtSigned(item.random.delta)} pp`],
-            ['Query latency', `${fmt(item.pooled.lat)} ms`]
+            ['Query latency', fmtLatency(item.pooled.lat)]
           ],
           ['Domain (Clean)', 'TWAΔ (%)'],
           item.domains
@@ -601,12 +777,11 @@
             : [['ManiSkill / RoboTwin / RoboLab', 'Not exported']],
           item.note
         );
-        const rankStr = order === 'grouped' || view === 'domain' ? '' : String(idx + 1).padStart(2, '0');
+        const rankStr = sortKey ? String(idx + 1).padStart(2, '0') : '';
         attachDetailToggle(tr, tbody, `det-t1-${idx}`, rankStr, item.name, detail, colSpan);
       });
     }
 
-    controls.addEventListener('change', render);
     render();
   }
 
@@ -615,59 +790,68 @@
     const panel = document.getElementById('board-recovery');
     if (!panel) return;
     const intro = panel.querySelector('.board-intro');
-    const metricBadge = document.createElement('span');
-    metricBadge.className = 'board-metric';
-    metricBadge.textContent = 'Primary · Task-macro Stage SR';
-    intro.append(metricBadge);
 
     const controls = document.createElement('div');
     controls.className = 'board-controls';
-    controls.innerHTML = `
-      <label>Cohort / View
-        <select aria-label="Recovery view">
-          <option value="common">Common cohort + Subsets (750 cases)</option>
-          <option value="visual">Paired visual variation (250 clean vs. randomized)</option>
-        </select>
-      </label>
-      <label>Sort common cohort
-        <select aria-label="Recovery sort">
-          <option value="overall">Overall Stage SR ↓</option>
-          <option value="vla">VLA Stage SR (N=351) ↓</option>
-          <option value="rdt">RDT Stage SR (N=185) ↓</option>
-          <option value="wam">WAM Stage SR (N=214) ↓</option>
-        </select>
-      </label>
-    `;
+    let sortKey = 'overall';
+    let sortDir = 'desc';
+
+    const viewCtrl = makeSegGroup('View', [
+      ['common', 'Common + Subsets (750)'],
+      ['visual', 'Visual shift (250 pairs)']
+    ], 'common', v => {
+      sortKey = v === 'visual' ? 'clean' : 'overall';
+      sortDir = 'desc';
+      render();
+    });
+    controls.append(viewCtrl.el);
     intro.after(controls);
 
     const table = panel.querySelector('table');
     const thead = table.tHead;
     const tbody = table.tBodies[0];
-    const [viewSel, sortSel] = controls.querySelectorAll('select');
 
     const protocol = document.createElement('details');
     protocol.className = 'board-protocol';
-    protocol.innerHTML = `<summary>Evaluation details &amp; footnotes</summary><p>Task-macro Stage SR weights all 33 platform/tasks equally (the overall score is not the unweighted mean of the three source-family columns). Clean cohort contains 500 parent failures and 250 paired background-randomized variants. Subset and partial rows (ReCoVLA MS subset, BGR critics, MiniMax-H3 + IDM partial) cover non-identical case pools and are separated from the 7-method common comparison. Wall time is omitted because timing boundaries differ across exports.</p>`;
+    protocol.innerHTML = `<summary>Evaluation details &amp; footnotes</summary><p>Task-macro Stage SR weights all 33 platform/tasks equally (the overall score is not the unweighted mean of the three source-family columns). Clean cohort contains 500 parent failures and 250 paired background-randomized variants. Subset and partial rows cover non-identical case pools and are separated from the 7-method common comparison. Click any numeric column header to sort.</p>`;
     panel.append(protocol);
 
+    const onSort = (key, defaultDir) => {
+      if (sortKey === key) {
+        sortDir = sortDir === 'desc' ? 'asc' : 'desc';
+      } else {
+        sortKey = key;
+        sortDir = defaultDir;
+      }
+      render();
+    };
+
     function render() {
-      const view = viewSel.value;
-      const sortKey = sortSel.value;
-      sortSel.disabled = view === 'visual';
+      const view = viewCtrl.value;
       tbody.innerHTML = '';
+      const mult = sortDir === 'asc' ? 1 : -1;
 
       if (view === 'visual') {
-        metricBadge.textContent = 'Paired Visual Shift · 250 parents';
-        thead.innerHTML = '<tr><th scope="col">Method</th><th scope="col">Clean SR (%)</th><th scope="col">Randomized SR (%)</th><th scope="col">Δ (pp)</th><th scope="col">Clean / 250</th><th scope="col">Randomized / 250</th></tr>';
-        const colSpan = 6;
-        TRACK2_DATA.filter(d => d.cohort === 'common').forEach((item, idx) => {
+        const cols = [
+          { label: 'Method' },
+          { label: 'Clean SR (%)', key: 'clean' },
+          { label: 'Randomized SR (%)', key: 'rand' },
+          { label: 'Δ (pp)', key: 'delta' },
+          { label: 'Clean / 250' },
+          { label: 'Randomized / 250' }
+        ];
+        buildSortableHeader(thead, cols, sortKey, sortDir, onSort);
+        const rows = [...TRACK2_DATA.filter(d => d.cohort === 'common')].sort(
+          (a, b) => (a.visual[sortKey] - b.visual[sortKey]) * mult
+        );
+        rows.forEach((item, idx) => {
           const tr = document.createElement('tr');
           tr.append(
-            makeScoreCell(item.visual.clean, 50),
-            makeScoreCell(item.visual.rand, 50),
+            makeScoreCell(item.visual.clean),
+            makeScoreCell(item.visual.rand),
             makeDeltaBadgeCell(item.visual.delta),
-            makeCell(item.visual.cleanRatio),
-            makeCell(item.visual.randRatio)
+            makeRatioCell(item.visual.cleanRatio),
+            makeRatioCell(item.visual.randRatio)
           );
           const detail = buildDetailBlock(
             'Common cohort · Paired visual shift (250 clean vs. 250 randomized)',
@@ -681,16 +865,23 @@
             [['VLA (N=351)', fmt(item.vla)], ['RDT (N=185)', fmt(item.rdt)], ['WAM (N=214)', fmt(item.wam)]],
             `${item.access}. ${item.resumption}.`
           );
-          attachDetailToggle(tr, tbody, `det-t2-v-${idx}`, String(idx + 1).padStart(2, '0'), item.name, detail, colSpan);
+          attachDetailToggle(tr, tbody, `det-t2-v-${idx}`, String(idx + 1).padStart(2, '0'), item.name, detail, 6);
         });
         return;
       }
 
-      metricBadge.textContent = 'Primary · Task-macro Stage SR';
-      thead.innerHTML = '<tr><th scope="col">Method</th><th scope="col">Overall Stage SR (%) ↑</th><th scope="col">VLA (N=351)</th><th scope="col">RDT (N=185)</th><th scope="col">WAM (N=214)</th><th scope="col">Success / n</th></tr>';
+      const cols = [
+        { label: 'Method' },
+        { label: 'Overall Stage SR (%)', key: 'overall' },
+        { label: 'VLA (N=351)', key: 'vla' },
+        { label: 'RDT (N=185)', key: 'rdt' },
+        { label: 'WAM (N=214)', key: 'wam' },
+        { label: 'Success / n' }
+      ];
+      buildSortableHeader(thead, cols, sortKey, sortDir, onSort);
       const colSpan = 6;
 
-      const common = [...TRACK2_DATA.filter(d => d.cohort === 'common')].sort((a, b) => b[sortKey] - a[sortKey]);
+      const common = [...TRACK2_DATA.filter(d => d.cohort === 'common')].sort((a, b) => (a[sortKey] - b[sortKey]) * mult);
       const subsets = TRACK2_DATA.filter(d => d.cohort === 'subset');
 
       const addGroup = label => {
@@ -705,14 +896,21 @@
       };
 
       addGroup('Common cohort · 750 cases (500 clean, 250 randomized) · 33 platform/tasks');
+      const maxOverall = Math.max(...common.map(d => d.overall));
+      const maxVla = Math.max(...common.map(d => d.vla));
+      const maxRdt = Math.max(...common.map(d => d.rdt));
+      const maxWam = Math.max(...common.map(d => d.wam));
       common.forEach((item, idx) => {
         const tr = document.createElement('tr');
+        if (item.name === 'Source-policy continuation') tr.classList.add('row-baseline');
+        const sc = makeScoreCell(item.overall, 'threshold', 13.14, 40);
+        if (item.overall === maxOverall) sc.classList.add('cell-best');
         tr.append(
-          makeScoreCell(item.overall, 50),
-          makeCell(fmt(item.vla)),
-          makeCell(fmt(item.rdt)),
-          makeCell(fmt(item.wam)),
-          makeCell(item.ratio)
+          sc,
+          makeCell(fmt(item.vla), item.vla === maxVla ? 'cell-best' : ''),
+          makeCell(fmt(item.rdt), item.rdt === maxRdt ? 'cell-best' : ''),
+          makeCell(fmt(item.wam), item.wam === maxWam ? 'cell-best' : ''),
+          makeRatioCell(item.ratio)
         );
         const detail = buildDetailBlock(
           'Common cohort (750 cases · 10,000 parent-bootstrap replicates)',
@@ -733,11 +931,11 @@
       subsets.forEach((item, idx) => {
         const tr = document.createElement('tr');
         tr.append(
-          makeScoreCell(item.overall, 50),
+          makeScoreCell(item.overall),
           makeCell(fmt(item.vla)),
           makeCell(fmt(item.rdt)),
           makeCell(fmt(item.wam)),
-          makeCell(item.ratio)
+          makeRatioCell(item.ratio)
         );
         const detail = buildDetailBlock(
           'Subset / partial evaluation (not ranked against 750-case cohort)',
@@ -755,7 +953,6 @@
       });
     }
 
-    controls.addEventListener('change', render);
     render();
   }
 
@@ -764,47 +961,72 @@
     const panel = document.getElementById('board-rescue');
     if (!panel) return;
     const intro = panel.querySelector('.board-intro');
-    const metricBadge = document.createElement('span');
-    metricBadge.className = 'board-metric';
-    metricBadge.textContent = 'Primary · Net gain ΔSR (pp)';
-    intro.append(metricBadge);
 
     const controls = document.createElement('div');
     controls.className = 'board-controls';
-    controls.innerHTML = `
-      <label>Platform
-        <select aria-label="Rescue platform">
-          <option value="all">All platforms</option>
-          <option value="RoboTwin">RoboTwin (RW)</option>
-          <option value="ManiSkill">ManiSkill (MS)</option>
-        </select>
-      </label>
-      <label>Source family
-        <select aria-label="Rescue source family">
-          <option value="all">All families</option>
-          <option value="VLA">VLA</option>
-          <option value="RDT">RDT</option>
-          <option value="WAM">WAM</option>
-        </select>
-      </label>
-    `;
+    let sortKey = null;
+    let sortDir = 'desc';
+
+    const platCtrl = makeSegGroup('Platform', [
+      ['all', 'All'],
+      ['RoboTwin', 'RoboTwin'],
+      ['ManiSkill', 'ManiSkill']
+    ], 'all', render);
+
+    const srcCtrl = makeSegGroup('Source', [
+      ['all', 'All'],
+      ['VLA', 'VLA'],
+      ['RDT', 'RDT'],
+      ['WAM', 'WAM']
+    ], 'all', render);
+
+    controls.append(platCtrl.el, srcCtrl.el);
     intro.after(controls);
 
     const table = panel.querySelector('table');
+    const thead = table.tHead;
     const tbody = table.tBodies[0];
-    const [platformSel, sourceSel] = controls.querySelectorAll('select');
 
     const protocol = document.createElement('details');
     protocol.className = 'board-protocol';
-    protocol.innerHTML = `<summary>Evaluation details &amp; footnotes</summary><p>Each system uses its own matched OFF baseline from the frozen 300-scenario challenge pool; compatible subsets and source checkpoints differ across rows, so rows are not ranked against a shared denominator. R counts rescued OFF failures; H counts disrupted OFF successes; ΔSR = ON SR − OFF SR = (R − H) / n in percentage points. * VLA-Corrector (all-phase) retains 3 unresolved initial-identity admission holds (169/172 scored).</p>`;
+    protocol.innerHTML = `<summary>Evaluation details &amp; footnotes</summary><p>Each system uses its own matched OFF baseline from the frozen 300-scenario challenge pool; compatible subsets and source checkpoints differ across rows, so rows are not ranked against a shared denominator. R counts rescued OFF failures; H counts disrupted OFF successes; ΔSR = ON SR − OFF SR = (R − H) / n in percentage points. Click any numeric column header to sort.</p>`;
     panel.append(protocol);
 
+    const onSort = (key, defaultDir) => {
+      if (sortKey !== key) {
+        sortKey = key;
+        sortDir = defaultDir;
+      } else if (sortDir === defaultDir) {
+        sortDir = defaultDir === 'desc' ? 'asc' : 'desc';
+      } else {
+        sortKey = null;
+      }
+      render();
+    };
+
+    const cols = [
+      { label: 'System' },
+      { label: 'Source' },
+      { label: 'Platform' },
+      { label: 'n / N' },
+      { label: 'OFF SR', key: 'off' },
+      { label: 'ON SR', key: 'on' },
+      { label: 'R', key: 'rescue' },
+      { label: 'H', key: 'harm', defaultDir: 'asc' },
+      { label: 'ΔSR (pp)', key: 'delta' }
+    ];
+
     function render() {
-      const plat = platformSel.value;
-      const src = sourceSel.value;
-      const filtered = TRACK3_DATA.filter(
+      const plat = platCtrl.value;
+      const src = srcCtrl.value;
+      buildSortableHeader(thead, cols, sortKey, sortDir, onSort);
+      let filtered = TRACK3_DATA.filter(
         d => (plat === 'all' || d.platform === plat) && (src === 'all' || d.source === src)
       );
+      if (sortKey) {
+        const mult = sortDir === 'asc' ? 1 : -1;
+        filtered = [...filtered].sort((a, b) => (a[sortKey] - b[sortKey]) * mult);
+      }
       tbody.innerHTML = '';
       const colSpan = 9;
 
@@ -822,13 +1044,13 @@
       filtered.forEach((item, idx) => {
         const tr = document.createElement('tr');
         tr.append(
-          makeCell(item.source),
-          makeCell(item.platform),
-          makeCell(item.ratio),
+          makeTagCell(item.source, item.source.toLowerCase()),
+          makeTagCell(item.platform, 'plat'),
+          makeRatioCell(item.ratio),
           makeCell(fmt(item.off)),
           makeCell(fmt(item.on)),
-          makeCell(String(item.rescue)),
-          makeCell(String(item.harm)),
+          makeCell(String(item.rescue), item.rescue > 0 ? 'cell-rescue' : 'cell-zero'),
+          makeCell(String(item.harm), item.harm > 0 ? 'cell-harm' : 'cell-zero'),
           makeDeltaBadgeCell(item.delta)
         );
         const detail = buildDetailBlock(
@@ -847,7 +1069,6 @@
       });
     }
 
-    controls.addEventListener('change', render);
     render();
   }
 

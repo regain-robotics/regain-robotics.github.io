@@ -23,8 +23,10 @@
   --rrw-media-center: #242b41;
   --rrw-media-edge: #13151c;
 }
-#recovery .section-heading { margin-bottom: 36px; }
-.rrw-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); align-items: start; gap: 40px; max-width: 1200px; margin-inline: auto; }
+#recovery .section-heading { margin-bottom: 24px; }
+.rrw-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); align-items: start; gap: 36px; max-width: 1200px; margin-inline: auto; }
+.rrw-coverage.is-fullwidth { max-width: 1200px; margin: 22px auto 0; padding: 14px 20px; border: 1px solid var(--rrw-border); border-radius: 12px; background: var(--surface); }
+.rrw-coverage.is-fullwidth .rrw-cov-legend { display: flex; flex-wrap: wrap; gap: 6px 20px; justify-content: space-between; margin-top: 8px; }
 .rrw-chart { grid-column: 1; grid-row: 1; width: 100%; max-width: none; margin: 0; min-width: 0; padding: 0; border: 0; background: transparent; }
 .rrw-panel-heading { text-align: center; }
 .rrw-panel-heading h3 { font-size: 22px; }
@@ -74,9 +76,9 @@
 .rrw-radar {
   position: relative;
   width: 100%;
-  max-width: 520px;
-  height: clamp(330px, 31vw, 396px);
-  margin: 10px auto 0;
+  max-width: 500px;
+  height: clamp(280px, 25vw, 336px);
+  margin: 6px auto 0;
 }
 .rrw-svg, .rrw-axis-labels { position: absolute; inset: 0; width: 100%; height: 100%; }
 .rrw-gridline, .rrw-spoke { fill: none; stroke: var(--rrw-grid); stroke-width: 1; }

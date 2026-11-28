@@ -36,23 +36,23 @@
     // Exact failure_frame-sliced Y-branch rollouts (7 capabilities x 3 platforms).
     const YBRANCH_META = {
       '0:maniskill': { task: 'LiftPegUpright', tStar: 3.1 },
-      '0:robotwin':  { task: 'place shoe', tStar: 54.5 },
+      '0:robotwin':  { task: 'open microwave', tStar: 22.9 },
       '0:robolab':   { task: 'ClampInRightBin', tStar: 15.3 },
       '1:maniskill': { task: 'PegInsertionSide', tStar: 7.3 },
       '1:robotwin':  { task: 'move pillbottle pad', tStar: 46.2 },
       '1:robolab':   { task: 'FoodPacking1Cans', tStar: 15.9 },
-      '2:maniskill': { task: 'PokeCube', tStar: 1.7 },
+      '2:maniskill': { task: 'PullCubeTool', tStar: 9.8 },
       '2:robotwin':  { task: 'place bread basket', tStar: 28.2 },
       '2:robolab':   { task: 'BananaThenRubiksCube', tStar: 13.5 },
-      '3:maniskill': { task: 'PickCube', tStar: 3.5 },
+      '3:maniskill': { task: 'PickCube', tStar: 3.3 },
       '3:robotwin':  { task: 'place bread skillet', tStar: 47.3 },
       '3:robolab':   { task: 'MustardInRightBin', tStar: 8.1 },
       '4:maniskill': { task: 'StackPyramid', tStar: 9.5 },
-      '4:robotwin':  { task: 'place a2b left', tStar: 60.2 },
+      '4:robotwin':  { task: 'stack blocks three', tStar: 23.4 },
       '4:robolab':   { task: 'ClampInRightBin', tStar: 6.7 },
-      '5:robotwin':  { task: 'open laptop', tStar: 14.3 },
-      '6:maniskill': { task: 'PushCube', tStar: 2.3 },
-      '6:robotwin':  { task: 'turn switch', tStar: 11.6 }
+      '5:robotwin':  { task: 'lift pot', tStar: 32.9 },
+      '6:maniskill': { task: 'StackCube', tStar: 6.0 },
+      '6:robotwin':  { task: 'beat block hammer', tStar: 34.4 }
     };
 
     let selectedPlatform = 'maniskill';
@@ -167,7 +167,7 @@
         btn.setAttribute('aria-pressed', String(hasCase && btn.dataset.platform === selectedPlatform));
       });
 
-      const v = '2';
+      const v = '3';
       const urls = {
         prefix: `static/videos/recovery/ax${selectedAxis}_${selectedPlatform}_prefix.mp4?v=${v}`,
         original: `static/videos/recovery/ax${selectedAxis}_${selectedPlatform}_orig.mp4?v=${v}`,

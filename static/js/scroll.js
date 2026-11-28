@@ -3,6 +3,19 @@
   const root = document.documentElement;
   const hero = document.querySelector('.hero');
   const heroCopy = document.querySelector('.hero-copy');
+  const heroH1 = heroCopy.querySelector('h1');
+  const heroTitle = heroCopy.querySelector('.hero-title');
+  const hyCanvas = document.querySelector('.hero-y-canvas');
+  const hyPocket = document.querySelector('[data-hy-pocket]');
+  const hyArcTop = document.querySelector('[data-hy-arc-top]');
+  const hyArcBot = document.querySelector('[data-hy-arc-bot]');
+  const hyLabelPrefix = document.querySelector('[data-hy-label-prefix]');
+  const hyPrefixGrad = document.querySelector('#hy-prefix');
+  const hyBranchGrad = document.querySelector('#hy-branch');
+  const hyPrefix = document.querySelector('[data-hy-prefix]');
+  const hyNode = document.querySelector('[data-hy-node]');
+  const hyUppers = [...document.querySelectorAll('[data-hy-upper]')];
+  const hyLowers = [...document.querySelectorAll('[data-hy-lower]')];
   const heroTheme = document.querySelector('.hero-theme-toggle');
   const topbar = document.querySelector('.topbar');
   const teaser = document.querySelector('#teaser');
@@ -10,10 +23,20 @@
   const overview = document.querySelector('#overview');
   let teaserStop = 0;
   let overviewStop = 0;
+  let copyDocCenterY = 0;
+  let coreDocCenterY = 0;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let morphFrame = 0;
   let heroHeight = 0;
   let currentScroll = scrollY;
+  function documentTop(el) {
+    let top = 0, node = el;
+    while (node) { top += node.offsetTop; node = node.offsetParent; }
+    return top;
+  }
+  function documentCenterY(el) {
+    return documentTop(el) + el.offsetHeight / 2;
+  }
   function drawMorph(time = 0) {
     morphFrame = 0;
     const mobile = innerWidth <= 600;
@@ -27,32 +50,109 @@
     const progress = reducedMotion.matches ? (raw >= .5 ? 1 : 0) : raw * raw * raw * (raw * (raw * 6 - 15) + 10);
     const teaserProgress = Math.max(0, Math.min(1, scrollY / Math.max(1, teaserStop)));
     teaserVideo.style.setProperty('--teaser-scale', reducedMotion.matches ? 1 : .84 + .16 * (teaserProgress * teaserProgress * (3 - 2 * teaserProgress)));
-    const finalWidth = Math.min(innerWidth - 2 * inset, 1200);
-    const lerp = (start, end) => start + (end - start) * progress;
-    root.style.setProperty('--shell-top', lerp(inset, mobile ? 12 : 16) + 'px');
-    root.style.setProperty('--shell-left', lerp(inset, (innerWidth - finalWidth) / 2) + 'px');
-    root.style.setProperty('--shell-width', lerp(innerWidth - 2 * inset, finalWidth) + 'px');
-    root.style.setProperty('--shell-height', lerp(heroHeight, navHeight) + 'px');
-    root.style.setProperty('--shell-radius', lerp(mobile ? 14 : 20, mobile ? 16 : 18) + 'px');
+    const vw = root.clientWidth || innerWidth;
+    const finalWidth = Math.min(vw - 2 * inset, 1200);
+    const smooth = t => { const c = Math.max(0, Math.min(1, t)); return c * c * (3 - 2 * c); };
+    // Two-stage choreography:
+    // Stage 1 (progress 0 -> 0.36): Right-hand Y-pocket sweeps LEFT & opens outward to fill 100% of the screen.
+    // Stage 2 (progress 0.36 -> 1.00): Full-screen frame contracts into the floating navbar strip while light page exterior appears around it.
+    const expand = reducedMotion.matches ? (progress >= .25 ? 1 : 0) : smooth(progress / .36);
+    const collapse = reducedMotion.matches ? (progress >= .5 ? 1 : 0) : smooth((progress - .36) / .64);
+    const lerp = (start, end, t) => start + (end - start) * t;
+    const shellTopPx = lerp(0, mobile ? 12 : 16, collapse);
+    const shellLeftPx = lerp(0, (vw - finalWidth) / 2, collapse);
+    const shellWidthPx = lerp(vw, finalWidth, collapse);
+    const shellHeightPx = lerp(heroHeight, navHeight, collapse);
+    root.style.setProperty('--shell-top', shellTopPx + 'px');
+    root.style.setProperty('--shell-left', shellLeftPx + 'px');
+    root.style.setProperty('--shell-width', shellWidthPx + 'px');
+    root.style.setProperty('--shell-height', shellHeightPx + 'px');
+    root.style.setProperty('--shell-radius', lerp(0, mobile ? 16 : 18, collapse) + 'px');
     root.style.setProperty('--nav-height', navHeight + 'px');
-    root.style.setProperty('--copy-opacity', Math.max(0, 1 - progress * 1.8));
-    root.style.setProperty('--copy-shift', (reducedMotion.matches ? 0 : currentScroll * .4) + 'px');
+
+    // 1:1 pixel-space Y-pocket geometry
+    const W = Math.max(1, shellWidthPx);
+    const H = Math.max(1, shellHeightPx);
+    const midY = H / 2;
+    const copyBaseHalfH = heroCopy.offsetHeight / 2;
+    const minClearHalf = copyBaseHalfH + Math.min(44, Math.max(22, heroHeight * .045));
+    const openHalf = Math.min(heroHeight * .44, Math.max(heroHeight * (298 / 860), minClearHalf));
+    // Stage 1 opens halfGap from openHalf -> H/2 (full-bleed); Stage 2 keeps the video filling the entire contracting shell (light page exterior!)
+    const halfGap = collapse <= 0 ? lerp(openHalf, midY, expand) : midY;
+    const nx = lerp(W * (300 / 1440), -56, expand);
+    const bx = lerp(W * (410 / 1440), -28, expand);
+    const fx = lerp(W * (600 / 1440), 0, expand);
+    const yUp = midY - halfGap;
+    const yLo = midY + halfGap;
+    const cyUp = midY - halfGap * .705;
+    const cyLo = midY + halfGap * .705;
+    if (hyCanvas) hyCanvas.setAttribute('viewBox', `0 0 ${W.toFixed(1)} ${H.toFixed(1)}`);
+    if (hyPrefixGrad) hyPrefixGrad.setAttribute('x2', Math.max(1, nx).toFixed(1));
+    if (hyBranchGrad) {
+      hyBranchGrad.setAttribute('x1', Math.max(0, nx).toFixed(1));
+      hyBranchGrad.setAttribute('x2', W.toFixed(1));
+    }
+    if (hyPrefix) hyPrefix.setAttribute('d', nx > 0 ? `M 0 ${midY.toFixed(1)} H ${nx.toFixed(1)}` : `M 0 ${midY.toFixed(1)} H 0`);
+    if (hyPocket) {
+      hyPocket.setAttribute('d', `M ${nx.toFixed(1)} ${midY.toFixed(1)} C ${nx.toFixed(1)} ${cyUp.toFixed(1)}, ${bx.toFixed(1)} ${yUp.toFixed(1)}, ${fx.toFixed(1)} ${yUp.toFixed(1)} H ${W.toFixed(1)} V ${yLo.toFixed(1)} H ${fx.toFixed(1)} C ${bx.toFixed(1)} ${yLo.toFixed(1)}, ${nx.toFixed(1)} ${cyLo.toFixed(1)}, ${nx.toFixed(1)} ${midY.toFixed(1)} Z`);
+    }
+    if (hyArcTop) {
+      hyArcTop.setAttribute('d', `M ${nx.toFixed(1)} ${(midY - 16).toFixed(1)} C ${nx.toFixed(1)} ${(cyUp - 16).toFixed(1)}, ${bx.toFixed(1)} ${(yUp - 16).toFixed(1)}, ${fx.toFixed(1)} ${(yUp - 16).toFixed(1)} H ${W.toFixed(1)}`);
+    }
+    if (hyArcBot) {
+      hyArcBot.setAttribute('d', `M ${nx.toFixed(1)} ${(midY + 22).toFixed(1)} C ${nx.toFixed(1)} ${(cyLo + 22).toFixed(1)}, ${bx.toFixed(1)} ${(yLo + 22).toFixed(1)}, ${fx.toFixed(1)} ${(yLo + 22).toFixed(1)} H ${W.toFixed(1)}`);
+    }
+    if (hyLabelPrefix) {
+      hyLabelPrefix.setAttribute('x', (nx - 48).toFixed(1));
+      hyLabelPrefix.setAttribute('y', (midY - 14).toFixed(1));
+    }
+    if (hyNode) {
+      hyNode.setAttribute('transform', `translate(${nx.toFixed(1)}, ${midY.toFixed(1)})`);
+      hyNode.style.opacity = Math.max(0, 1 - smooth((expand - .25) / .55)).toFixed(3);
+    }
+    const dUp = `M ${nx.toFixed(1)} ${midY.toFixed(1)} C ${nx.toFixed(1)} ${cyUp.toFixed(1)}, ${bx.toFixed(1)} ${yUp.toFixed(1)}, ${fx.toFixed(1)} ${yUp.toFixed(1)} H ${W.toFixed(1)}`;
+    const dLo = `M ${nx.toFixed(1)} ${midY.toFixed(1)} C ${nx.toFixed(1)} ${cyLo.toFixed(1)}, ${bx.toFixed(1)} ${yLo.toFixed(1)}, ${fx.toFixed(1)} ${yLo.toFixed(1)} H ${W.toFixed(1)}`;
+    hyUppers.forEach(p => p.setAttribute('d', dUp));
+    hyLowers.forEach(p => p.setAttribute('d', dLo));
+
+    // Hero-copy glides smoothly from right-pocket center -> true screen center during Stage 1,
+    // then scales down & fades cleanly as the entire shell contracts into the light floating navbar in Stage 2!
+    const desktopRightShift = innerWidth > 900 ? Math.min(220, W * .15) : 0;
+    const copyOffsetX = desktopRightShift * (1 - expand);
+    const fitMargin = Math.min(32, midY * .14);
+    const fitScale = Math.min(1, Math.max(0, (midY - fitMargin) / Math.max(1, copyBaseHalfH)));
+    const unitScale = collapse <= 0 ? 1 : Math.max(0.28, Math.min(fitScale, 1 - collapse * .42));
+    const copyFade = collapse <= 0 ? 1 : 1 - smooth((collapse - .08) / .48);
+
+    root.style.setProperty('--copy-offset-x', copyOffsetX.toFixed(2) + 'px');
+    root.style.setProperty('--copy-shift', '0px');
+    root.style.setProperty('--copy-scale-x', unitScale.toFixed(4));
+    root.style.setProperty('--copy-scale-y', unitScale.toFixed(4));
+    root.style.setProperty('--copy-blur', (collapse <= 0 ? 0 : smooth(collapse / .65) * 2.4).toFixed(2) + 'px');
+    root.style.setProperty('--copy-opacity', copyFade.toFixed(3));
+    root.style.setProperty('--hy-label-opacity', Math.max(0, 1 - smooth((expand - .20) / .55)).toFixed(3));
+    root.style.setProperty('--cue-opacity', Math.max(0, 1 - expand * 2.2).toFixed(3));
+    root.style.setProperty('--y-opacity', Math.max(0, 1 - smooth((expand - .65) / .35)).toFixed(3));
     root.toggleAttribute('data-edge-ready',scrollY <= 1);
-    root.style.setProperty('--media-opacity', Math.max(0, 1 - progress * 1.6));
-    root.style.setProperty('--nav-opacity', Math.max(0, Math.min(1, (progress - .62) / .38)));
-    const glass = Math.max(0, Math.min(1, (progress - .7) / .3));
+    root.style.setProperty('--media-opacity', Math.max(0, 1 - smooth((collapse - .38) / .42)).toFixed(3));
+    root.style.setProperty('--nav-opacity', Math.max(0, Math.min(1, (collapse - .58) / .42)));
+    const glass = Math.max(0, Math.min(1, (collapse - .66) / .34));
     root.style.setProperty('--shell-alpha', 1 - glass * .5);
     root.style.setProperty('--glass-blur', (glass * 8).toFixed(2) + 'px');
-    topbar.inert = progress < .72;
-    topbar.setAttribute('aria-hidden', String(progress < .72));
-    heroCopy.inert = progress > .55;
-    if (heroTheme) heroTheme.inert = progress > .55;
+    topbar.inert = collapse < .72;
+    topbar.setAttribute('aria-hidden', String(collapse < .72));
+    heroCopy.inert = collapse > .45;
+    if (heroTheme) heroTheme.inert = collapse > .45;
   }
   function queueMorph() {
     if (!morphFrame) morphFrame = requestAnimationFrame(drawMorph);
   }
   function measureMorph() {
     heroHeight = hero.offsetHeight;
+    copyDocCenterY = documentCenterY(heroCopy);
+    coreDocCenterY = (heroH1 && heroTitle)
+      ? (documentTop(heroH1) + documentTop(heroTitle) + heroTitle.offsetHeight) / 2
+      : copyDocCenterY;
     const navBottom = innerWidth <= 600 ? 68 : 80;
     const rect = teaserVideo.getBoundingClientRect();
     teaserStop = Math.max(0, scrollY + rect.top + rect.height / 2 - (innerHeight + navBottom) / 2);

@@ -166,22 +166,30 @@
       const activeIdx = progress < 1 / 3 ? 0 : progress < 2 / 3 ? 1 : 2;
       spineSteps.forEach((step, i) => step.classList.toggle('is-active', i === activeIdx));
 
-      // Crossfade envelope across the 3 thirds with gentle 10px vertical drift
-      const fade = 0.055;
+      // Non-overlapping fade-out -> brief breath -> fade-in across the 3 thirds
+      const fadeOutSpan = 0.042;
+      const gap = 0.006;
+      const fadeInSpan = 0.042;
       actPairs.forEach((pair, i) => {
         const s = i / 3;
         const e = (i + 1) / 3;
         let op = 0;
         let dy = 0;
-        if (progress >= s - fade && progress <= e + fade) {
-          if (i > 0 && progress < s + fade) {
-            const k = smooth(subProgress(progress, s - fade, s + fade));
+        if (progress >= s && progress <= e) {
+          if (i > 0 && progress < s + gap) {
+            op = 0;
+            dy = 12;
+          } else if (i > 0 && progress < s + gap + fadeInSpan) {
+            const k = smooth(subProgress(progress, s + gap, s + gap + fadeInSpan));
             op = k;
-            dy = lerp(10, 0, k);
-          } else if (i < 2 && progress > e - fade) {
-            const k = smooth(subProgress(progress, e - fade, e + fade));
+            dy = lerp(12, 0, k);
+          } else if (i < 2 && progress > e - gap) {
+            op = 0;
+            dy = -12;
+          } else if (i < 2 && progress > e - gap - fadeOutSpan) {
+            const k = smooth(subProgress(progress, e - gap - fadeOutSpan, e - gap));
             op = 1 - k;
-            dy = lerp(0, -10, k);
+            dy = lerp(0, -12, k);
           } else {
             op = 1;
             dy = 0;
@@ -189,9 +197,9 @@
         }
         pair.style.opacity = op.toFixed(3);
         pair.style.transform = `translate3d(0, ${dy.toFixed(1)}px, 0)`;
-        pair.style.pointerEvents = op > 0.35 ? '' : 'none';
+        pair.style.pointerEvents = op > 0.5 ? '' : 'none';
 
-        const localP = subProgress(progress, s + 0.02, e - 0.04);
+        const localP = subProgress(progress, s + 0.03, e - 0.05);
         drawFns[i](localP);
       });
     };
@@ -374,4 +382,24 @@
       if (!card.contains(e.relatedTarget)) setActive(steps.length - 1);
     });
   });
+
+  // --- 5. Track 1 Live Streaming Detection Alarm Sync ---
+  const t1Live = document.querySelector('[data-t1-live]');
+  if (t1Live) {
+    const vid = t1Live.querySelector('video');
+    const fill = t1Live.querySelector('[data-t1-fill]');
+    const items = [...t1Live.querySelectorAll('[data-alarm-frac]')].map(el => ({
+      el,
+      frac: parseFloat(el.dataset.alarmFrac || '1')
+    }));
+    if (vid && fill) {
+      const syncT1 = () => {
+        const p = vid.duration > 0 ? clamp(vid.currentTime / vid.duration, 0, 1) : 0;
+        fill.style.width = `${(p * 100).toFixed(1)}%`;
+        items.forEach(({ el, frac }) => el.classList.toggle('is-triggered', p >= frac));
+      };
+      vid.addEventListener('timeupdate', syncT1);
+      vid.addEventListener('loadedmetadata', syncT1);
+    }
+  }
 })();

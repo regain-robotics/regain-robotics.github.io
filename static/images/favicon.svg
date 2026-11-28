@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <style>
+    .ink { fill: #181c25; }
+    .ink-stroke { stroke: #181c25; }
+    .soft { stroke: #96a2b8; }
+    .accent { fill: #3d5ce8; }
+    .accent-stroke { stroke: #3d5ce8; }
+    @media (prefers-color-scheme: dark) {
+      .ink { fill: #f5f6f7; }
+      .ink-stroke { stroke: #f5f6f7; }
+      .soft { stroke: #636d82; }
+      .accent { fill: #4d6bff; }
+      .accent-stroke { stroke: #4d6bff; }
+    }
+  </style>
+  <defs>
+    <mask id="s-halo">
+      <rect width="64" height="64" fill="#fff"/>
+      <circle cx="17.1" cy="34.5" r="8.4" fill="#000"/>
+    </mask>
+    <clipPath id="clip-base">
+      <rect x="0" y="7" width="64" height="48"/>
+    </clipPath>
+  </defs>
+  <g mask="url(#s-halo)">
+    <path class="soft" d="M17 34 H35.5 C43.8 34, 49 29.2, 49 22.5 C49 15.8, 43.8 11, 35.5 11 H13" stroke-width="8" stroke-linecap="butt"/>
+    <path class="accent-stroke" d="M17 35 C27 35, 31 49, 44 50.8 H53" stroke-width="8.2" stroke-linecap="butt" clip-path="url(#clip-base)"/>
+    <rect class="ink" x="13" y="7" width="8.2" height="48"/>
+  </g>
+  <circle class="ink-stroke" cx="17.1" cy="34.5" r="5" stroke-width="2.5"/>
+  <circle class="accent" cx="17.1" cy="34.5" r="2.5"/>
+</svg>
