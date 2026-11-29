@@ -149,7 +149,7 @@
     const drawFns = [drawAct1, drawAct2, drawAct3];
 
     renderProtocol = () => {
-      const fallback = innerWidth <= 720 || reducedMotion.matches;
+      const fallback = innerWidth <= 860 || reducedMotion.matches;
       if (fallback) {
         actPairs.forEach((pair, i) => {
           pair.style.opacity = '';
@@ -272,7 +272,7 @@
     }
 
     renderPipeline = () => {
-      if (innerWidth <= 720 || reducedMotion.matches) {
+      if (innerWidth <= 860 || reducedMotion.matches) {
         drawPipelineAt(1);
         return;
       }
@@ -298,7 +298,7 @@
   reducedMotion.addEventListener('change', queueDraw);
   document.fonts.ready.then(queueDraw);
 
-  // --- 4. Stat Count-Up, Distribution Bar Reveals & Calm Case Timeline Scrubber ---
+  // --- 4. Stat Count-Up & Distribution Bar Reveals ---
   const countUpValue = el => {
     const raw = el.dataset.finalText || el.textContent.trim();
     el.dataset.finalText = raw;
@@ -363,43 +363,239 @@
     });
   }
 
-  document.querySelectorAll('.case-card').forEach(card => {
-    const steps = [...card.querySelectorAll('.case-steps li')];
-    if (!steps.length) return;
-    const setActive = targetIdx => {
-      steps.forEach((li, i) => {
-        li.classList.toggle('is-step-done', i < targetIdx);
-        li.classList.toggle('is-active-step', i === targetIdx);
-      });
-    };
-    setActive(steps.length - 1);
-    steps.forEach((li, i) => {
-      li.addEventListener('mouseenter', () => setActive(i));
-      li.addEventListener('focusin', () => setActive(i));
-    });
-    card.addEventListener('mouseleave', () => setActive(steps.length - 1));
-    card.addEventListener('focusout', e => {
-      if (!card.contains(e.relatedTarget)) setActive(steps.length - 1);
-    });
-  });
-
-  // --- 5. Track 1 Live Streaming Detection Alarm Sync ---
+  // --- 5. Track 1 Live Streaming Detection Alarm Sync (60 fps rAF + click-to-seek) ---
   const t1Live = document.querySelector('[data-t1-live]');
   if (t1Live) {
     const vid = t1Live.querySelector('video');
     const fill = t1Live.querySelector('[data-t1-fill]');
+    const knob = t1Live.querySelector('[data-t1-knob]');
+    const needle = t1Live.querySelector('[data-t1-needle]');
+    const seekBar = t1Live.querySelector('[data-t1-seek]');
+    const clock = t1Live.querySelector('[data-t1-clock]');
     const items = [...t1Live.querySelectorAll('[data-alarm-frac]')].map(el => ({
       el,
       frac: parseFloat(el.dataset.alarmFrac || '1')
     }));
     if (vid && fill) {
-      const syncT1 = () => {
+      let t1Frame = 0;
+      let t1Visible = true;
+      let lastClock = '';
+
+      const renderT1 = () => {
         const p = vid.duration > 0 ? clamp(vid.currentTime / vid.duration, 0, 1) : 0;
-        fill.style.width = `${(p * 100).toFixed(1)}%`;
+        fill.style.transform = `scaleX(${p.toFixed(5)})`;
+        const railW = seekBar ? seekBar.clientWidth : 0;
+        const px = (p * railW).toFixed(2);
+        if (knob) knob.style.transform = `translate3d(${px}px, -50%, 0)`;
+        if (needle) needle.style.transform = `translate3d(${px}px, 0, 0)`;
+        if (clock) {
+          const nextClock = `${(p * 10).toFixed(1)} s`;
+          if (nextClock !== lastClock) {
+            lastClock = nextClock;
+            clock.textContent = nextClock;
+          }
+        }
         items.forEach(({ el, frac }) => el.classList.toggle('is-triggered', p >= frac));
       };
-      vid.addEventListener('timeupdate', syncT1);
-      vid.addEventListener('loadedmetadata', syncT1);
+
+      const stopT1Loop = () => {
+        if (t1Frame) {
+          cancelAnimationFrame(t1Frame);
+          t1Frame = 0;
+        }
+      };
+      const tickT1 = () => {
+        renderT1();
+        if (t1Visible && !vid.paused && !vid.ended && !document.hidden) {
+          t1Frame = requestAnimationFrame(tickT1);
+        } else {
+          t1Frame = 0;
+        }
+      };
+      const startT1Loop = () => {
+        stopT1Loop();
+        if (t1Visible && !vid.paused && !vid.ended && !document.hidden) {
+          t1Frame = requestAnimationFrame(tickT1);
+        }
+      };
+
+      vid.addEventListener('play', startT1Loop);
+      vid.addEventListener('pause', () => { stopT1Loop(); renderT1(); });
+      vid.addEventListener('seeked', renderT1);
+      vid.addEventListener('loadedmetadata', () => { renderT1(); startT1Loop(); });
+      vid.addEventListener('click', () => {
+        if (vid.paused) {
+          vid.dataset.userPaused = '0';
+          vid.play().catch(() => {});
+        } else {
+          vid.dataset.userPaused = '1';
+          vid.pause();
+        }
+      });
+
+      if (seekBar) {
+        seekBar.addEventListener('click', e => {
+          if (!vid.duration) return;
+          const rect = seekBar.getBoundingClientRect();
+          const frac = rect.width > 0 ? clamp((e.clientX - rect.left) / rect.width, 0, 1) : 0;
+          vid.currentTime = frac * vid.duration;
+          renderT1();
+        });
+      }
+
+      if ('IntersectionObserver' in window) {
+        const t1Obs = new IntersectionObserver(entries => {
+          t1Visible = entries.some(entry => entry.isIntersecting);
+          if (!t1Visible || document.hidden || reducedMotion.matches) {
+            stopT1Loop();
+            vid.pause();
+          } else {
+            renderT1();
+            if (vid.dataset.userPaused !== '1') {
+              vid.play().then(startT1Loop).catch(() => {});
+            }
+          }
+        }, { threshold: 0.15 });
+        t1Obs.observe(t1Live);
+      } else if (!vid.paused) {
+        startT1Loop();
+      }
+
+      addEventListener('resize', renderT1, { passive: true });
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          stopT1Loop();
+          vid.pause();
+        } else if (t1Visible && vid.dataset.userPaused !== '1' && !reducedMotion.matches) {
+          vid.play().then(startT1Loop).catch(() => {});
+        }
+      });
     }
+  }
+
+  // --- 6. Real-robot showcase playback progress (60 fps rAF) & offscreen pause ---
+  const realCards = [...document.querySelectorAll('#real-robot .case-card')];
+  if (realCards.length) {
+    const entries = realCards.map(card => ({
+      vid: card.querySelector('.case-video'),
+      bar: card.querySelector('.case-vbar i')
+    })).filter(item => item.vid);
+
+    const visibleVideos = new Set();
+    let realFrame = 0;
+
+    const syncRealBar = ({ vid, bar }) => {
+      if (!bar) return;
+      const p = vid.duration > 0 ? clamp(vid.currentTime / vid.duration, 0, 1) : 0;
+      bar.style.transform = `scaleX(${p.toFixed(5)})`;
+    };
+
+    const tickReal = () => {
+      let anyPlaying = false;
+      entries.forEach(item => {
+        syncRealBar(item);
+        if (visibleVideos.has(item.vid) && !item.vid.paused && !item.vid.ended) {
+          anyPlaying = true;
+        }
+      });
+      if (anyPlaying && !document.hidden) {
+        realFrame = requestAnimationFrame(tickReal);
+      } else {
+        realFrame = 0;
+      }
+    };
+
+    const ensureRealLoop = () => {
+      if (!realFrame && !document.hidden && entries.some(it => visibleVideos.has(it.vid) && !it.vid.paused)) {
+        realFrame = requestAnimationFrame(tickReal);
+      }
+    };
+
+    entries.forEach(item => {
+      const { vid } = item;
+      vid.addEventListener('play', ensureRealLoop);
+      vid.addEventListener('loadedmetadata', () => syncRealBar(item));
+      vid.addEventListener('click', () => {
+        if (vid.paused) {
+          vid.dataset.userPaused = '0';
+          vid.play().then(ensureRealLoop).catch(() => {});
+        } else {
+          vid.dataset.userPaused = '1';
+          vid.pause();
+        }
+      });
+    });
+
+    if ('IntersectionObserver' in window) {
+      const realObs = new IntersectionObserver(ioEntries => {
+        ioEntries.forEach(entry => {
+          const vid = entry.target;
+          if (entry.isIntersecting) visibleVideos.add(vid);
+          else visibleVideos.delete(vid);
+          if (!entry.isIntersecting || document.hidden || reducedMotion.matches) {
+            vid.pause();
+          } else if (vid.dataset.userPaused !== '1') {
+            vid.play().then(ensureRealLoop).catch(() => {});
+          }
+        });
+      }, { threshold: 0.15 });
+      entries.forEach(({ vid }) => realObs.observe(vid));
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        if (realFrame) {
+          cancelAnimationFrame(realFrame);
+          realFrame = 0;
+        }
+        entries.forEach(({ vid }) => vid.pause());
+      } else {
+        entries.forEach(({ vid }) => {
+          if (visibleVideos.has(vid) && vid.dataset.userPaused !== '1' && !reducedMotion.matches) {
+            vid.play().then(ensureRealLoop).catch(() => {});
+          }
+        });
+      }
+    });
+  }
+
+  // --- 7. Track 3 Counterfactual Videos (click-to-pause & offscreen pause) ---
+  const t3Videos = [...document.querySelectorAll('.t3-pair-videos video')];
+  if (t3Videos.length) {
+    const visibleT3 = new Set();
+    t3Videos.forEach(vid => {
+      vid.addEventListener('click', () => {
+        if (vid.paused) {
+          vid.dataset.userPaused = '0';
+          vid.play().catch(() => {});
+        } else {
+          vid.dataset.userPaused = '1';
+          vid.pause();
+        }
+      });
+    });
+    if ('IntersectionObserver' in window) {
+      const t3Obs = new IntersectionObserver(ioEntries => {
+        ioEntries.forEach(entry => {
+          const vid = entry.target;
+          if (entry.isIntersecting) visibleT3.add(vid);
+          else visibleT3.delete(vid);
+          if (!entry.isIntersecting || document.hidden || reducedMotion.matches) {
+            vid.pause();
+          } else if (vid.dataset.userPaused !== '1') {
+            vid.play().catch(() => {});
+          }
+        });
+      }, { threshold: 0.15 });
+      t3Videos.forEach(vid => t3Obs.observe(vid));
+    }
+    document.addEventListener('visibilitychange', () => {
+      t3Videos.forEach(vid => {
+        if (document.hidden) vid.pause();
+        else if (visibleT3.has(vid) && vid.dataset.userPaused !== '1' && !reducedMotion.matches) {
+          vid.play().catch(() => {});
+        }
+      });
+    });
   }
 })();

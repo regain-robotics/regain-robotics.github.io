@@ -1,9 +1,11 @@
-// Recovery capability comparison (Fig. 5a/5b) and paired rollout previews.
+// Recovery capability comparison (Fig. 5a/5b) and Track 2 two-stream rollout carousel.
 (() => {
     const root = document.getElementById('recovery');
     if (!root) return;
     const radar = root.querySelector('.rrw-svg');
+    const sweepGroup = root.querySelector('.rrw-sweep');
     const geometry = root.querySelector('.rrw-geometry');
+    const valuesEl = root.querySelector('.rrw-values');
     const axisButtons = [...root.querySelectorAll('[data-axis]')];
     const methodButtons = [...root.querySelectorAll('[data-method]')];
     const selectedAxisName = root.querySelector('[data-selected-axis]');
@@ -15,6 +17,7 @@
     const axisParentCounts = [310, 86, 137, 114, 77, 40, 17];
     const angles = axisNames.map((_, axis) => axis * 2 * Math.PI / axisNames.length - Math.PI / 2);
     const MAX_VALUE = 40;
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
     // Task-macro Stage SR (%) across 750 common cases.
     const profiles = [
@@ -33,38 +36,62 @@
     const isVisible = profile => profile.id === 'baseline' || visibleOverlays.has(profile.id);
     let selectedAxis = 0;
 
-    // Exact failure_frame-sliced Y-branch rollouts (7 capabilities x 3 platforms).
+    // Exact failure_frame-sliced Track 2 two-stream rollouts (0 -> t*, t* -> *).
     const YBRANCH_META = {
-      '0:maniskill': { task: 'LiftPegUpright', tStar: 3.1 },
-      '0:robotwin':  { task: 'open microwave', tStar: 22.9 },
-      '0:robolab':   { task: 'ClampInRightBin', tStar: 15.3 },
-      '1:maniskill': { task: 'PegInsertionSide', tStar: 7.3 },
-      '1:robotwin':  { task: 'move pillbottle pad', tStar: 46.2 },
-      '1:robolab':   { task: 'FoodPacking1Cans', tStar: 15.9 },
-      '2:maniskill': { task: 'PullCubeTool', tStar: 9.8 },
-      '2:robotwin':  { task: 'place bread basket', tStar: 28.2 },
-      '2:robolab':   { task: 'BananaThenRubiksCube', tStar: 13.5 },
-      '3:maniskill': { task: 'PickCube', tStar: 3.3 },
-      '3:robotwin':  { task: 'place bread skillet', tStar: 47.3 },
-      '3:robolab':   { task: 'MustardInRightBin', tStar: 8.1 },
-      '4:maniskill': { task: 'StackPyramid', tStar: 9.5 },
-      '4:robotwin':  { task: 'stack blocks three', tStar: 23.4 },
-      '4:robolab':   { task: 'ClampInRightBin', tStar: 6.7 },
-      '5:robotwin':  { task: 'lift pot', tStar: 32.9 },
-      '6:maniskill': { task: 'StackCube', tStar: 6.0 },
-      '6:robotwin':  { task: 'beat block hammer', tStar: 34.4 }
+      '0:maniskill': { task: 'LiftPegUpright', tStar: 1.5, cue: 'Peg lies flat at t* → regrasps and stands peg upright' },
+      '0:robotwin':  { task: 'place shoe', tStar: 51.5, cue: 'Shoe lands sideways off mat → reorients flat onto blue pad' },
+      '0:robolab':   { task: 'RedDishesInBin', tStar: 43.9, cue: 'Red dishes misaligned outside bin → reorients both into bin' },
+      '0:real':      { task: 'Move plate with puff', tStar: 26.3, speed: '5× / 20×', isReal: true, cue: 'Plate tips off-axis → re-levels plate and moves it to white zone' },
+      '1:maniskill': { task: 'PegInsertionSide', tStar: 16.0, cue: 'Peg misses box opening → fine-aligns and inserts peg into slot' },
+      '1:robotwin':  { task: 'hanging mug', tStar: 75.6, cue: 'Mug misses rack hook → aligns handle precisely onto stand hook' },
+      '1:robolab':   { task: 'FoodPacking1Cans', tStar: 22.8, cue: 'Can placement misses crate → aligns and places can inside crate' },
+      '1:real':      { task: 'Press matching-color button', tStar: 16.8, speed: '3.5× / 20×', isReal: true, cue: 'Press falls short of trigger depth → adjusts stroke to click button' },
+      '2:maniskill': { task: 'PushCube', tStar: 4.8, cue: 'Cube stalls short of target → sweeps across table onto bullseye' },
+      '2:robotwin':  { task: 'open laptop', tStar: 85.8, cue: 'Gripper loses lid edge → swings through full arc to open laptop' },
+      '2:robolab':   { task: 'ClampInRightBin', tStar: 15.3, cue: 'Arm stalls mid-reach → crosses table to drop clamp into bin' },
+      '2:real':      { task: 'Stack red cup on blue cup', tStar: 16.7, speed: '3.5× / 20×', isReal: true, cue: 'Red cup drops short of stack → lifts and stacks onto blue cup' },
+      '3:maniskill': { task: 'PokeCube', tStar: 1.6, cue: 'Block shifts off pose → adapts push trajectory to disturbed cube' },
+      '3:robotwin':  { task: 'place bread basket', tStar: 66.1, cue: 'Loaf slips crooked on rim → recovers disturbed bread into basket' },
+      '3:robolab':   { task: 'MustardInRightBin', tStar: 9.7, cue: 'Mustard bottle knocked aside → regrasps disturbed bottle into bin' },
+      '3:real':      { task: 'Stack red cup on blue cup', tStar: 28.3, speed: '5× / 80×', isReal: true, cue: 'Red cup topples over → recovers toppled cup upright onto blue cup' },
+      '4:maniskill': { task: 'PullCubeTool', tStar: 8.0, cue: 'Hook approaches wrong side → swings L-tool behind cube to pull it' },
+      '4:robotwin':  { task: 'stack blocks three', tStar: 59.2, cue: 'Places blue block first → clears it and stacks red–green–blue' },
+      '4:robolab':   { task: 'ClampInRightBin', tStar: 8.3, cue: 'Grabs wrong tool (red drill) → releases and places black spring clamp' },
+      '4:real':      { task: 'Move plate with puff', tStar: 24.7, speed: '5× / 100×', isReal: true, cue: 'Puff falls off plate → places puff back on plate before moving to zone' },
+      '5:robotwin':  { task: 'lift pot', tStar: 27.0, cue: 'Dual arms slip on pot handles → re-syncs both grippers to lift pot' },
+      '6:robotwin':  { task: 'handover block', tStar: 22.9, cue: 'Tall red block tips over → catches and hands over onto blue pad' }
+    };
+
+    const PLATFORM_LABELS = {
+      maniskill: 'ManiSkill',
+      robotwin: 'RoboTwin',
+      robolab: 'RoboLab',
+      real: 'Real Franka'
     };
 
     let selectedPlatform = 'maniskill';
+    let autoAdvance = !reducedMotion.matches;
+    let isInView = true;
+
     const viewer = root.querySelector('#rrw-rollout-preview');
+    const platformBar = viewer.querySelector('.rrw-platforms');
+    const platIndicator = viewer.querySelector('.rrw-plat-indicator');
     const platformButtons = [...viewer.querySelectorAll('[data-platform]')];
+    const autoplayToggle = viewer.querySelector('[data-autoplay-toggle]');
     const demoCapLabel = viewer.querySelector('[data-demo-cap]');
     const demoTaskLabel = viewer.querySelector('[data-demo-task]');
+    const demoCueEl = viewer.querySelector('[data-demo-cue]');
+    const bridgeEl = viewer.querySelector('.rrw-t2-bridge');
+    const carouselStatusEl = viewer.querySelector('[data-carousel-status]');
+    const realNoteEl = viewer.querySelector('[data-real-note]');
     const rolloutHint = root.querySelector('.rrw-rollout-hint');
     const slots = {
       prefix: viewer.querySelector('[data-y-slot="prefix"] video'),
-      original: viewer.querySelector('[data-y-slot="original"] video'),
       corrective: viewer.querySelector('[data-y-slot="corrective"] video')
+    };
+    const progressBars = {
+      prefix: viewer.querySelector('[data-progress="prefix"]'),
+      corrective: viewer.querySelector('[data-progress="corrective"]')
     };
     const allVideos = Object.values(slots).filter(Boolean);
     allVideos.forEach(video => { video.muted = true; video.loop = false; });
@@ -72,12 +99,63 @@
     let yPhase = 'prefix';
     let cycleToken = 0;
     let restartTimer = 0;
-    let origDone = false;
+    let handoffTimer = 0;
+    let prefixHoldTimer = 0;
+    let errorTimer = 0;
+    let exitTimer = 0;
+    let enterAnimTimer = 0;
+    let valuesAnimTimer = 0;
+    let progressFrame = 0;
     let corrDone = false;
+    let sweepDeg = 0;
+    let sweepArm = null;
+    let lastSweepRadius = 0;
+    const expectedSrc = { prefix: '', corrective: '' };
 
     function clearTimers() {
       clearTimeout(restartTimer);
+      clearTimeout(handoffTimer);
+      clearTimeout(prefixHoldTimer);
+      clearTimeout(errorTimer);
+      clearTimeout(exitTimer);
       restartTimer = 0;
+      handoffTimer = 0;
+      prefixHoldTimer = 0;
+      errorTimer = 0;
+      exitTimer = 0;
+      if (carouselStatusEl) carouselStatusEl.classList.remove('is-advancing');
+    }
+
+    function stopProgressLoop() {
+      cancelAnimationFrame(progressFrame);
+      progressFrame = 0;
+    }
+
+    function setBarProgress(role, fraction) {
+      const bar = progressBars[role];
+      if (!bar) return;
+      const clamped = Math.max(0, Math.min(1, fraction));
+      bar.style.transform = `scaleX(${clamped.toFixed(4)})`;
+    }
+
+    function tickProgress() {
+      progressFrame = 0;
+      if (document.hidden || !isInView) return;
+      const activeVideo = yPhase === 'prefix' ? slots.prefix : slots.corrective;
+      const activeRole = yPhase === 'prefix' ? 'prefix' : 'corrective';
+      if (activeVideo && activeVideo.duration > 0) {
+        setBarProgress(activeRole, activeVideo.currentTime / activeVideo.duration);
+      }
+      if (activeVideo && !activeVideo.paused && !activeVideo.ended) {
+        progressFrame = requestAnimationFrame(tickProgress);
+      }
+    }
+
+    function startProgressLoop() {
+      stopProgressLoop();
+      if (!document.hidden && isInView) {
+        progressFrame = requestAnimationFrame(tickProgress);
+      }
     }
 
     function setPhase(phase) {
@@ -85,72 +163,236 @@
       viewer.dataset.phase = phase;
     }
 
+    function availablePlatformsForAxis(axisIdx) {
+      return platformButtons
+        .map(btn => btn.dataset.platform)
+        .filter(p => Boolean(YBRANCH_META[`${axisIdx}:${p}`]));
+    }
+
+    function positionPlatformIndicator(animate = true) {
+      if (!platIndicator || !platformBar) return;
+      const activeBtn = platformButtons.find(
+        btn => !btn.hidden && btn.dataset.platform === selectedPlatform
+      );
+      if (!activeBtn) {
+        platIndicator.style.opacity = '0';
+        return;
+      }
+      if (!animate || reducedMotion.matches) {
+        platIndicator.style.transition = 'none';
+      } else {
+        platIndicator.style.transition = '';
+      }
+      platIndicator.style.opacity = '1';
+      platIndicator.style.width = `${activeBtn.offsetWidth}px`;
+      platIndicator.style.transform = `translateX(${activeBtn.offsetLeft - 3}px)`;
+      if (!animate || reducedMotion.matches) {
+        void platIndicator.offsetWidth;
+        platIndicator.style.transition = '';
+      }
+    }
+
+    function rotateRadarSweep(targetAxis, forceClockwise = false) {
+      const targetMod = (targetAxis * 360) / axisNames.length;
+      const currentMod = ((sweepDeg % 360) + 360) % 360;
+      let delta = 0;
+      if (forceClockwise) {
+        delta = (targetMod - currentMod + 360) % 360;
+        if (delta < 0.01) delta = 360 / axisNames.length;
+      } else {
+        delta = ((targetMod - currentMod + 540) % 360) - 180;
+      }
+      sweepDeg += delta;
+      if (sweepArm) {
+        sweepArm.style.transform = `rotate(${sweepDeg}deg)`;
+      }
+    }
+
+    function markVideoReady(video, role, src) {
+      if (!video) return;
+      clearTimeout(video._readyTimer);
+      const reveal = () => {
+        if (expectedSrc[role] !== src) return;
+        clearTimeout(video._readyTimer);
+        video.classList.add('is-ready');
+      };
+      if (video.getAttribute('src') !== src) {
+        video.classList.remove('is-ready');
+        video.setAttribute('src', src);
+        video.load();
+        video.addEventListener('loadeddata', reveal, { once: true });
+        video.addEventListener('canplay', reveal, { once: true });
+        video._readyTimer = setTimeout(reveal, 500);
+      } else {
+        try { video.currentTime = 0; } catch {}
+        if (video.readyState >= 2) {
+          video.classList.add('is-ready');
+        } else {
+          video.addEventListener('loadeddata', reveal, { once: true });
+          video.addEventListener('canplay', reveal, { once: true });
+          video._readyTimer = setTimeout(reveal, 500);
+        }
+      }
+    }
+
+    function updateCarouselMeta() {
+      const available = availablePlatformsForAxis(selectedAxis);
+      const idx = Math.max(0, available.indexOf(selectedPlatform));
+      const key = `${selectedAxis}:${selectedPlatform}`;
+      const info = YBRANCH_META[key] || {};
+
+      if (realNoteEl) {
+        realNoteEl.hidden = !info.isReal;
+      }
+      if (carouselStatusEl) {
+        let nextText = '';
+        if (idx + 1 < available.length) {
+          const nextPlat = available[idx + 1];
+          nextText = `Next: ${PLATFORM_LABELS[nextPlat] || nextPlat}`;
+        } else {
+          const nextAxis = (selectedAxis + 1) % axisNames.length;
+          nextText = `Next: ${axisNames[nextAxis]}`;
+        }
+        carouselStatusEl.textContent = autoAdvance
+          ? `${idx + 1} / ${available.length} · ${nextText}`
+          : `${idx + 1} / ${available.length} · Auto paused`;
+      }
+      if (autoplayToggle) {
+        autoplayToggle.setAttribute('aria-pressed', String(autoAdvance));
+        autoplayToggle.setAttribute('aria-label', autoAdvance ? 'Pause auto-advance' : 'Resume auto-advance');
+        autoplayToggle.textContent = autoAdvance ? 'Auto' : 'Paused';
+      }
+    }
+
+    function advanceCarousel(token) {
+      if (token !== cycleToken || document.hidden || !isInView || !autoAdvance || reducedMotion.matches) {
+        return;
+      }
+      const available = availablePlatformsForAxis(selectedAxis);
+      const idx = available.indexOf(selectedPlatform);
+      if (idx >= 0 && idx + 1 < available.length) {
+        selectedPlatform = available[idx + 1];
+        updateYBranch('platform', 1);
+      } else {
+        const nextAxis = (selectedAxis + 1) % axisNames.length;
+        const nextAvailable = availablePlatformsForAxis(nextAxis);
+        selectedPlatform = nextAvailable[0] || 'maniskill';
+        selectAxis(nextAxis, 'axis', 1, true);
+      }
+    }
+
+    function playWhenReady(video, token, expectedPhase) {
+      if (!video || token !== cycleToken || yPhase !== expectedPhase || document.hidden || !isInView) return;
+      const start = () => {
+        if (token !== cycleToken || yPhase !== expectedPhase || document.hidden || !isInView) return;
+        try { video.currentTime = 0; } catch {}
+        video.play().then(() => startProgressLoop()).catch(() => {});
+      };
+      if (video.readyState >= 2) {
+        start();
+      } else {
+        const onReady = () => {
+          video.removeEventListener('canplay', onReady);
+          start();
+        };
+        video.addEventListener('canplay', onReady, { once: true });
+      }
+    }
+
     function playPrefixPhase(token) {
-      if (token !== cycleToken || document.hidden) return;
+      if (token !== cycleToken || document.hidden || !isInView) return;
       clearTimers();
       setPhase('prefix');
-      origDone = false;
       corrDone = false;
-      if (slots.original) { slots.original.pause(); try { slots.original.currentTime = 0; } catch {} }
-      if (slots.corrective) { slots.corrective.pause(); try { slots.corrective.currentTime = 0; } catch {} }
-      if (slots.prefix) {
-        try { slots.prefix.currentTime = 0; } catch {}
-        slots.prefix.play().catch(() => {});
+      setBarProgress('prefix', 0);
+      setBarProgress('corrective', 0);
+      if (bridgeEl) bridgeEl.classList.remove('is-handoff');
+      if (slots.corrective) {
+        slots.corrective.pause();
+        try { slots.corrective.currentTime = 0; } catch {}
       }
+      playWhenReady(slots.prefix, token, 'prefix');
     }
 
-    function playBranchesPhase(token) {
-      if (token !== cycleToken || document.hidden) return;
+    function playRecoveryPhase(token) {
+      if (token !== cycleToken || document.hidden || !isInView) return;
       clearTimers();
-      setPhase('branches');
-      origDone = false;
+      setPhase('recovery');
       corrDone = false;
+      setBarProgress('prefix', 1);
+      setBarProgress('corrective', 0);
       if (slots.prefix) slots.prefix.pause();
-      if (slots.original) {
-        try { slots.original.currentTime = 0; } catch {}
-        slots.original.play().catch(() => {});
-      } else {
-        origDone = true;
+      if (bridgeEl) {
+        bridgeEl.classList.remove('is-handoff');
+        void bridgeEl.offsetWidth;
+        bridgeEl.classList.add('is-handoff');
+        handoffTimer = setTimeout(() => bridgeEl.classList.remove('is-handoff'), 650);
       }
       if (slots.corrective) {
-        try { slots.corrective.currentTime = 0; } catch {}
-        slots.corrective.play().catch(() => {});
+        playWhenReady(slots.corrective, token, 'recovery');
       } else {
         corrDone = true;
+        onCycleComplete(token);
       }
     }
 
-    function maybeLoopCycle(token) {
-      if (token !== cycleToken || !origDone || !corrDone || document.hidden) return;
+    function onCycleComplete(token) {
+      if (token !== cycleToken || !corrDone || document.hidden || !isInView) return;
       clearTimers();
-      restartTimer = setTimeout(() => playPrefixPhase(token), 900);
+      stopProgressLoop();
+      setBarProgress('corrective', 1);
+      if (autoAdvance && !reducedMotion.matches) {
+        if (carouselStatusEl) {
+          carouselStatusEl.classList.remove('is-advancing');
+          void carouselStatusEl.offsetWidth;
+          carouselStatusEl.classList.add('is-advancing');
+        }
+        restartTimer = setTimeout(() => advanceCarousel(token), 1200);
+      } else {
+        restartTimer = setTimeout(() => playPrefixPhase(token), 1200);
+      }
     }
 
     function syncPlayback() {
-      if (document.hidden) {
+      if (document.hidden || !isInView) {
         clearTimers();
+        stopProgressLoop();
         allVideos.forEach(v => v.pause());
         return;
       }
       if (yPhase === 'prefix') {
-        slots.prefix?.play().catch(() => {});
+        if (slots.prefix?.ended) {
+          playRecoveryPhase(cycleToken);
+        } else if (slots.prefix && slots.prefix.readyState >= 2) {
+          slots.prefix.play().then(() => startProgressLoop()).catch(() => {});
+        } else {
+          playWhenReady(slots.prefix, cycleToken, 'prefix');
+        }
+      } else if (!corrDone) {
+        if (slots.corrective && slots.corrective.readyState >= 2) {
+          slots.corrective.play().then(() => startProgressLoop()).catch(() => {});
+        } else {
+          playWhenReady(slots.corrective, cycleToken, 'recovery');
+        }
       } else {
-        if (!origDone) slots.original?.play().catch(() => {});
-        if (!corrDone) slots.corrective?.play().catch(() => {});
+        onCycleComplete(cycleToken);
       }
     }
 
-    function updateYBranch() {
+    function updateYBranch(transitionKind = null, direction = 1) {
       cycleToken += 1;
       const token = cycleToken;
       clearTimers();
+      clearTimeout(enterAnimTimer);
+      enterAnimTimer = 0;
+      stopProgressLoop();
       setPhase('prefix');
-      origDone = false;
       corrDone = false;
+      setBarProgress('prefix', 0);
+      setBarProgress('corrective', 0);
+      if (bridgeEl) bridgeEl.classList.remove('is-handoff');
 
-      const availablePlatforms = platformButtons
-        .map(btn => btn.dataset.platform)
-        .filter(p => Boolean(YBRANCH_META[`${selectedAxis}:${p}`]));
+      const availablePlatforms = availablePlatformsForAxis(selectedAxis);
       if (!availablePlatforms.includes(selectedPlatform) && availablePlatforms.length) {
         selectedPlatform = availablePlatforms[0];
       }
@@ -158,77 +400,167 @@
       const key = `${selectedAxis}:${selectedPlatform}`;
       const info = YBRANCH_META[key] || { task: '', tStar: 0 };
       const capName = axisNames[selectedAxis];
-      if (demoCapLabel) demoCapLabel.textContent = capName;
-      if (demoTaskLabel) demoTaskLabel.textContent = `${info.task} · t* = ${info.tStar.toFixed(1)} s`;
-      viewer.setAttribute('aria-label', `${capName} ${selectedPlatform} Y-shaped simulation rollout`);
+      const platLabel = PLATFORM_LABELS[selectedPlatform] || selectedPlatform;
+
       platformButtons.forEach(btn => {
         const hasCase = availablePlatforms.includes(btn.dataset.platform);
         btn.hidden = !hasCase;
         btn.setAttribute('aria-pressed', String(hasCase && btn.dataset.platform === selectedPlatform));
       });
+      positionPlatformIndicator(Boolean(transitionKind));
 
-      const v = '3';
-      const urls = {
-        prefix: `static/videos/recovery/ax${selectedAxis}_${selectedPlatform}_prefix.mp4?v=${v}`,
-        original: `static/videos/recovery/ax${selectedAxis}_${selectedPlatform}_orig.mp4?v=${v}`,
-        corrective: `static/videos/recovery/ax${selectedAxis}_${selectedPlatform}_corr.mp4?v=${v}`
-      };
-      Object.entries(urls).forEach(([role, src]) => {
-        const video = slots[role];
-        if (!video) return;
-        video.pause();
-        if (video.getAttribute('src') !== src) {
-          video.setAttribute('src', src);
-          video.load();
-        } else {
-          try { video.currentTime = 0; } catch {}
+      const commitSwap = () => {
+        if (token !== cycleToken) return;
+        if (demoCapLabel) demoCapLabel.textContent = capName;
+        if (demoTaskLabel) {
+          demoTaskLabel.textContent = info.speed
+            ? `${info.task} · t* = ${info.tStar.toFixed(1)} s · ${info.speed}`
+            : `${info.task} · t* = ${info.tStar.toFixed(1)} s`;
         }
-      });
-      if (slots.prefix && slots.prefix.readyState >= 2) {
-        playPrefixPhase(token);
+        if (demoCueEl) demoCueEl.textContent = info.cue || '';
+        viewer.setAttribute('aria-label', `${capName} ${platLabel} Track 2 paired rollout`);
+        updateCarouselMeta();
+
+        const v = info.isReal ? '1' : '5';
+        const urls = {
+          prefix: `static/videos/recovery/ax${selectedAxis}_${selectedPlatform}_prefix.mp4?v=${v}`,
+          corrective: `static/videos/recovery/ax${selectedAxis}_${selectedPlatform}_corr.mp4?v=${v}`
+        };
+        Object.entries(urls).forEach(([role, src]) => {
+          const video = slots[role];
+          if (!video) return;
+          expectedSrc[role] = src;
+          video.pause();
+          markVideoReady(video, role, src);
+        });
+        if (slots.prefix && slots.prefix.readyState >= 2) {
+          playPrefixPhase(token);
+        }
+      };
+
+      if (!transitionKind || reducedMotion.matches) {
+        viewer.classList.remove('is-exiting', 'is-entering');
+        commitSwap();
+        return;
       }
+
+      const dirSign = direction >= 0 ? 1 : -1;
+      viewer.style.setProperty('--rrw-tx', transitionKind === 'platform' ? `${dirSign * 18}px` : '0px');
+      viewer.style.setProperty('--rrw-ty', transitionKind === 'axis' ? `${dirSign * 14}px` : '0px');
+      expectedSrc.prefix = '';
+      expectedSrc.corrective = '';
+      allVideos.forEach(v => v.pause());
+      viewer.classList.remove('is-entering');
+      viewer.classList.add('is-exiting');
+
+      exitTimer = setTimeout(() => {
+        if (token !== cycleToken) return;
+        commitSwap();
+        viewer.classList.remove('is-exiting');
+        void viewer.offsetWidth;
+        viewer.classList.add('is-entering');
+        enterAnimTimer = setTimeout(() => {
+          viewer.classList.remove('is-entering');
+        }, 520);
+      }, 145);
     }
 
-    function selectAxis(axisIndex) {
+    function selectAxis(axisIndex, transitionKind = null, direction = 1, forceClockwise = false) {
       selectedAxis = axisIndex;
-      updateComparison();
-      updateYBranch();
+      updateComparison(Boolean(transitionKind));
+      rotateRadarSweep(axisIndex, forceClockwise);
+      updateYBranch(transitionKind, direction);
     }
 
     if (slots.prefix) {
       slots.prefix.addEventListener('loadeddata', () => {
-        if (yPhase === 'prefix' && !document.hidden) {
+        if (slots.prefix.getAttribute('src') !== expectedSrc.prefix) return;
+        if (!slots.prefix.paused && slots.prefix.currentTime > 0.05) return;
+        if (yPhase === 'prefix' && !document.hidden && isInView) {
           playPrefixPhase(cycleToken);
         }
       });
       slots.prefix.addEventListener('ended', () => {
-        playBranchesPhase(cycleToken);
+        if (slots.prefix.getAttribute('src') !== expectedSrc.prefix || yPhase !== 'prefix') return;
+        const token = cycleToken;
+        stopProgressLoop();
+        setBarProgress('prefix', 1);
+        clearTimeout(prefixHoldTimer);
+        prefixHoldTimer = setTimeout(() => playRecoveryPhase(token), 350);
       });
-    }
-    if (slots.original) {
-      slots.original.addEventListener('ended', () => {
-        origDone = true;
-        maybeLoopCycle(cycleToken);
+      slots.prefix.addEventListener('error', () => {
+        if (slots.prefix.getAttribute('src') !== expectedSrc.prefix) return;
+        if (!slots.prefix.error || slots.prefix.error.code === 1) return;
+        if (yPhase !== 'prefix') return;
+        const token = cycleToken;
+        clearTimeout(errorTimer);
+        errorTimer = setTimeout(() => playRecoveryPhase(token), 1000);
       });
     }
     if (slots.corrective) {
       slots.corrective.addEventListener('ended', () => {
+        if (slots.corrective.getAttribute('src') !== expectedSrc.corrective || yPhase !== 'recovery') return;
         corrDone = true;
-        maybeLoopCycle(cycleToken);
+        onCycleComplete(cycleToken);
+      });
+      slots.corrective.addEventListener('error', () => {
+        if (slots.corrective.getAttribute('src') !== expectedSrc.corrective) return;
+        if (!slots.corrective.error || slots.corrective.error.code === 1) return;
+        if (yPhase !== 'recovery') return;
+        const token = cycleToken;
+        clearTimeout(errorTimer);
+        errorTimer = setTimeout(() => {
+          if (token !== cycleToken) return;
+          corrDone = true;
+          onCycleComplete(token);
+        }, 1000);
       });
     }
 
     platformButtons.forEach(btn => {
       btn.addEventListener('click', () => {
+        if (selectedPlatform === btn.dataset.platform) return;
+        const visible = availablePlatformsForAxis(selectedAxis);
+        const prevIdx = visible.indexOf(selectedPlatform);
+        const nextIdx = visible.indexOf(btn.dataset.platform);
+        const dir = prevIdx < 0 || nextIdx >= prevIdx ? 1 : -1;
         selectedPlatform = btn.dataset.platform;
-        updateYBranch();
+        updateYBranch('platform', dir);
       });
     });
 
+    if (autoplayToggle) {
+      autoplayToggle.addEventListener('click', () => {
+        autoAdvance = !autoAdvance;
+        updateCarouselMeta();
+        if (autoAdvance && corrDone && isInView && !document.hidden) {
+          onCycleComplete(cycleToken);
+        }
+      });
+    }
+
+    if ('IntersectionObserver' in window) {
+      const obs = new IntersectionObserver(entries => {
+        const nextVisible = entries.some(entry => entry.isIntersecting);
+        if (nextVisible === isInView) return;
+        isInView = nextVisible;
+        syncPlayback();
+      }, { threshold: 0.15 });
+      obs.observe(root);
+    }
+
     document.addEventListener('visibilitychange', syncPlayback);
-    addEventListener('resize', drawRadar);
+    reducedMotion.addEventListener('change', () => {
+      if (reducedMotion.matches) autoAdvance = false;
+      updateCarouselMeta();
+      positionPlatformIndicator(false);
+    });
+    addEventListener('resize', () => {
+      drawRadar();
+      positionPlatformIndicator(false);
+    });
     if (rolloutHint) {
-      rolloutHint.textContent = 'Select a capability axis or platform to inspect the Y-branch rollout';
+      rolloutHint.textContent = 'Auto-cycling paired Track 2 rollouts across platforms and capabilities · click any axis or platform to inspect';
     }
 
     function drawRadar() {
@@ -270,6 +602,26 @@
         const [x, y] = point(0, value / MAX_VALUE);
         return `<text class="rrw-tick" x="${x + 7}" y="${y + 4}">${value}%</text>`;
       });
+      if (sweepGroup) {
+        sweepGroup.setAttribute('transform', `translate(${centerX} ${centerY})`);
+        if (!sweepArm || Math.abs(radius - lastSweepRadius) > 0.5) {
+          lastSweepRadius = radius;
+          const halfRad = (14 * Math.PI) / 180;
+          const x1 = (Math.sin(-halfRad) * radius).toFixed(2);
+          const y1 = (-Math.cos(-halfRad) * radius).toFixed(2);
+          const x2 = (Math.sin(halfRad) * radius).toFixed(2);
+          const y2 = (-Math.cos(halfRad) * radius).toFixed(2);
+          const rStr = radius.toFixed(2);
+          sweepGroup.innerHTML =
+            `<g class="rrw-sweep-arm">` +
+              `<path class="rrw-sweep-sector" d="M0,0 L${x1},${y1} A${rStr},${rStr} 0 0,1 ${x2},${y2} Z"></path>` +
+              `<line class="rrw-sweep-spoke" x1="0" y1="0" x2="0" y2="-${rStr}"></line>` +
+              `<circle class="rrw-sweep-tip" cx="0" cy="-${rStr}" r="3.2"></circle>` +
+            `</g>`;
+          sweepArm = sweepGroup.querySelector('.rrw-sweep-arm');
+          if (sweepArm) sweepArm.style.transform = `rotate(${sweepDeg}deg)`;
+        }
+      }
       geometry.innerHTML = [...rings, ...spokes, ...series, ...ticks].join('');
 
       const horizontal = [.5, .86, .89, .73, .27, .11, .14];
@@ -286,10 +638,17 @@
       });
     }
 
-    function updateComparison() {
+    function updateComparison(animateValues = false) {
       selectedAxisName.textContent = axisNames[selectedAxis];
       if (axisCountEl) axisCountEl.textContent = `(n = ${axisParentCounts[selectedAxis]} parents)`;
       if (axisNoteEl) axisNoteEl.hidden = selectedAxis !== 6;
+      if (animateValues && valuesEl && !reducedMotion.matches) {
+        clearTimeout(valuesAnimTimer);
+        valuesEl.classList.remove('is-axis-tick');
+        void valuesEl.offsetWidth;
+        valuesEl.classList.add('is-axis-tick');
+        valuesAnimTimer = setTimeout(() => valuesEl.classList.remove('is-axis-tick'), 280);
+      }
       methodButtons.forEach(button => {
         button.setAttribute('aria-pressed', String(visibleOverlays.has(button.dataset.method)));
       });
@@ -304,7 +663,12 @@
 
     axisButtons.forEach(button => {
       button.addEventListener('click', () => {
-        selectAxis(Number(button.dataset.axis));
+        const nextIdx = Number(button.dataset.axis);
+        if (nextIdx === selectedAxis) return;
+        const n = axisNames.length;
+        const diff = (nextIdx - selectedAxis + n) % n;
+        const dir = diff <= n / 2 ? 1 : -1;
+        selectAxis(nextIdx, 'axis', dir, false);
       });
     });
     methodButtons.forEach(button => button.addEventListener('click', () => {
@@ -315,6 +679,12 @@
     }));
 
     selectAxis(0);
-    new ResizeObserver(drawRadar).observe(radar);
-    document.fonts.ready.then(drawRadar);
+    new ResizeObserver(() => {
+      drawRadar();
+      positionPlatformIndicator(false);
+    }).observe(radar);
+    document.fonts.ready.then(() => {
+      drawRadar();
+      positionPlatformIndicator(false);
+    });
   })();

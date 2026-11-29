@@ -8,16 +8,16 @@
 <meta name="theme-color" content="#f7f8fa">
 <title>REGAIN: Benchmarking Failure Handling in Robot Foundation Models</title>
 <link rel="icon" type="image/svg+xml" href="static/images/favicon.svg">
-<link rel="stylesheet" href="static/css/site.css?v=20261128r">
+<link rel="stylesheet" href="static/css/site.css?v=20261130c">
 <link rel="stylesheet" href="static/css/leaderboard.css?v=20261128f">
-<link rel="stylesheet" href="static/css/light.css?v=20261128q">
-<link rel="stylesheet" href="static/css/recovery.css?v=20261128d">
-<link rel="stylesheet" href="static/css/diagrams.css?v=20261128d">
-<script src="static/js/scroll.js?v=20261128n" defer></script>
+<link rel="stylesheet" href="static/css/light.css?v=20261130b">
+<link rel="stylesheet" href="static/css/recovery.css?v=20261130d">
+<link rel="stylesheet" href="static/css/diagrams.css?v=20261130d">
+<script src="static/js/scroll.js?v=20261130a" defer></script>
 <script src="static/js/leaderboard.js?v=20261128e" defer></script>
 <script src="static/js/navigation.js?v=20261119a" defer></script>
-<script src="static/js/recovery.js?v=20261128f" defer></script>
-<script src="static/js/animations.js?v=20261128e" defer></script>
+<script src="static/js/recovery.js?v=20261130f" defer></script>
+<script src="static/js/animations.js?v=20261130d" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -53,15 +53,15 @@
   <!-- Three REGAIN track labels rigidly bound to the Y-curve geometry -->
   <g class="hy-labels" data-hy-labels>
     <text class="hy-label" data-hy-label-prefix x="252" y="434" text-anchor="end">FAILURE DETECTION</text>
-    <text class="hy-label"><textPath href="#hy-arc-top" startOffset="22%" text-anchor="middle">STAGE RECOVERY</textPath></text>
-    <text class="hy-label"><textPath href="#hy-arc-bot" startOffset="22%" text-anchor="middle">ONLINE RESCUE</textPath></text>
+    <text class="hy-label hy-arc-label" data-hy-arc-top-label><textPath href="#hy-arc-top" data-hy-tp-top startOffset="22%" text-anchor="middle">STAGE RECOVERY</textPath></text>
+    <text class="hy-label hy-arc-label"><textPath href="#hy-arc-bot" startOffset="22%" text-anchor="middle">ONLINE RESCUE</textPath></text>
   </g>
   <!-- Concentric white s* fork node -->
   <g data-hy-node transform="translate(300, 450)">
     <circle class="hy-ring" cx="0" cy="0" r="18" fill="none" stroke="rgba(255,255,255,0.34)" stroke-width="1"/>
     <circle cx="0" cy="0" r="8.5" fill="#0d1017" stroke="rgba(255,255,255,0.88)" stroke-width="1.4"/>
     <circle cx="0" cy="0" r="3.2" fill="#ffffff"/>
-    <text x="-16" y="-14" text-anchor="end" fill="rgba(255,255,255,0.78)" font-family="var(--font-mono)" font-size="11.5" font-weight="500">s*</text>
+    <text data-hy-node-label x="-16" y="-14" text-anchor="end" fill="rgba(255,255,255,0.78)" font-family="var(--font-mono)" font-size="11.5" font-weight="500">s*</text>
   </g>
 </svg>
 <div class="hero-copy">
@@ -732,6 +732,7 @@
         <svg class="rrw-svg" role="img" aria-labelledby="rrw-svg-title rrw-svg-desc">
           <title id="rrw-svg-title">Stage recovery by annotated capability requirement</title>
           <desc id="rrw-svg-desc">A seven-axis radar chart plotting Task-macro Stage SR from 0 to 40 percent across seven overlapping capability requirements on 750 common cases. Select an axis to inspect values.</desc>
+          <g class="rrw-sweep" aria-hidden="true"></g>
           <g class="rrw-geometry" aria-hidden="true"></g>
         </svg>
         <div class="rrw-axis-labels" role="group" aria-label="Recovery capability axes">
@@ -757,50 +758,52 @@
           <span class="rrw-value rrw-method-phoenix" data-value="phoenix" hidden>Phoenix <b>3.3%</b></span>
         </div>
         <p class="rrw-axis-note" data-axis-note hidden>Time-sensitive Astra: 0.0% under real physical time (23.3% with paused-physics reasoning).</p>
-        <div class="rrw-footer-note"><p class="rrw-data-note">Overlapping capability groups · Fixed-anchor paused-physics protocol</p><p class="rrw-rollout-hint">Select a capability axis to switch paired simulation rollouts</p></div>
+        <div class="rrw-footer-note"><p class="rrw-data-note">Overlapping capability groups · Fixed-anchor paused-physics protocol</p><p class="rrw-rollout-hint">Auto-cycling paired Track 2 rollouts across platforms and capabilities · click any axis or platform to inspect</p></div>
       </div>
     </figure>
-    <aside class="rrw-yviewer" id="rrw-rollout-preview" role="region" aria-label="Reorientation Y-shaped simulation rollout">
+    <aside class="rrw-yviewer" id="rrw-rollout-preview" role="region" aria-label="Reorientation Track 2 paired rollout">
       <div class="rrw-yhead">
-        <div class="rrw-ymeta">
-          <strong data-demo-cap>Reorientation</strong>
-          <span class="rrw-ytask" data-demo-task>LiftPegUpright · t* = 3.1 s</span>
+        <div class="rrw-yhead-top">
+          <div class="rrw-ymeta">
+            <strong data-demo-cap>Reorientation</strong>
+            <span class="rrw-ytask" data-demo-task>LiftPegUpright · t* = 1.5 s</span>
+          </div>
+          <button type="button" class="rrw-autoplay-btn" data-autoplay-toggle aria-pressed="true" aria-label="Pause auto-advance">Auto</button>
         </div>
-        <div class="rrw-platforms" role="group" aria-label="Simulation platform">
+        <div class="rrw-platforms" role="group" aria-label="Evaluation platform">
+          <span class="rrw-plat-indicator" aria-hidden="true"></span>
           <button type="button" data-platform="maniskill" aria-pressed="true">ManiSkill</button>
           <button type="button" data-platform="robotwin" aria-pressed="false">RoboTwin</button>
           <button type="button" data-platform="robolab" aria-pressed="false">RoboLab</button>
+          <button type="button" data-platform="real" aria-pressed="false">Real Franka</button>
         </div>
       </div>
-      <figure class="rrw-ycard rrw-yprefix">
-        <figcaption><span class="rrw-ybadge is-prefix">0 → t*</span>Shared prefix</figcaption>
-        <div class="rrw-placeholder" data-y-slot="prefix">
-          <video class="rrw-demo-video" muted playsinline preload="metadata" aria-label="Shared prefix up to failure onset"></video>
-        </div>
-      </figure>
-      <div class="rrw-yfork" aria-hidden="true">
-        <svg class="rrw-yfork-svg" viewBox="0 0 400 44" preserveAspectRatio="none">
-          <path d="M 200 0 V 14" stroke="var(--rrw-neutral)" stroke-width="1.4" fill="none"/>
-          <path d="M 200 14 C 200 28, 100 18, 100 44" stroke="var(--rrw-coral)" stroke-width="1.5" fill="none"/>
-          <path d="M 200 14 C 200 28, 300 18, 300 44" stroke="var(--rrw-mint)" stroke-width="1.5" fill="none"/>
-          <circle cx="200" cy="14" r="6" fill="var(--bg)" stroke="var(--rrw-amber)" stroke-width="1.5"/>
-          <circle cx="200" cy="14" r="2.4" fill="var(--rrw-amber)"/>
-        </svg>
-        <span class="rrw-yfork-label">Fork at failure state <em>s</em>*</span>
-      </div>
-      <div class="rrw-ybranches">
-        <figure class="rrw-ycard is-orig">
-          <figcaption><span class="rrw-ybadge is-orig">×</span>Original continuation</figcaption>
-          <div class="rrw-placeholder" data-y-slot="original">
-            <video class="rrw-demo-video" muted playsinline preload="metadata" aria-label="Original continuation from failure state"></video>
+      <div class="rrw-t2-stage">
+        <figure class="rrw-ycard is-prefix">
+          <figcaption><span class="rrw-ybadge is-prefix">0 → t*</span>Failure prefix</figcaption>
+          <div class="rrw-placeholder" data-y-slot="prefix">
+            <video class="rrw-demo-video" muted playsinline preload="auto" aria-label="Failure prefix up to onset state"></video>
+            <span class="rrw-vbar" aria-hidden="true"><i data-progress="prefix"></i></span>
           </div>
         </figure>
+        <div class="rrw-t2-bridge" aria-hidden="true">
+          <span class="rrw-bridge-line"></span>
+          <span class="rrw-bridge-pulse"></span>
+          <span class="rrw-bridge-ripple"></span>
+          <span class="rrw-bridge-node"><i>s*</i></span>
+        </div>
         <figure class="rrw-ycard is-corr">
-          <figcaption><span class="rrw-ybadge is-corr">✓</span>Corrective recovery</figcaption>
+          <figcaption><span class="rrw-ybadge is-corr">t* → *</span>Stage recovery</figcaption>
           <div class="rrw-placeholder" data-y-slot="corrective">
-            <video class="rrw-demo-video" muted playsinline preload="metadata" aria-label="Corrective recovery from failure state"></video>
+            <video class="rrw-demo-video" muted playsinline preload="auto" aria-label="Stage recovery from failure state"></video>
+            <span class="rrw-vbar" aria-hidden="true"><i data-progress="corrective"></i></span>
           </div>
         </figure>
+      </div>
+      <p class="rrw-ycue" data-demo-cue>Peg lies flat at t* → regrasps and stands peg upright</p>
+      <div class="rrw-yfooter">
+        <span class="rrw-carousel-status" data-carousel-status>1 / 4 · Next: RoboTwin</span>
+        <span class="rrw-real-note" data-real-note hidden>Replay-linked physical reset</span>
       </div>
     </aside>
   </div>
@@ -895,18 +898,55 @@
       <div class="qa-vis-title">Track 1 example · ManiSkill PickCube-v1 (RDT · onset t* = 2.9 s)</div>
       <div class="t1-live-grid">
         <div class="t1-live-video-wrap">
-          <video class="t1-live-video" autoplay muted loop playsinline preload="metadata" title="Click to pause / play" onclick="this.paused?this.play():this.pause()" aria-label="ManiSkill PickCube-v1 failure rollout for streaming detection"><source src="static/videos/tracks/t1_detection_demo.mp4" type="video/mp4"></video>
+          <video class="t1-live-video" autoplay muted loop playsinline preload="auto" title="Click to pause / play" aria-label="ManiSkill PickCube-v1 failure rollout for streaming detection"><source src="static/videos/tracks/t1_detection_demo.mp4" type="video/mp4"></video>
         </div>
         <div class="t1-live-timeline">
-          <div class="t1-track-axis">
-            <div class="t1-axis-bar"><span class="t1-axis-fill" data-t1-fill></span><span class="t1-gt-pin" style="left:29%" title="Ground-truth onset t* = 2.9 s"><i>t*</i></span></div>
+          <div class="t1-axis-row">
+            <span class="t1-row-label">Rollout</span>
+            <div class="t1-axis-bar" data-t1-seek title="Click to seek timeline">
+              <div class="t1-minor-ticks" aria-hidden="true">
+                <i style="left:0%"></i><i style="left:10%"></i><i style="left:20%"></i><i style="left:30%"></i><i style="left:40%"></i><i style="left:50%"></i><i style="left:60%"></i><i style="left:70%"></i><i style="left:80%"></i><i style="left:90%"></i><i style="left:100%"></i>
+              </div>
+              <span class="t1-axis-fill" data-t1-fill></span>
+              <span class="t1-playhead-knob" data-t1-knob aria-hidden="true"></span>
+              <span class="t1-gt-pin" style="left:29%" title="Ground-truth onset t* = 2.9 s"><i>t*</i></span>
+            </div>
+            <span class="t1-live-clock" data-t1-clock>0.0 s</span>
           </div>
-          <ul class="t1-monitor-list">
-            <li data-alarm-frac="0.175"><span class="t1-m-name">RoboMeter</span><span class="t1-m-rail"><i class="t1-m-dot is-early" style="left:17.5%"></i></span><span class="t1-m-off">−1.2 s</span></li>
-            <li data-alarm-frac="0.400"><span class="t1-m-name">FailSafe-LLaVA</span><span class="t1-m-rail"><i class="t1-m-dot is-ontime" style="left:40%"></i></span><span class="t1-m-off">+1.1 s</span></li>
-            <li data-alarm-frac="0.450"><span class="t1-m-name">ActProbe</span><span class="t1-m-rail"><i class="t1-m-dot is-ontime" style="left:45%"></i></span><span class="t1-m-off">+1.6 s</span></li>
-            <li data-alarm-frac="0.750"><span class="t1-m-name">STAC</span><span class="t1-m-rail"><i class="t1-m-dot is-late" style="left:75%"></i></span><span class="t1-m-off">+4.6 s</span></li>
-          </ul>
+          <div class="t1-scale-row" aria-hidden="true">
+            <span class="t1-scale-spacer"></span>
+            <div class="t1-scale-labels">
+              <span class="is-edge-l" style="left:0%">0s</span>
+              <span class="is-mid" style="left:20%">2s</span>
+              <span class="is-mid" style="left:40%">4s</span>
+              <span class="is-major" style="left:50%">5s</span>
+              <span class="is-mid" style="left:60%">6s</span>
+              <span class="is-mid" style="left:80%">8s</span>
+              <span class="is-edge-r" style="left:100%">10s</span>
+            </div>
+            <span class="t1-scale-unit">Δt</span>
+          </div>
+          <div class="t1-lanes-wrap">
+            <div class="t1-lanes-overlay" aria-hidden="true">
+              <span></span>
+              <div class="t1-overlay-track">
+                <span class="t1-grid-v is-mid" style="left:20%"></span>
+                <span class="t1-grid-v is-mid" style="left:40%"></span>
+                <span class="t1-grid-v" style="left:50%"></span>
+                <span class="t1-grid-v is-mid" style="left:60%"></span>
+                <span class="t1-grid-v is-mid" style="left:80%"></span>
+                <span class="t1-gt-guide" style="left:29%"></span>
+                <span class="t1-playhead-needle" data-t1-needle></span>
+              </div>
+              <span></span>
+            </div>
+            <ul class="t1-monitor-list">
+              <li data-alarm-frac="0.175"><span class="t1-m-name">RoboMeter</span><span class="t1-m-rail"><i class="t1-m-dot is-early" style="left:17.5%"></i></span><span class="t1-m-off">−1.2 s</span></li>
+              <li data-alarm-frac="0.400"><span class="t1-m-name">FailSafe-LLaVA</span><span class="t1-m-rail"><i class="t1-m-dot is-ontime" style="left:40%"></i></span><span class="t1-m-off">+1.1 s</span></li>
+              <li data-alarm-frac="0.450"><span class="t1-m-name">ActProbe</span><span class="t1-m-rail"><i class="t1-m-dot is-ontime" style="left:45%"></i></span><span class="t1-m-off">+1.6 s</span></li>
+              <li data-alarm-frac="0.750"><span class="t1-m-name">STAC</span><span class="t1-m-rail"><i class="t1-m-dot is-late" style="left:75%"></i></span><span class="t1-m-off">+4.6 s</span></li>
+            </ul>
+          </div>
         </div>
       </div>
     </div>
@@ -991,15 +1031,15 @@
         <div class="t3-pair-group">
           <div class="t3-pair-head"><span class="t3-tag is-rescue">Rescue (R)</span><span>StackCube-v1</span></div>
           <div class="t3-pair-videos">
-            <figure><video autoplay muted loop playsinline preload="metadata" title="Click to pause / play" onclick="this.paused?this.play():this.pause()" aria-label="StackCube OFF baseline fails"><source src="static/videos/tracks/t3_rescue_off.mp4" type="video/mp4"></video><figcaption class="is-fail">OFF · × Fail</figcaption></figure>
-            <figure><video autoplay muted loop playsinline preload="metadata" title="Click to pause / play" onclick="this.paused?this.play():this.pause()" aria-label="StackCube ON intervention rescues"><source src="static/videos/tracks/t3_rescue_on.mp4" type="video/mp4"></video><figcaption class="is-pass">ON · ✓ Pass</figcaption></figure>
+            <figure><video autoplay muted loop playsinline preload="auto" title="Click to pause / play" aria-label="StackCube OFF baseline fails"><source src="static/videos/tracks/t3_rescue_off.mp4" type="video/mp4"></video><figcaption class="is-fail">OFF · × Fail</figcaption></figure>
+            <figure><video autoplay muted loop playsinline preload="auto" title="Click to pause / play" aria-label="StackCube ON intervention rescues"><source src="static/videos/tracks/t3_rescue_on.mp4" type="video/mp4"></video><figcaption class="is-pass">ON · ✓ Pass</figcaption></figure>
           </div>
         </div>
         <div class="t3-pair-group">
           <div class="t3-pair-head"><span class="t3-tag is-harm">Online Harm (H)</span><span>LiftPegUpright-v1</span></div>
           <div class="t3-pair-videos">
-            <figure><video autoplay muted loop playsinline preload="metadata" title="Click to pause / play" onclick="this.paused?this.play():this.pause()" aria-label="LiftPegUpright OFF baseline succeeds"><source src="static/videos/tracks/t3_harm_off.mp4" type="video/mp4"></video><figcaption class="is-pass">OFF · ✓ Pass</figcaption></figure>
-            <figure><video autoplay muted loop playsinline preload="metadata" title="Click to pause / play" onclick="this.paused?this.play():this.pause()" aria-label="LiftPegUpright ON intervention harms"><source src="static/videos/tracks/t3_harm_on.mp4" type="video/mp4"></video><figcaption class="is-fail">ON · × Fail</figcaption></figure>
+            <figure><video autoplay muted loop playsinline preload="auto" title="Click to pause / play" aria-label="LiftPegUpright OFF baseline succeeds"><source src="static/videos/tracks/t3_harm_off.mp4" type="video/mp4"></video><figcaption class="is-pass">OFF · ✓ Pass</figcaption></figure>
+            <figure><video autoplay muted loop playsinline preload="auto" title="Click to pause / play" aria-label="LiftPegUpright ON intervention harms"><source src="static/videos/tracks/t3_harm_on.mp4" type="video/mp4"></video><figcaption class="is-fail">ON · × Fail</figcaption></figure>
           </div>
         </div>
       </div>
@@ -1029,27 +1069,51 @@
   </div>
 </div>
 
-<div class="real-cases is-stage-grid" style="margin-bottom:32px">
-  <article class="case-card">
-    <div class="case-head"><span class="case-badge is-success">Completed</span><h3>Dual-arm · Flower arrangement</h3></div>
-    <div class="case-media-slot is-ready"><video class="case-video" autoplay muted loop playsinline preload="metadata" title="Click to pause / play" onclick="this.paused?this.play():this.pause()" aria-label="Dual-arm flower arrangement rollout video"><source src="static/videos/real-robot/dual-flower-arrangement.mp4?v=2" type="video/mp4"></video></div>
-    <p class="case-desc">Astra aligns and inserts the flower into the larger vase, then hands control back to π<sub>0.5</sub> (1/10).</p>
-  </article>
-  <article class="case-card">
-    <div class="case-head"><span class="case-badge is-success">Completed</span><h3>Dual-arm · Lift pot</h3></div>
-    <div class="case-media-slot is-ready"><video class="case-video" autoplay muted loop playsinline preload="metadata" title="Click to pause / play" onclick="this.paused?this.play():this.pause()" aria-label="Dual-arm pot lifting rollout video"><source src="static/videos/real-robot/dual-lift-pot.mp4?v=2" type="video/mp4"></video></div>
-    <p class="case-desc">Astra grips both pot handles sequentially and coordinates a level two-arm lift (4/5 · 80.0%).</p>
-  </article>
-  <article class="case-card">
-    <div class="case-head"><span class="case-badge is-fail">Incomplete</span><h3>Dual-arm · Bottle into box</h3></div>
-    <div class="case-media-slot is-ready"><video class="case-video" autoplay muted loop playsinline preload="metadata" title="Click to pause / play" onclick="this.paused?this.play():this.pause()" aria-label="Dual-arm bottle handover rollout video"><source src="static/videos/real-robot/dual-bottle-box.mp4?v=2" type="video/mp4"></video></div>
-    <p class="case-desc">Astra attempts to secure and re-grasp the bottle between both grippers, but repeatedly misses above the table (0/10).</p>
-  </article>
-  <article class="case-card">
-    <div class="case-head"><span class="case-badge is-fail">Incomplete</span><h3>Dual-arm · Tennis ball into bag</h3></div>
-    <div class="case-media-slot is-ready"><video class="case-video" autoplay muted loop playsinline preload="metadata" title="Click to pause / play" onclick="this.paused?this.play():this.pause()" aria-label="Dual-arm tennis ball into hanging bag rollout video"><source src="static/videos/real-robot/dual-tennis-bag.mp4?v=2" type="video/mp4"></video></div>
-    <p class="case-desc">Astra approaches the suspended bag opening but fails insertion (0/5; stale observation after rejected actions).</p>
-  </article>
+<div class="real-cases-group">
+  <div class="comp-head real-cases-head"><h3>Single-arm Franka</h3><span>69.2% mean Stage SR · 49.2% task completion · 3 of 4 tasks shown</span></div>
+  <div class="real-cases is-stage-grid is-single-arm">
+    <article class="case-card">
+      <div class="case-head"><div class="case-meta-tags"><span class="case-badge is-success">Completed</span><span class="case-speed">20×</span></div><h3>Press matching-color button</h3></div>
+      <div class="case-media-slot is-ready"><video class="case-video" autoplay muted loop playsinline preload="auto" title="Click to pause / play" aria-label="Single-arm Franka button press recovery video"><source src="static/videos/recovery/ax1_real_corr.mp4?v=1" type="video/mp4"></video><span class="case-vbar" aria-hidden="true"><i></i></span></div>
+      <p class="case-desc">Astra deepens the under-stroked press to click the matching red button (8/10 Stage SR · 8/10 completion).</p>
+    </article>
+    <article class="case-card">
+      <div class="case-head"><div class="case-meta-tags"><span class="case-badge is-success">Completed</span><span class="case-speed">80×</span></div><h3>Stack red cup on blue cup</h3></div>
+      <div class="case-media-slot is-ready"><video class="case-video" autoplay muted loop playsinline preload="auto" title="Click to pause / play" aria-label="Single-arm Franka cup stacking recovery video"><source src="static/videos/recovery/ax3_real_corr.mp4?v=1" type="video/mp4"></video><span class="case-vbar" aria-hidden="true"><i></i></span></div>
+      <p class="case-desc">Astra rights the toppled red and blue cups and stacks them cleanly (10/15 Stage SR · 5/15 completion).</p>
+    </article>
+    <article class="case-card">
+      <div class="case-head"><div class="case-meta-tags"><span class="case-badge is-success">Completed</span><span class="case-speed">100×</span></div><h3>Move plate with puff</h3></div>
+      <div class="case-media-slot is-ready"><video class="case-video" autoplay muted loop playsinline preload="auto" title="Click to pause / play" aria-label="Single-arm Franka plate with puff recovery video"><source src="static/videos/recovery/ax4_real_corr.mp4?v=1" type="video/mp4"></video><span class="case-vbar" aria-hidden="true"><i></i></span></div>
+      <p class="case-desc">When the puff drops off the plate, Astra retrieves it and moves both onto the white zone (6/15 Stage SR · 2/15 completion).</p>
+    </article>
+  </div>
+</div>
+
+<div class="real-cases-group">
+  <div class="comp-head real-cases-head"><h3>Dual-arm Franka</h3><span>22.5% mean Stage SR · 22.5% task completion · all 4 tasks shown</span></div>
+  <div class="real-cases is-stage-grid">
+    <article class="case-card">
+      <div class="case-head"><span class="case-badge is-success">Completed</span><h3>Flower arrangement</h3></div>
+      <div class="case-media-slot is-ready"><video class="case-video" autoplay muted loop playsinline preload="auto" title="Click to pause / play" aria-label="Dual-arm flower arrangement rollout video"><source src="static/videos/real-robot/dual-flower-arrangement.mp4?v=2" type="video/mp4"></video><span class="case-vbar" aria-hidden="true"><i></i></span></div>
+      <p class="case-desc">Astra aligns and inserts the flower into the larger vase, then hands control back to π<sub>0.5</sub> (1/10).</p>
+    </article>
+    <article class="case-card">
+      <div class="case-head"><span class="case-badge is-success">Completed</span><h3>Lift pot</h3></div>
+      <div class="case-media-slot is-ready"><video class="case-video" autoplay muted loop playsinline preload="auto" title="Click to pause / play" aria-label="Dual-arm pot lifting rollout video"><source src="static/videos/real-robot/dual-lift-pot.mp4?v=2" type="video/mp4"></video><span class="case-vbar" aria-hidden="true"><i></i></span></div>
+      <p class="case-desc">Astra grips both pot handles sequentially and coordinates a level two-arm lift (4/5 · 80.0%).</p>
+    </article>
+    <article class="case-card">
+      <div class="case-head"><span class="case-badge is-fail">Incomplete</span><h3>Bottle into box</h3></div>
+      <div class="case-media-slot is-ready"><video class="case-video" autoplay muted loop playsinline preload="auto" title="Click to pause / play" aria-label="Dual-arm bottle handover rollout video"><source src="static/videos/real-robot/dual-bottle-box.mp4?v=2" type="video/mp4"></video><span class="case-vbar" aria-hidden="true"><i></i></span></div>
+      <p class="case-desc">Astra attempts to secure and re-grasp the bottle between both grippers, but repeatedly misses above the table (0/10).</p>
+    </article>
+    <article class="case-card">
+      <div class="case-head"><span class="case-badge is-fail">Incomplete</span><h3>Tennis ball into bag</h3></div>
+      <div class="case-media-slot is-ready"><video class="case-video" autoplay muted loop playsinline preload="auto" title="Click to pause / play" aria-label="Dual-arm tennis ball into hanging bag rollout video"><source src="static/videos/real-robot/dual-tennis-bag.mp4?v=2" type="video/mp4"></video><span class="case-vbar" aria-hidden="true"><i></i></span></div>
+      <p class="case-desc">Astra approaches the suspended bag opening but fails insertion (0/5; stale observation after rejected actions).</p>
+    </article>
+  </div>
 </div>
 
 <div class="real-table-block">
