@@ -14,20 +14,20 @@
     const axisNames = axisButtons.map(button =>
       [...button.childNodes].map(node => node.textContent).filter(Boolean).join(' ')
     );
-    const axisParentCounts = [310, 86, 137, 114, 77, 40, 17];
+    const axisParentCounts = [457, 128, 207, 157, 118, 61, 21];
     const angles = axisNames.map((_, axis) => axis * 2 * Math.PI / axisNames.length - Math.PI / 2);
     const MAX_VALUE = 40;
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-    // Task-macro Stage SR (%) across 750 common cases.
+    // Stage SR (%) across 750 common cases (500 clean + 250 background-randomized).
     const profiles = [
-      { id: 'baseline',   style: 'rrw-baseline',          marker: 'square',  values: [14.6, 6.3, 8.9, 17.9, 7.3, 16.1, 0.0] },
-      { id: 'astra',      style: 'rrw-method-astra',      marker: 'circle',  values: [34.7, 31.2, 22.5, 23.8, 23.1, 17.6, 0.0] },
-      { id: 'failsafe',   style: 'rrw-method-failsafe',   marker: 'diamond', values: [17.5, 10.7, 19.1, 15.0, 9.1, 28.5, 5.0] },
-      { id: 'sft',        style: 'rrw-method-sft',        marker: 'circle',  values: [9.5, 5.3, 10.0, 4.6, 4.4, 25.4, 13.3] },
-      { id: 'retract',    style: 'rrw-method-retract',    marker: 'diamond', values: [11.8, 15.4, 9.7, 11.9, 11.5, 11.1, 0.0] },
-      { id: 'agentchord', style: 'rrw-method-agentchord', marker: 'circle',  values: [9.8, 2.4, 16.7, 3.6, 7.3, 16.7, 0.0] },
-      { id: 'phoenix',    style: 'rrw-method-phoenix',    marker: 'diamond', values: [3.3, 3.1, 4.5, 1.5, 3.4, 22.2, 0.0] }
+      { id: 'baseline',   style: 'rrw-baseline',          marker: 'square',  values: [15.3, 9.4, 8.2, 19.7, 7.6, 8.2, 0.0] },
+      { id: 'astra',      style: 'rrw-method-astra',      marker: 'circle',  values: [36.5, 25.8, 24.6, 25.5, 28.0, 14.8, 0.0] },
+      { id: 'failsafe',   style: 'rrw-method-failsafe',   marker: 'diamond', values: [17.9, 11.7, 9.7, 19.1, 8.5, 9.8, 4.8] },
+      { id: 'sft',        style: 'rrw-method-sft',        marker: 'circle',  values: [16.8, 11.7, 15.9, 12.1, 9.3, 8.2, 14.3] },
+      { id: 'retract',    style: 'rrw-method-retract',    marker: 'diamond', values: [13.6, 7.0, 10.1, 16.6, 13.6, 1.6, 0.0] },
+      { id: 'agentchord', style: 'rrw-method-agentchord', marker: 'circle',  values: [10.5, 3.1, 14.0, 3.2, 6.8, 3.3, 0.0] },
+      { id: 'phoenix',    style: 'rrw-method-phoenix',    marker: 'diamond', values: [3.1, 2.3, 3.9, 1.9, 3.4, 4.9, 0.0] }
     ].map(profile => ({ ...profile, readout: root.querySelector(`[data-value="${profile.id}"]`) }));
 
     const visibleOverlays = new Set(
@@ -640,7 +640,7 @@
 
     function updateComparison(animateValues = false) {
       selectedAxisName.textContent = axisNames[selectedAxis];
-      if (axisCountEl) axisCountEl.textContent = `(n = ${axisParentCounts[selectedAxis]} parents)`;
+      if (axisCountEl) axisCountEl.textContent = `(n = ${axisParentCounts[selectedAxis]} cases)`;
       if (axisNoteEl) axisNoteEl.hidden = selectedAxis !== 6;
       if (animateValues && valuesEl && !reducedMotion.matches) {
         clearTimeout(valuesAnimTimer);

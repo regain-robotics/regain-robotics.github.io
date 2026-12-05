@@ -1,342 +1,268 @@
 // Interactive benchmark leaderboards.
 (() => {
   const TRACK1_DATA = [
-    // Lightweight monitors
+    // Policy-Signal Monitors
     {
-      name: 'Hide-and-Seek', group: 'Lightweight monitors', family: 'lightweight',
-      pooled: { twa: 57.58, bacc: 72.93, recall: 69.60, fpr: 23.73, lat: 6.31, w10: 39.20 },
-      clean: { twa: 58.89, bacc: 74.40, recall: 69.40, tnr: 79.40, mae: 16.28, lat: 6.31 },
-      random: { cleanTwa: 59.87, randTwa: 54.97, delta: -4.90, cleanBacc: 75.6, randBacc: 70.0 },
-      domains: { ms: 72.25, rw: 54.19, rl: 49.82 },
-      note: 'Source-policy-specific learned signal monitor; selects among 5 seeds on validation.'
+      name: 'Hide-and-Seek', group: 'Policy-Signal Monitors', family: 'lightweight',
+      clean: { bacc: 74.40, twa: 53.41 },
+      random: { bacc: 70.00, twa: 52.05 },
+      total: { bacc: 72.93, twa: 52.96, lat: 6.31 },
+      note: 'Policy-signal monitor; responds in 6.31 ms but misses subtle slips and bumps.'
     },
     {
-      name: 'FailureSpot', group: 'Lightweight monitors', family: 'lightweight',
-      pooled: { twa: 55.49, bacc: 66.73, recall: 54.13, fpr: 20.67, lat: 1.08, w10: 31.60 },
-      clean: { twa: 55.79, bacc: 66.80, recall: 54.20, tnr: 79.40, mae: 13.50, lat: 1.08 },
-      random: { cleanTwa: 54.34, randTwa: 54.89, delta: 0.55, cleanBacc: 65.2, randBacc: 66.6 },
-      domains: { ms: 52.45, rw: 57.52, rl: 53.91 },
-      note: 'Source-policy-specific learned timestamp-level detector; lowest query latency (1.08 ms).'
+      name: 'FailureSpot', group: 'Policy-Signal Monitors', family: 'lightweight',
+      clean: { bacc: 66.80, twa: 47.63 },
+      random: { bacc: 66.60, twa: 46.40 },
+      total: { bacc: 66.73, twa: 47.22, lat: 1.08 },
+      note: 'Fastest query latency (1.08 ms) among all evaluated monitors.'
     },
     {
-      name: 'ActProbe', group: 'Lightweight monitors', family: 'lightweight',
-      pooled: { twa: 54.58, bacc: 70.07, recall: 54.53, fpr: 14.40, lat: 1.37, w10: 23.60 },
-      clean: { twa: 54.82, bacc: 70.70, recall: 55.20, tnr: 86.20, mae: 22.40, lat: 1.37 },
-      random: { cleanTwa: 54.10, randTwa: 54.10, delta: 0.00, cleanBacc: 68.8, randBacc: 68.8 },
-      domains: { ms: 58.70, rw: 53.44, rl: 52.62 },
-      note: 'Action-space probe; unchanged Clean/Random score reflects identical action inputs during replay.'
+      name: 'ActProbe', group: 'Policy-Signal Monitors', family: 'lightweight',
+      clean: { bacc: 70.70, twa: 43.46 },
+      random: { bacc: 68.80, twa: 43.34 },
+      total: { bacc: 70.07, twa: 43.42, lat: 1.37 },
+      note: 'Action-space probe (1.37 ms latency).'
     },
     {
-      name: 'SAFE-LSTM', group: 'Lightweight monitors', family: 'lightweight',
-      pooled: { twa: 54.51, bacc: 62.13, recall: 33.20, fpr: 8.93, lat: 12.91, w10: 17.87 },
-      clean: { twa: 54.93, bacc: 62.80, recall: 33.60, tnr: 92.00, mae: 16.55, lat: 12.91 },
-      random: { cleanTwa: 54.91, randTwa: 53.66, delta: -1.24, cleanBacc: 62.4, randBacc: 60.8 },
-      domains: { ms: 61.38, rw: 52.90, rl: 48.50 },
-      note: 'Source-policy-specific LSTM failure detector with low false-positive rate (8.93%).'
+      name: 'SAFE-LSTM', group: 'Policy-Signal Monitors', family: 'lightweight',
+      clean: { bacc: 62.80, twa: 38.97 },
+      random: { bacc: 60.80, twa: 37.99 },
+      total: { bacc: 62.13, twa: 38.65, lat: 12.91 },
+      note: 'Policy-signal LSTM monitor.'
     },
     {
-      name: 'SAFE-MLP', group: 'Lightweight monitors', family: 'lightweight',
-      pooled: { twa: 53.49, bacc: 68.67, recall: 46.80, fpr: 9.47, lat: 9.96, w10: 14.27 },
-      clean: { twa: 54.36, bacc: 70.00, recall: 48.40, tnr: 91.60, mae: 26.52, lat: 9.96 },
-      random: { cleanTwa: 54.16, randTwa: 51.73, delta: -2.42, cleanBacc: 70.0, randBacc: 66.0 },
-      domains: { ms: 61.97, rw: 51.60, rl: 49.42 },
-      note: 'Source-policy-specific MLP failure detector.'
+      name: 'SAFE-MLP', group: 'Policy-Signal Monitors', family: 'lightweight',
+      clean: { bacc: 70.00, twa: 39.70 },
+      random: { bacc: 66.00, twa: 37.08 },
+      total: { bacc: 68.67, twa: 38.83, lat: 9.96 },
+      note: 'Policy-signal MLP monitor.'
     },
     {
-      name: 'STAC', group: 'Lightweight monitors', family: 'lightweight',
-      pooled: { twa: 53.44, bacc: 70.60, recall: 49.60, fpr: 8.40, lat: 12728.80, w10: 14.13 },
-      clean: { twa: 54.30, bacc: 71.40, recall: 49.40, tnr: 93.40, mae: 31.30, lat: 12728.80 },
-      random: { cleanTwa: 52.29, randTwa: 51.72, delta: -0.58, cleanBacc: 70.2, randBacc: 69.0 },
-      domains: { ms: 64.79, rw: 50.63, rl: 49.89 },
-      note: 'High episode bACC (70.60) but delayed alarms limit TWA_Δ (53.44, W10 14.13%).'
+      name: 'STAC', group: 'Policy-Signal Monitors', family: 'lightweight',
+      clean: { bacc: 71.40, twa: 38.25 },
+      random: { bacc: 69.00, twa: 37.51 },
+      total: { bacc: 70.60, twa: 38.00, lat: 12728.80 },
+      note: 'Action-consistency monitor with multi-second sampling latency.'
     },
     {
-      name: 'FIPER', group: 'Lightweight monitors', family: 'lightweight',
-      pooled: { twa: 50.82, bacc: 64.80, recall: 55.73, fpr: 26.13, lat: 17255.08, w10: 26.13 },
-      clean: { twa: 54.23, bacc: 66.90, recall: 50.60, tnr: 83.20, mae: 19.28, lat: 17255.08 },
-      random: { cleanTwa: 54.49, randTwa: 43.99, delta: -10.50, cleanBacc: 67.0, randBacc: 60.6 },
-      domains: { ms: 62.62, rw: 50.74, rl: 49.63 },
-      note: 'Runtime uncertainty/consistency monitor with task-specific conformal calibration where ≥19 rollouts exist.'
+      name: 'FIPER', group: 'Policy-Signal Monitors', family: 'lightweight',
+      clean: { bacc: 66.90, twa: 43.27 },
+      random: { bacc: 60.60, twa: 43.11 },
+      total: { bacc: 64.80, twa: 43.22, lat: 17255.08 },
+      note: 'Runtime uncertainty/consistency monitor.'
     },
     {
-      name: 'STAC-Single', group: 'Lightweight monitors', family: 'lightweight',
-      pooled: { twa: 50.52, bacc: 60.00, recall: 36.13, fpr: 16.13, lat: 1792.96, w10: 16.53 },
-      clean: { twa: 51.44, bacc: 60.30, recall: 34.80, tnr: 85.80, mae: 18.11, lat: 1792.96 },
-      random: { cleanTwa: 51.62, randTwa: 48.69, delta: -2.93, cleanBacc: 60.0, randBacc: 59.4 },
-      domains: { ms: 58.24, rw: 50.29, rl: 42.48 },
-      note: 'Single-sample resampled STAC variant.'
+      name: 'STAC-Single', group: 'Policy-Signal Monitors', family: 'lightweight',
+      clean: { bacc: 60.30, twa: 36.98 },
+      random: { bacc: 59.40, twa: 35.84 },
+      total: { bacc: 60.00, twa: 36.60, lat: 1792.96 },
+      note: 'Single-sample STAC variant.'
     },
     {
-      name: 'LogpZO', group: 'Lightweight monitors', family: 'lightweight',
-      pooled: { twa: 40.05, bacc: 56.07, recall: 52.53, fpr: 40.40, lat: 118.44, w10: 18.53 },
-      clean: { twa: 51.45, bacc: 59.50, recall: 34.00, tnr: 85.00, mae: 18.27, lat: 118.44 },
-      random: { cleanTwa: 52.94, randTwa: 17.25, delta: -35.69, cleanBacc: 61.0, randBacc: 49.2 },
-      domains: { ms: 55.73, rw: 50.69, rl: 42.04 },
-      note: 'Large drop under background randomization (−35.69 TWA_Δ points).'
+      name: 'LogpZO', group: 'Policy-Signal Monitors', family: 'lightweight',
+      clean: { bacc: 59.50, twa: 37.10 },
+      random: { bacc: 49.20, twa: 28.27 },
+      total: { bacc: 56.07, twa: 34.15, lat: 118.44 },
+      note: 'Drops from 37.10 TWA (Clean) to 28.27 TWA (Random) under background shift.'
     },
 
-    // Small-scale VLM monitors
+    // Local Visual Monitors
     {
-      name: 'LLaVA-OV-7B FailSafe', group: 'Small-scale VLM monitors', family: 'vlm',
-      pooled: { twa: 64.58, bacc: 77.80, recall: 94.80, fpr: 39.20, lat: 222.20, w10: 71.33 },
-      clean: { twa: 68.88, bacc: 81.40, recall: 94.20, tnr: 68.60, mae: 8.16, lat: 222.20 },
-      random: { cleanTwa: 70.72, randTwa: 56.00, delta: -14.72, cleanBacc: 82.8, randBacc: 70.6 },
-      domains: { ms: 63.99, rw: 68.68, rl: 73.42 },
-      note: 'Top local VLM monitor; achieves highest W10 (71.33%) and lowest clean onset MAE (8.16 s), sensitive to visual shift (−14.72).'
+      name: 'LLaVA-OV-7B FS', group: 'Local Visual Monitors', family: 'vlm',
+      clean: { bacc: 81.40, twa: 74.16 },
+      random: { bacc: 70.60, twa: 66.79 },
+      total: { bacc: 77.80, twa: 71.70, lat: 222.20 },
+      note: 'Highest Total TWA (71.70) across all 25 monitors; sensitive to background shifts (74.16 Clean → 66.79 Random).'
     },
     {
-      name: 'Qwen3.5-0.8B FailSafe†', group: 'Small-scale VLM monitors', family: 'vlm',
-      pooled: { twa: 63.08, bacc: 76.67, recall: 93.87, fpr: 40.53, lat: 114.25, w10: 69.07 },
-      clean: { twa: 65.56, bacc: 78.70, recall: 93.20, tnr: 64.20, mae: 8.71, lat: 114.25 },
-      random: { cleanTwa: 65.61, randTwa: 58.12, delta: -7.49, cleanBacc: 79.8, randBacc: 72.6 },
-      domains: { ms: 61.50, rw: 64.34, rl: 73.54 },
-      note: '† FailSafe adaptation to Qwen3.5-0.8B backbone; outperforms base model by +23.97 TWA_Δ points.'
+      name: 'Qwen3.5-0.8B FS†', group: 'Local Visual Monitors', family: 'vlm',
+      clean: { bacc: 78.70, twa: 71.21 },
+      random: { bacc: 72.60, twa: 67.55 },
+      total: { bacc: 76.67, twa: 69.99, lat: 114.25 },
+      note: '† Qwen adaptation of FailSafe; rises from 45.98 (Base) to 69.99 TWA at 114.25 ms and ranks #1 on physical Franka.'
     },
     {
-      name: 'Qwen3.5-4B FailSafe†', group: 'Small-scale VLM monitors', family: 'vlm',
-      pooled: { twa: 60.38, bacc: 73.93, recall: 94.93, fpr: 47.07, lat: 167.00, w10: 70.80 },
-      clean: { twa: 65.43, bacc: 77.60, recall: 93.20, tnr: 62.00, mae: 8.32, lat: 167.00 },
-      random: { cleanTwa: 67.24, randTwa: 50.27, delta: -16.97, cleanBacc: 79.6, randBacc: 66.6 },
-      domains: { ms: 64.84, rw: 64.38, rl: 65.35 },
-      note: '† FailSafe adaptation to Qwen3.5-4B backbone; outperforms base model by +15.11 TWA_Δ points.'
+      name: 'Qwen3.5-4B FS†', group: 'Local Visual Monitors', family: 'vlm',
+      clean: { bacc: 77.60, twa: 72.03 },
+      random: { bacc: 66.60, twa: 63.64 },
+      total: { bacc: 73.93, twa: 69.24, lat: 167.00 },
+      note: '† Qwen adaptation of FailSafe (69.24 Total TWA at 167.00 ms).'
     },
     {
-      name: 'Robo-Dopamine', group: 'Small-scale VLM monitors', family: 'vlm',
-      pooled: { twa: 53.74, bacc: 75.27, recall: 95.07, fpr: 44.53, lat: 500.37, w10: 50.40 },
-      clean: { twa: 53.59, bacc: 75.30, recall: 95.60, tnr: 55.00, mae: 15.43, lat: 500.37 },
-      random: { cleanTwa: 55.40, randTwa: 54.04, delta: -1.36, cleanBacc: 76.2, randBacc: 75.2 },
-      domains: { ms: 61.82, rw: 50.45, rl: 44.94 },
-      note: 'General process reward model; robust to background randomization (−1.36).'
+      name: 'Robo-Dopamine', group: 'Local Visual Monitors', family: 'vlm',
+      clean: { bacc: 75.30, twa: 59.70 },
+      random: { bacc: 75.20, twa: 59.37 },
+      total: { bacc: 75.27, twa: 59.59, lat: 500.37 },
+      note: 'General process reward model; robust to background shift (59.70 Clean → 59.37 Random).'
     },
     {
-      name: 'RoboMeter', group: 'Small-scale VLM monitors', family: 'vlm',
-      pooled: { twa: 47.14, bacc: 70.00, recall: 98.40, fpr: 58.40, lat: 402.40, w10: 50.27 },
-      clean: { twa: 46.80, bacc: 70.00, recall: 98.60, tnr: 41.40, mae: 15.62, lat: 402.40 },
-      random: { cleanTwa: 49.00, randTwa: 47.80, delta: -1.20, cleanBacc: 71.4, randBacc: 70.0 },
-      domains: { ms: 55.80, rw: 41.47, rl: 49.43 },
-      note: 'General-purpose robotic reward model.'
+      name: 'RoboMeter', group: 'Local Visual Monitors', family: 'vlm',
+      clean: { bacc: 70.00, twa: 56.95 },
+      random: { bacc: 70.00, twa: 58.19 },
+      total: { bacc: 70.00, twa: 57.37, lat: 402.40 },
+      note: 'General-purpose robotic reward model; changes by under two points under background shift.'
     },
     {
-      name: 'Qwen3.5-4B Base', group: 'Small-scale VLM monitors', family: 'vlm',
-      pooled: { twa: 45.27, bacc: 54.73, recall: 51.20, fpr: 41.73, lat: 416.82, w10: 33.33 },
-      clean: { twa: 45.04, bacc: 53.90, recall: 49.00, tnr: 58.80, mae: 13.55, lat: 416.82 },
-      random: { cleanTwa: 44.73, randTwa: 45.73, delta: 1.00, cleanBacc: 54.0, randBacc: 56.4 },
-      domains: { ms: 47.09, rw: 41.41, rl: 49.77 },
-      note: 'Zero-shot / unadapted multimodal backbone.'
+      name: 'Qwen3.5-4B Base', group: 'Local Visual Monitors', family: 'vlm',
+      clean: { bacc: 53.90, twa: 41.30 },
+      random: { bacc: 56.40, twa: 43.54 },
+      total: { bacc: 54.73, twa: 42.04, lat: 416.82 },
+      note: 'Unadapted 4B multimodal backbone.'
     },
     {
-      name: 'Qwen3.5-0.8B Base', group: 'Small-scale VLM monitors', family: 'vlm',
-      pooled: { twa: 39.11, bacc: 58.20, recall: 78.93, fpr: 62.53, lat: 472.35, w10: 39.87 },
-      clean: { twa: 40.18, bacc: 58.80, recall: 76.40, tnr: 41.20, mae: 19.05, lat: 472.35 },
-      random: { cleanTwa: 40.89, randTwa: 36.96, delta: -3.93, cleanBacc: 57.6, randBacc: 57.0 },
-      domains: { ms: 59.89, rw: 33.83, rl: 27.69 },
+      name: 'Qwen3.5-0.8B Base', group: 'Local Visual Monitors', family: 'vlm',
+      clean: { bacc: 58.80, twa: 45.43 },
+      random: { bacc: 57.00, twa: 47.07 },
+      total: { bacc: 58.20, twa: 45.98, lat: 472.35 },
       note: 'Unadapted 0.8B multimodal backbone.'
     },
     {
-      name: 'Qwen3-VL-4B', group: 'Small-scale VLM monitors', family: 'vlm',
-      pooled: { twa: 38.50, bacc: 59.87, recall: 82.53, fpr: 62.80, lat: 484.95, w10: 37.60 },
-      clean: { twa: 41.78, bacc: 62.10, recall: 80.00, tnr: 44.20, mae: 18.19, lat: 484.95 },
-      random: { cleanTwa: 42.81, randTwa: 31.93, delta: -10.88, cleanBacc: 63.2, randBacc: 55.4 },
-      domains: { ms: 60.93, rw: 35.48, rl: 28.84 },
-      note: 'Qwen3-VL-4B-Instruct zero-shot baseline.'
+      name: 'Qwen3-VL', group: 'Local Visual Monitors', family: 'vlm',
+      clean: { bacc: 62.10, twa: 46.48 },
+      random: { bacc: 55.40, twa: 43.27 },
+      total: { bacc: 59.87, twa: 45.41, lat: 484.95 },
+      note: 'bACC drops from 64.07% (full-video) to 55.07% (prefix queries) on 1,500 trajectories.'
     },
 
-    // API monitors — Prefix-style
+    // API Monitors — Prefix-style
     {
-      name: 'GPT 6.1 Sol (Prefix)', group: 'API monitors · Prefix-style', family: 'api',
-      pooled: { twa: 66.93, bacc: 85.33, recall: 80.53, fpr: 9.87, lat: 5461.77, w10: null },
-      clean: { twa: 66.88, bacc: 85.50, recall: 80.20, tnr: 90.80, mae: 18.24, lat: 5461.77 },
-      random: { cleanTwa: 67.13, randTwa: 67.03, delta: -0.11, cleanBacc: 85.8, randBacc: 85.0 },
-      domains: null,
-      note: 'Highest pooled TWA_Δ (66.93) and bACC (85.33); stable under visual shift (−0.11) with 9.87% FPR.'
+      name: 'GPT 6.1 Sol (Prefix)', group: 'API Monitors · Prefix-style', family: 'api',
+      clean: { bacc: 85.50, twa: 59.73 },
+      random: { bacc: 85.00, twa: 60.80 },
+      total: { bacc: 85.33, twa: 60.08, lat: 5461.77 },
+      note: 'Leads in Total bACC (85.33%) yet reaches only 60.08 TWA at 5.46 s per query.'
     },
     {
-      name: 'DeepSeek V4.1 Flash (Prefix)', group: 'API monitors · Prefix-style', family: 'api',
-      pooled: { twa: 59.85, bacc: 79.93, recall: 73.87, fpr: 14.00, lat: 6318.00, w10: null },
-      clean: { twa: 59.88, bacc: 79.40, recall: 72.60, tnr: 86.20, mae: 23.41, lat: 6318.00 },
-      random: { cleanTwa: 60.01, randTwa: 59.79, delta: -0.23, cleanBacc: 79.6, randBacc: 81.0 },
-      domains: null,
-      note: 'Prefix-style API protocol; visual-shift delta −0.23 points.'
+      name: 'GPT-6 Astra (Prefix)', group: 'API Monitors · Prefix-style', family: 'api',
+      clean: { bacc: 84.80, twa: 57.69 },
+      random: { bacc: 83.80, twa: 56.21 },
+      total: { bacc: 84.47, twa: 57.20, lat: 10755.61 },
+      note: 'Prefix-style API monitor (84.47% bACC, 57.20 TWA).'
     },
     {
-      name: 'Gemini 3.8 Flash (Prefix)', group: 'API monitors · Prefix-style', family: 'api',
-      pooled: { twa: 58.69, bacc: 76.87, recall: 98.00, fpr: 44.27, lat: 41169.71, w10: null },
-      clean: { twa: 59.07, bacc: 77.10, recall: 98.40, tnr: 55.80, mae: 11.23, lat: 41169.71 },
-      random: { cleanTwa: 59.44, randTwa: 57.93, delta: -1.51, cleanBacc: 78.2, randBacc: 76.4 },
-      domains: null,
-      note: 'High recall (98.00%) and low clean MAE (11.23 s), higher FPR (44.27%) and API latency.'
+      name: 'Gemini 3.8 Flash (Prefix)', group: 'API Monitors · Prefix-style', family: 'api',
+      clean: { bacc: 77.10, twa: 67.22 },
+      random: { bacc: 76.40, twa: 65.31 },
+      total: { bacc: 76.87, twa: 66.58, lat: 41169.71 },
+      note: 'Highest API TWA (66.58) with 41.17 s per-query latency.'
+    },
+    {
+      name: 'DeepSeek V4.1 Flash (Prefix)', group: 'API Monitors · Prefix-style', family: 'api',
+      clean: { bacc: 79.40, twa: 51.48 },
+      random: { bacc: 81.00, twa: 52.04 },
+      total: { bacc: 79.93, twa: 51.67, lat: 6318.00 },
+      note: 'Prefix-style API monitor (79.93% bACC, 51.67 TWA).'
     },
 
-    // API monitors — Window-style
+    // API Monitors — Window-style
     {
-      name: 'GPT 6.1 Sol (Window)', group: 'API monitors · Window-style', family: 'api',
-      pooled: { twa: 32.72, bacc: 55.13, recall: 99.60, fpr: 89.33, lat: 9811.25, w10: null },
-      clean: { twa: 34.28, bacc: 55.90, recall: 99.60, tnr: 12.20, mae: 15.12, lat: 9811.25 },
-      random: { cleanTwa: 34.20, randTwa: 29.61, delta: -4.59, cleanBacc: 55.6, randBacc: 53.6 },
-      domains: null,
-      note: 'Window-style protocol triggers 89.33% false alarms on successful episodes (vs. 9.87% under prefix-style).'
+      name: 'GPT 6.1 Sol (Window)', group: 'API Monitors · Window-style', family: 'api',
+      clean: { bacc: 55.90, twa: 51.92 },
+      random: { bacc: 53.60, twa: 47.57 },
+      total: { bacc: 55.13, twa: 50.47, lat: 9811.25 },
+      note: 'Window queries raise false alarms on successes from 9.9% (prefix) to 89.3%.'
     },
     {
-      name: 'Gemini 3.8 Flash (Window)', group: 'API monitors · Window-style', family: 'api',
-      pooled: { twa: 23.39, bacc: 50.40, recall: 100.00, fpr: 99.20, lat: 84443.93, w10: null },
-      clean: { twa: 23.73, bacc: 50.20, recall: 100.00, tnr: 0.40, mae: 19.87, lat: 84443.93 },
-      random: { cleanTwa: 24.17, randTwa: 22.71, delta: -1.46, cleanBacc: 50.2, randBacc: 50.8 },
-      domains: null,
-      note: 'Window-style protocol produces 99.20% FPR.'
+      name: 'GPT-6 Astra (Window)', group: 'API Monitors · Window-style', family: 'api',
+      clean: { bacc: 55.70, twa: 50.24 },
+      random: { bacc: 54.60, twa: 47.54 },
+      total: { bacc: 55.33, twa: 49.34, lat: 19075.29 },
+      note: 'Window-style API monitor.'
     },
     {
-      name: 'DeepSeek V4.1 Flash (Window)', group: 'API monitors · Window-style', family: 'api',
-      pooled: { twa: 21.94, bacc: 51.80, recall: 100.00, fpr: 96.40, lat: 5910.33, w10: null },
-      clean: { twa: 21.87, bacc: 51.90, recall: 100.00, tnr: 3.80, mae: 22.69, lat: 5910.33 },
-      random: { cleanTwa: 22.28, randTwa: 22.08, delta: -0.20, cleanBacc: 51.8, randBacc: 51.6 },
-      domains: null,
-      note: 'Window-style protocol produces 96.40% FPR.'
+      name: 'Gemini 3.8 Flash (Window)', group: 'API Monitors · Window-style', family: 'api',
+      clean: { bacc: 50.20, twa: 42.78 },
+      random: { bacc: 50.80, twa: 41.09 },
+      total: { bacc: 50.40, twa: 42.21, lat: 84443.93 },
+      note: 'Window-style API monitor.'
+    },
+    {
+      name: 'DeepSeek V4.1 Flash (Window)', group: 'API Monitors · Window-style', family: 'api',
+      clean: { bacc: 51.90, twa: 38.73 },
+      random: { bacc: 51.60, twa: 39.27 },
+      total: { bacc: 51.80, twa: 38.91, lat: 5910.33 },
+      note: 'Window-style API monitor.'
     }
   ];
 
   const TRACK2_DATA = [
-    // Common cohort (750 cases)
     {
-      name: 'Astra', cohort: 'common',
-      overall: 32.99, ci: '[28.76, 36.65]', vla: 37.89, rdt: 29.38, wam: 23.99, ratio: '248/750',
-      visual: { clean: 38.53, rand: 39.73, delta: 1.20, cleanRatio: '97/250', randRatio: '98/250' },
-      resumption: '128/248 final completions (55 native gate, 73 source completes, 120 incomplete)',
-      access: 'RGB, proprioception, camera calibration, declared motion tools (24-turn limit, gpt-6-astra)'
+      name: 'Astra', overall: 33.1, ratio: '248/750',
+      reorient: 36.5, precise: 25.8, large: 24.6, displaced: 25.5, reasoning: 28.0, bimanual: 14.8, timely: 0.0,
+      note: 'GPT-6 Astra repairs 248/750 cases (33.1%) and leads in 6 of 7 capabilities. On 21 time-sensitive cases, repairs 8 when physics pauses and 0 under physical clock. Post-repair: 55 finish at handoff, 73/193 (37.8%) completed by source policy (128/248 overall).'
     },
     {
-      name: 'FailSafe (anchor)', cohort: 'common',
-      overall: 15.46, ci: '[12.72, 18.24]', vla: 16.47, rdt: 16.85, wam: 11.80, ratio: '121/750',
-      visual: { clean: 18.06, rand: 14.21, delta: -3.85, cleanRatio: '46/250', randRatio: '36/250' },
-      resumption: 'Not included in 388-endpoint continuation diagnostic',
-      access: 'Anchored corrective-policy execution (fresh weights excluding all 500 evaluation families)'
+      name: 'SFT', overall: 15.2, ratio: '114/750',
+      reorient: 16.8, precise: 11.7, large: 15.9, displaced: 12.1, reasoning: 9.3, bimanual: 8.2, timely: 14.3,
+      note: 'Recovery-SFT leads on timely intervention (14.3%) under real physical time.'
     },
     {
-      name: 'Source-policy continuation', cohort: 'common',
-      overall: 13.14, ci: '[10.59, 15.81]', vla: 14.15, rdt: 9.79, wam: 13.63, ratio: '100/750',
-      visual: { clean: 12.29, rand: 13.09, delta: 0.80, cleanRatio: '32/250', randRatio: '34/250' },
-      resumption: 'Fixed-anchor baseline control',
-      access: 'Original source-policy checkpoint restarted from failed physical state under Track 2 budget'
+      name: 'FailSafe', overall: 14.5, ratio: '109/750',
+      reorient: 17.9, precise: 11.7, large: 9.7, displaced: 19.1, reasoning: 8.5, bimanual: 9.8, timely: 4.8,
+      note: 'Anchored corrective policy; denominator on timely intervention includes eight technical holds.'
     },
     {
-      name: 'Retract-and-Retry', cohort: 'common',
-      overall: 11.29, ci: '[9.07, 13.70]', vla: 13.30, rdt: 5.11, wam: 12.24, ratio: '88/750',
-      visual: { clean: 11.60, rand: 9.79, delta: -1.81, cleanRatio: '32/250', randRatio: '26/250' },
-      resumption: 'Fixed-anchor retrial control',
-      access: 'One native neutral-return trajectory followed by original source-policy inference (no learned critic)'
+      name: 'Source cont.', overall: 13.3, ratio: '100/750',
+      reorient: 15.3, precise: 9.4, large: 8.2, displaced: 19.7, reasoning: 7.6, bimanual: 8.2, timely: 0.0,
+      note: 'Original source policy π_src continued directly from the reviewed failure state (100/750).'
     },
     {
-      name: 'Recovery-SFT', cohort: 'common',
-      overall: 10.27, ci: '[7.55, 13.10]', vla: 16.95, rdt: 3.83, wam: 7.59, ratio: '67/750',
-      visual: { clean: 10.76, rand: 10.39, delta: -0.37, cleanRatio: '21/250', randRatio: '22/250' },
-      resumption: '40/67 final completions (24 native gate, 16 source completes, 27 incomplete)',
-      access: 'Task-conditioned native corrective-action policy trained on REGAIN Y-branches (500 test families excluded)'
+      name: 'Retract & retry', overall: 11.7, ratio: '88/750',
+      reorient: 13.6, precise: 7.0, large: 10.1, displaced: 16.6, reasoning: 13.6, bimanual: 1.6, timely: 0.0,
+      note: 'Retract-and-retry baseline from the shared failure state (88/750).'
     },
     {
-      name: 'AgentChord', cohort: 'common',
-      overall: 8.67, ci: '[6.67, 10.81]', vla: 6.58, rdt: 14.56, wam: 7.41, ratio: '73/750',
-      visual: { clean: 5.52, rand: 10.62, delta: 5.10, cleanRatio: '19/250', randRatio: '29/250' },
-      resumption: '27/73 final completions (20 native gate, 7 source completes, 46 incomplete)',
-      access: 'Public RGB-D, camera geometry, segmentation, generated motion programs (24 turns, 64 transitions)'
+      name: 'AgentChord', overall: 9.7, ratio: '73/750',
+      reorient: 10.5, precise: 3.1, large: 14.0, displaced: 3.2, reasoning: 6.8, bimanual: 3.3, timely: 0.0,
+      note: 'Outperforms direct continuation and retract-and-retry on large-range motion (14.0%).'
     },
     {
-      name: 'Phoenix', cohort: 'common',
-      overall: 2.97, ci: '[1.67, 4.46]', vla: 3.69, rdt: 3.99, wam: 0.77, ratio: '24/750',
-      visual: { clean: 4.13, rand: 2.37, delta: -1.76, cleanRatio: '13/250', randRatio: '7/250' },
-      resumption: 'Evaluated under weak motion/correction supervision in ManiSkill; 2/8 ManiSkill joint-8 completions in playback',
-      access: 'Motion predictor, correction model, and motion-conditioned policy (500 test families excluded)'
-    },
-
-    // Evaluated subsets & partial runs
-    {
-      name: 'ReCoVLA (MS subset)', cohort: 'subset',
-      overall: 15.79, ci: 'Subset (n=279)', vla: null, rdt: null, wam: null, ratio: '48/279',
-      visual: null,
-      resumption: 'Compatible ManiSkill subset only (10 trained residual experts); separate from 750-case ranking',
-      access: 'Frozen source representations + 7D residual-policy catalog with expert selection'
-    },
-    {
-      name: 'BGR (source critic)', cohort: 'subset',
-      overall: 1.04, ci: 'Subset (n=78)', vla: null, rdt: null, wam: null, ratio: '1/78',
-      visual: null,
-      resumption: 'RoboTwin source-control Monte Carlo critic with K=10 candidate sampling',
-      access: 'Source-policy candidate sampling, progress monitoring, physical retract/retry'
-    },
-    {
-      name: 'BGR (expert critic)', cohort: 'subset',
-      overall: 0.00, ci: 'Subset (n=16)', vla: null, rdt: null, wam: null, ratio: '0/16',
-      visual: null,
-      resumption: 'ManiSkill shared-expert critic with 20 Hz execution and K=10 selection',
-      access: 'Source-policy candidate sampling + shared-expert critic'
-    },
-    {
-      name: 'MiniMax-H3 + IDM (partial)', cohort: 'subset',
-      overall: null, ci: 'Partial (n=8)', vla: null, rdt: null, wam: null, ratio: '1/8',
-      visual: null,
-      resumption: 'Earlier restricted 186-case ManiSkill comparison (16k IDM): 1.47% Stage SR (3/186); reference-video IDM component test: 31/447 across MS/RW/RL',
-      access: '107-frame visual plan generation + embodiment-specific IDM action decoding'
+      name: 'Phoenix', overall: 3.2, ratio: '24/750',
+      reorient: 3.1, precise: 2.3, large: 3.9, displaced: 1.9, reasoning: 3.4, bimanual: 4.9, timely: 0.0,
+      note: 'Motion-conditioned recovery baseline (24/750).'
     }
   ];
 
   const TRACK3_DATA = [
     {
-      system: 'BGR', source: 'VLA', platform: 'RoboTwin', ratio: '172/172',
-      off: 63.95, on: 59.88, rescue: 4, harm: 11, delta: -4.07,
-      accounting: '4 rescues vs. 11 disruptions across 172 pairs (source-rollout value critic).',
-      access: 'Source-policy candidate sampling, progress monitoring, physical retract/retry'
+      system: 'BGR', env: 'MS', n: 82, offOn: '34 → 16', rescue: 3, harm: 21, delta: -22.0,
+      note: '3 rescues vs. 21 harms across 82 paired starts in ManiSkill (−22.0 pp).'
     },
     {
-      system: 'VLA-Corrector', source: 'VLA', platform: 'RoboTwin', ratio: '172/172',
-      off: 62.79, on: 59.88, rescue: 8, harm: 13, delta: -2.91,
-      accounting: '8 rescues vs. 13 disruptions across 172 RoboTwin APM pairs (horizon 50, prefix 5).',
-      access: 'Policy visual features, action queue truncation, and differentiable replanning'
+      system: 'BGR', env: 'RT', n: 172, offOn: '110 → 103', rescue: 4, harm: 11, delta: -4.1,
+      note: '4 rescues vs. 11 harms across 172 paired starts in RoboTwin (−4.1 pp).'
     },
     {
-      system: 'VLA-Corrector (all-phase)*', source: 'VLA', platform: 'RoboTwin', ratio: '169/172*',
-      off: 66.27, on: 60.36, rescue: 4, harm: 14, delta: -5.92,
-      accounting: '4 rescues vs. 14 disruptions; *3 initial-identity admission holds remain unresolved.',
-      access: 'All-phase APM replanning over converted source VLA checkpoint'
+      system: 'BGR', env: 'RL', n: 100, offOn: '47 → 47', rescue: 3, harm: 3, delta: 0.0,
+      note: '3 rescues vs. 3 harms across 100 paired starts in RoboLab (0.0 pp).'
     },
     {
-      system: 'VLA-Corrector', source: 'VLA', platform: 'ManiSkill', ratio: '82/82',
-      off: 35.37, on: 40.24, rescue: 5, harm: 1, delta: 4.88,
-      accounting: '29/82 OFF → 33/82 ON (5 rescues, 1 disruption) with APM-7 (horizon 10, prefix 5).',
-      access: 'Policy visual features, action queue, and guided replanning (25k-step source checkpoint)'
+      system: 'VLA-Corrector', env: 'MS', n: 82, offOn: '29 → 33', rescue: 5, harm: 1, delta: 4.9,
+      note: '5 rescues vs. 1 harm across 82 paired starts in ManiSkill (+4.9 pp).'
     },
     {
-      system: 'CARE (2 tasks)', source: 'VLA', platform: 'ManiSkill', ratio: '19/19',
-      off: 15.79, on: 21.05, rescue: 1, harm: 0, delta: 5.26,
-      accounting: 'Compatible 2-task subset (10 PickCube + 9 StackCube pairs): 3/19 OFF → 4/19 ON.',
-      access: 'Stage-conditioned policy execution and public RGB-D/TCP monitoring'
+      system: 'VLA-Corrector', env: 'RT', n: 172, offOn: '108 → 103', rescue: 8, harm: 13, delta: -2.9,
+      note: '8 rescues vs. 13 harms across 172 paired starts in RoboTwin (−2.9 pp).'
     },
     {
-      system: 'CycleVLA (4 tasks)', source: 'VLA', platform: 'ManiSkill', ratio: '36/36',
-      off: 25.00, on: 11.11, rescue: 1, harm: 6, delta: -13.89,
-      accounting: '9/36 OFF → 4/36 ON (1 rescue, 6 disruptions); physical backtracking consumes shared budget.',
-      access: 'Trained progress/subtask interface, candidate selection, and physical backtracking'
+      system: 'CARE', env: 'MS', n: 82, offOn: '2 → 4', rescue: 3, harm: 1, delta: 2.4,
+      note: '3 rescues vs. 1 harm across 82 paired starts in ManiSkill (+2.4 pp).'
     },
     {
-      system: 'ReCoVLA', source: 'VLA', platform: 'ManiSkill', ratio: '82/82',
-      off: 42.68, on: 37.80, rescue: 0, harm: 4, delta: -4.88,
-      accounting: '35/82 OFF → 31/82 ON (0 rescues, 4 disruptions) across compatible ManiSkill pairs.',
-      access: 'Frozen source representations and 7D residual-policy expert selection'
+      system: 'CycleVLA', env: 'MS', n: 82, offOn: '20 → 25', rescue: 6, harm: 1, delta: 6.1,
+      note: '6 rescues vs. 1 harm across 82 paired starts in ManiSkill (+6.1 pp).'
     },
     {
-      system: 'Astra', source: 'VLA', platform: 'RoboTwin', ratio: '172/172',
-      off: 56.98, on: 59.30, rescue: 8, harm: 4, delta: 2.33,
-      accounting: '98/172 OFF → 102/172 ON: 94 preserved, 66 unresolved, 8 rescued, 4 harmed (π0.5 source).',
-      access: 'Local screener, gpt-6-astra confirmation/repair/verification, frozen experience library'
+      system: 'ReCoVLA', env: 'MS', n: 82, offOn: '35 → 31', rescue: 0, harm: 4, delta: -4.9,
+      note: '0 rescues vs. 4 harms across 82 paired starts in ManiSkill (−4.9 pp).'
     },
     {
-      system: 'Astra', source: 'RDT', platform: 'RoboTwin', ratio: '172/172',
-      off: 27.91, on: 30.81, rescue: 5, harm: 0, delta: 2.91,
-      accounting: '48/172 OFF → 53/172 ON: 48 preserved, 119 unresolved, 5 rescued, 0 harmed (RDT source).',
-      access: 'Local screener, gpt-6-astra confirmation/repair/verification, frozen experience library'
+      system: 'RESETTLE', env: 'MS', n: 82, offOn: '34 → 32', rescue: 2, harm: 4, delta: -2.4,
+      note: '2 rescues vs. 4 harms across 82 paired starts in ManiSkill (−2.4 pp).'
     },
     {
-      system: 'Astra', source: 'WAM', platform: 'RoboTwin', ratio: '172/172',
-      off: 76.74, on: 76.74, rescue: 0, harm: 0, delta: 0.00,
-      accounting: '132/172 OFF → 132/172 ON: 21/40 failures repaired, 19 self-verified, 17 handed off, yet 0 net rescue.',
-      access: 'Local screener, gpt-6-astra confirmation/repair/verification, frozen experience library'
+      system: 'Spotter + Astra', env: 'RT', n: 172, offOn: '98 → 102', rescue: 8, harm: 4, delta: 2.3,
+      note: '8 rescues vs. 4 harms across 172 paired starts in RoboTwin (+2.3 pp).'
     }
   ];
 
@@ -615,17 +541,16 @@
     let sortDir = 'desc';
 
     const viewCtrl = makeSegGroup('View', [
-      ['pooled', 'Pooled (1,500)'],
+      ['total', 'Total (1,500)'],
       ['clean', 'Clean (1,000)'],
-      ['random', 'Visual shift (500)'],
-      ['domain', 'Domains']
-    ], 'pooled', () => { sortKey = null; render(); });
+      ['random', 'Random (500)']
+    ], 'total', () => { sortKey = null; render(); });
 
     const familyCtrl = makeSegGroup('Family', [
-      ['all', 'All (23)'],
-      ['lightweight', 'Lightweight'],
-      ['vlm', 'VLM'],
-      ['api', 'API']
+      ['all', 'All (25)'],
+      ['lightweight', 'Policy-Signal (9)'],
+      ['vlm', 'Local Visual (8)'],
+      ['api', 'API (8)']
     ], 'all', render);
 
     controls.append(viewCtrl.el, familyCtrl.el);
@@ -637,7 +562,7 @@
 
     const protocol = document.createElement('details');
     protocol.className = 'board-protocol';
-    protocol.innerHTML = `<summary>Evaluation details &amp; footnotes</summary><p>TWA<sub>Δ</sub> evaluates causal onset alignment at τ = 10 s on a 0–100% scale (a monitor that never alarms scores 50%). Pooled results span 1,500 sequences (750 failures, 750 successes); clean results span 1,000 rollouts; paired visual shift compares 500 matched clean/background-randomized pairs. † Denotes adaptation of FailSafe to a Qwen backbone. Click any numeric column header to sort; click a third time to restore grouped order.</p>`;
+    protocol.innerHTML = `<summary>Evaluation details &amp; footnotes</summary><p>TWA evaluates causal onset alignment at τ = 15 s and λ = 0.25 across 1,000 clean sequences and 500 background-randomized replays (1,500 total). FS denotes FailSafe; † marks Qwen adaptations. Click any numeric column header to sort; click a third time to restore grouped order.</p>`;
     panel.append(protocol);
 
     const onSort = (key, defaultDir) => {
@@ -653,13 +578,14 @@
     };
 
     function getVal(item, view, key) {
-      if (view === 'domain') {
-        if (key === 'overall') return item.clean.twa;
-        return item.domains ? item.domains[key] : -Infinity;
-      }
-      if (view === 'random') return item.random[key];
+      if (key === 'lat') return item.total.lat;
+      if (key === 'cleanTwa') return item.clean.twa;
+      if (key === 'randTwa') return item.random.twa;
+      if (key === 'delta') return item.random.twa - item.clean.twa;
+      if (key === 'cleanBacc') return item.clean.bacc;
+      if (key === 'randBacc') return item.random.bacc;
       if (view === 'clean') return item.clean[key];
-      return item.pooled[key];
+      return item.total[key];
     }
 
     function render() {
@@ -668,36 +594,26 @@
       let rows = TRACK1_DATA.filter(item => family === 'all' || item.family === family);
 
       const colsByView = {
-        domain: [
-          { label: 'Monitor' },
-          { label: 'ManiSkill (243)', key: 'ms' },
-          { label: 'RoboTwin (639)', key: 'rw' },
-          { label: 'RoboLab (118)', key: 'rl' },
-          { label: 'Clean Overall', key: 'overall' }
-        ],
         random: [
           { label: 'Monitor' },
-          { label: 'Clean TWA<sub>Δ</sub>', key: 'cleanTwa' },
-          { label: 'Random TWA<sub>Δ</sub>', key: 'randTwa' },
+          { label: 'Clean TWA', key: 'cleanTwa' },
+          { label: 'Random TWA', key: 'randTwa' },
           { label: 'Δ (pp)', key: 'delta' },
           { label: 'Clean bACC', key: 'cleanBacc' },
           { label: 'Random bACC', key: 'randBacc' }
         ],
         clean: [
           { label: 'Monitor' },
-          { label: 'TWA<sub>Δ</sub> (%)', key: 'twa' },
-          { label: 'bACC (%)', key: 'bacc' },
-          { label: 'Recall (%)', key: 'recall' },
-          { label: 'TNR (%)', key: 'tnr' },
-          { label: 'MAE (s)', key: 'mae', defaultDir: 'asc' },
+          { label: 'Clean bACC (%)', key: 'bacc' },
+          { label: 'Clean TWA (%)', key: 'twa' },
           { label: 'Latency', key: 'lat', defaultDir: 'asc' }
         ],
-        pooled: [
+        total: [
           { label: 'Monitor' },
-          { label: 'TWA<sub>Δ</sub> (%)', key: 'twa' },
-          { label: 'bACC (%)', key: 'bacc' },
-          { label: 'Recall (%)', key: 'recall' },
-          { label: 'FPR (%)', key: 'fpr', defaultDir: 'asc' },
+          { label: 'Total bACC (%)', key: 'bacc' },
+          { label: 'Total TWA (%)', key: 'twa' },
+          { label: 'Clean TWA (%)', key: 'cleanTwa' },
+          { label: 'Random TWA (%)', key: 'randTwa' },
           { label: 'Latency', key: 'lat', defaultDir: 'asc' }
         ]
       };
@@ -726,55 +642,44 @@
           tbody.append(groupRow);
         }
 
+        const shiftDelta = item.random.twa - item.clean.twa;
         const tr = document.createElement('tr');
-        if (view === 'domain') {
+        if (view === 'random') {
           tr.append(
-            makeCell(item.domains ? fmt(item.domains.ms) : '—'),
-            makeCell(item.domains ? fmt(item.domains.rw) : '—'),
-            makeCell(item.domains ? fmt(item.domains.rl) : '—'),
-            makeScoreCell(item.clean.twa, 'diverge', 50)
-          );
-        } else if (view === 'random') {
-          tr.append(
-            makeCell(fmt(item.random.cleanTwa)),
-            makeScoreCell(item.random.randTwa, 'diverge', 50),
-            makeDeltaBadgeCell(item.random.delta),
-            makeCell(fmt(item.random.cleanBacc, 1)),
-            makeCell(fmt(item.random.randBacc, 1))
+            makeCell(fmt(item.clean.twa)),
+            makeScoreCell(item.random.twa, 'diverge', 50),
+            makeDeltaBadgeCell(shiftDelta),
+            makeCell(fmt(item.clean.bacc)),
+            makeCell(fmt(item.random.bacc))
           );
         } else if (view === 'clean') {
-          tr.append(
-            makeScoreCell(item.clean.twa, 'diverge', 50),
-            makeCell(fmt(item.clean.bacc)),
-            makeCell(fmt(item.clean.recall)),
-            makeCell(fmt(item.clean.tnr)),
-            makeCell(fmt(item.clean.mae)),
-            makeLatencyCell(item.clean.lat)
-          );
+          const baccCell = makeCell(fmt(item.clean.bacc), item.clean.bacc >= 85.5 ? 'cell-best' : '');
+          const sc = makeScoreCell(item.clean.twa, 'diverge', 50);
+          if (item.clean.twa >= 74.1) sc.classList.add('cell-best');
+          tr.append(baccCell, sc, makeLatencyCell(item.total.lat));
         } else {
-          const sc = makeScoreCell(item.pooled.twa, 'diverge', 50);
-          if (item.pooled.twa >= 66.9) sc.classList.add('cell-best');
+          const baccCell = makeCell(fmt(item.total.bacc), item.total.bacc >= 85.3 ? 'cell-best' : '');
+          const sc = makeScoreCell(item.total.twa, 'diverge', 50);
+          if (item.total.twa >= 71.7) sc.classList.add('cell-best');
           tr.append(
+            baccCell,
             sc,
-            makeCell(fmt(item.pooled.bacc), item.pooled.bacc >= 85.3 ? 'cell-best' : ''),
-            makeCell(fmt(item.pooled.recall)),
-            makeCell(fmt(item.pooled.fpr), item.pooled.fpr >= 80 ? 'cell-warn' : ''),
-            makeLatencyCell(item.pooled.lat)
+            makeCell(fmt(item.clean.twa)),
+            makeCell(fmt(item.random.twa)),
+            makeLatencyCell(item.total.lat)
           );
         }
 
         const detail = buildDetailBlock(
           item.group,
           [
-            ['Pooled W10 (±10 s)', item.pooled.w10 === null ? 'Unavailable' : `${fmt(item.pooled.w10)}%`],
-            ['Clean onset MAE', `${fmt(item.clean.mae)} s`],
-            ['Visual shift Δ', `${fmtSigned(item.random.delta)} pp`],
-            ['Query latency', fmtLatency(item.pooled.lat)]
+            ['Total bACC / TWA', `${fmt(item.total.bacc)} / ${fmt(item.total.twa)}`],
+            ['Clean bACC / TWA', `${fmt(item.clean.bacc)} / ${fmt(item.clean.twa)}`],
+            ['Random bACC / TWA', `${fmt(item.random.bacc)} / ${fmt(item.random.twa)}`],
+            ['Query latency', fmtLatency(item.total.lat)]
           ],
-          ['Domain (Clean)', 'TWAΔ (%)'],
-          item.domains
-            ? [['ManiSkill (243)', fmt(item.domains.ms)], ['RoboTwin (639)', fmt(item.domains.rw)], ['RoboLab (118)', fmt(item.domains.rl)]]
-            : [['ManiSkill / RoboTwin / RoboLab', 'Not exported']],
+          ['Background shift', 'Δ (pp)'],
+          [['Clean → Random TWA', fmtSigned(shiftDelta)], ['Clean → Random bACC', fmtSigned(item.random.bacc - item.clean.bacc)]],
           item.note
         );
         const rankStr = sortKey ? String(idx + 1).padStart(2, '0') : '';
@@ -791,21 +696,8 @@
     if (!panel) return;
     const intro = panel.querySelector('.board-intro');
 
-    const controls = document.createElement('div');
-    controls.className = 'board-controls';
     let sortKey = 'overall';
     let sortDir = 'desc';
-
-    const viewCtrl = makeSegGroup('View', [
-      ['common', 'Common + Subsets (750)'],
-      ['visual', 'Visual shift (250 pairs)']
-    ], 'common', v => {
-      sortKey = v === 'visual' ? 'clean' : 'overall';
-      sortDir = 'desc';
-      render();
-    });
-    controls.append(viewCtrl.el);
-    intro.after(controls);
 
     const table = panel.querySelector('table');
     const thead = table.tHead;
@@ -813,7 +705,7 @@
 
     const protocol = document.createElement('details');
     protocol.className = 'board-protocol';
-    protocol.innerHTML = `<summary>Evaluation details &amp; footnotes</summary><p>Task-macro Stage SR weights all 33 platform/tasks equally (the overall score is not the unweighted mean of the three source-family columns). Clean cohort contains 500 parent failures and 250 paired background-randomized variants. Subset and partial rows cover non-identical case pools and are separated from the 7-method common comparison. Click any numeric column header to sort.</p>`;
+    protocol.innerHTML = `<summary>Evaluation details &amp; footnotes</summary><p>Stage SR (%) across 750 common cases (500 clean + 250 background-randomized) grouped by required recovery capability. Astra's timely-intervention cell uses the physical clock (8/21 when physics pauses during reasoning); FailSafe's denominator includes eight technical holds. Click any numeric column header to sort.</p>`;
     panel.append(protocol);
 
     const onSort = (key, defaultDir) => {
@@ -826,130 +718,58 @@
       render();
     };
 
+    const cols = [
+      { label: 'Method' },
+      { label: 'All (750)', key: 'overall' },
+      { label: 'Reorient. (457)', key: 'reorient' },
+      { label: 'Precise (128)', key: 'precise' },
+      { label: 'Large-range (207)', key: 'large' },
+      { label: 'Displaced (157)', key: 'displaced' },
+      { label: 'Reasoning (118)', key: 'reasoning' },
+      { label: 'Bimanual (61)', key: 'bimanual' },
+      { label: 'Timely (21)', key: 'timely' }
+    ];
+
     function render() {
-      const view = viewCtrl.value;
       tbody.innerHTML = '';
       const mult = sortDir === 'asc' ? 1 : -1;
-
-      if (view === 'visual') {
-        const cols = [
-          { label: 'Method' },
-          { label: 'Clean SR (%)', key: 'clean' },
-          { label: 'Randomized SR (%)', key: 'rand' },
-          { label: 'Δ (pp)', key: 'delta' },
-          { label: 'Clean / 250' },
-          { label: 'Randomized / 250' }
-        ];
-        buildSortableHeader(thead, cols, sortKey, sortDir, onSort);
-        const rows = [...TRACK2_DATA.filter(d => d.cohort === 'common')].sort(
-          (a, b) => (a.visual[sortKey] - b.visual[sortKey]) * mult
-        );
-        rows.forEach((item, idx) => {
-          const tr = document.createElement('tr');
-          tr.append(
-            makeScoreCell(item.visual.clean),
-            makeScoreCell(item.visual.rand),
-            makeDeltaBadgeCell(item.visual.delta),
-            makeRatioCell(item.visual.cleanRatio),
-            makeRatioCell(item.visual.randRatio)
-          );
-          const detail = buildDetailBlock(
-            'Common cohort · Paired visual shift (250 clean vs. 250 randomized)',
-            [
-              ['Overall Stage SR', `${fmt(item.overall)}%`],
-              ['95% Bootstrap CI', item.ci],
-              ['Visual shift Δ', `${fmtSigned(item.visual.delta)} pp`],
-              ['Common success', item.ratio]
-            ],
-            ['Source Family', 'Stage SR (%)'],
-            [['VLA (N=351)', fmt(item.vla)], ['RDT (N=185)', fmt(item.rdt)], ['WAM (N=214)', fmt(item.wam)]],
-            `${item.access}. ${item.resumption}.`
-          );
-          attachDetailToggle(tr, tbody, `det-t2-v-${idx}`, String(idx + 1).padStart(2, '0'), item.name, detail, 6);
-        });
-        return;
-      }
-
-      const cols = [
-        { label: 'Method' },
-        { label: 'Overall Stage SR (%)', key: 'overall' },
-        { label: 'VLA (N=351)', key: 'vla' },
-        { label: 'RDT (N=185)', key: 'rdt' },
-        { label: 'WAM (N=214)', key: 'wam' },
-        { label: 'Success / n' }
-      ];
       buildSortableHeader(thead, cols, sortKey, sortDir, onSort);
-      const colSpan = 6;
+      const colSpan = cols.length;
+      const rows = [...TRACK2_DATA].sort((a, b) => (a[sortKey] - b[sortKey]) * mult);
 
-      const common = [...TRACK2_DATA.filter(d => d.cohort === 'common')].sort((a, b) => (a[sortKey] - b[sortKey]) * mult);
-      const subsets = TRACK2_DATA.filter(d => d.cohort === 'subset');
+      const capKeys = ['reorient', 'precise', 'large', 'displaced', 'reasoning', 'bimanual', 'timely'];
+      const maxByCap = Object.fromEntries(capKeys.map(k => [k, Math.max(...rows.map(r => r[k]))]));
+      const maxOverall = Math.max(...rows.map(r => r.overall));
 
-      const addGroup = label => {
-        const groupRow = document.createElement('tr');
-        groupRow.className = 'method-group';
-        const th = document.createElement('th');
-        th.colSpan = colSpan;
-        th.scope = 'rowgroup';
-        th.textContent = label;
-        groupRow.append(th);
-        tbody.append(groupRow);
-      };
-
-      addGroup('Common cohort · 750 cases (500 clean, 250 randomized) · 33 platform/tasks');
-      const maxOverall = Math.max(...common.map(d => d.overall));
-      const maxVla = Math.max(...common.map(d => d.vla));
-      const maxRdt = Math.max(...common.map(d => d.rdt));
-      const maxWam = Math.max(...common.map(d => d.wam));
-      common.forEach((item, idx) => {
+      rows.forEach((item, idx) => {
         const tr = document.createElement('tr');
-        if (item.name === 'Source-policy continuation') tr.classList.add('row-baseline');
-        const sc = makeScoreCell(item.overall, 'threshold', 13.14, 40);
+        if (item.name === 'Source cont.') tr.classList.add('row-baseline');
+        const sc = makeScoreCell(item.overall, 'threshold', 13.3, 40);
         if (item.overall === maxOverall) sc.classList.add('cell-best');
-        tr.append(
-          sc,
-          makeCell(fmt(item.vla), item.vla === maxVla ? 'cell-best' : ''),
-          makeCell(fmt(item.rdt), item.rdt === maxRdt ? 'cell-best' : ''),
-          makeCell(fmt(item.wam), item.wam === maxWam ? 'cell-best' : ''),
-          makeRatioCell(item.ratio)
-        );
-        const detail = buildDetailBlock(
-          'Common cohort (750 cases · 10,000 parent-bootstrap replicates)',
-          [
-            ['95% Bootstrap CI', item.ci],
-            ['Paired Clean SR', `${fmt(item.visual.clean)}%`],
-            ['Paired Random SR', `${fmt(item.visual.rand)}%`],
-            ['Visual shift Δ', `${fmtSigned(item.visual.delta)} pp`]
-          ],
-          ['Resumption', 'Outcome'],
-          [['Post-repair status', item.resumption]],
-          `Execution access: ${item.access}.`
-        );
-        attachDetailToggle(tr, tbody, `det-t2-c-${idx}`, String(idx + 1).padStart(2, '0'), item.name, detail, colSpan);
-      });
+        tr.append(sc);
+        capKeys.forEach(k => {
+          tr.append(makeCell(fmt(item[k], 1), item[k] === maxByCap[k] ? 'cell-best' : ''));
+        });
 
-      addGroup('Evaluated subsets & partial runs · reported separately');
-      subsets.forEach((item, idx) => {
-        const tr = document.createElement('tr');
-        tr.append(
-          makeScoreCell(item.overall),
-          makeCell(fmt(item.vla)),
-          makeCell(fmt(item.rdt)),
-          makeCell(fmt(item.wam)),
-          makeRatioCell(item.ratio)
-        );
         const detail = buildDetailBlock(
-          'Subset / partial evaluation (not ranked against 750-case cohort)',
+          '750 common cases (500 clean + 250 background-randomized)',
           [
-            ['Scope', item.ci],
-            ['Success / evaluated', item.ratio],
-            ['Stage SR', item.overall === null ? 'Partial' : `${fmt(item.overall)}%`],
-            ['Access', 'Method-specific']
+            ['Overall Stage SR', `${fmt(item.overall, 1)}%`],
+            ['Success / cases', item.ratio],
+            ['Reorientation (n=457)', `${fmt(item.reorient, 1)}%`],
+            ['Timely interv. (n=21)', `${fmt(item.timely, 1)}%`]
           ],
-          ['Evaluation note', 'Status'],
-          [['Scope detail', item.resumption]],
-          `Execution access: ${item.access}.`
+          ['Capability', 'Stage SR (%)'],
+          [
+            ['Precise manipulation (128)', fmt(item.precise, 1)],
+            ['Large-range motion (207)', fmt(item.large, 1)],
+            ['Displaced-object (157)', fmt(item.displaced, 1)],
+            ['High-level reasoning (118)', fmt(item.reasoning, 1)],
+            ['Bimanual coord. (61)', fmt(item.bimanual, 1)]
+          ],
+          item.note
         );
-        attachDetailToggle(tr, tbody, `det-t2-s-${idx}`, '—', item.name, detail, colSpan, true);
+        attachDetailToggle(tr, tbody, `det-t2-${idx}`, String(idx + 1).padStart(2, '0'), item.name, detail, colSpan);
       });
     }
 
@@ -967,20 +787,14 @@
     let sortKey = null;
     let sortDir = 'desc';
 
-    const platCtrl = makeSegGroup('Platform', [
-      ['all', 'All'],
-      ['RoboTwin', 'RoboTwin'],
-      ['ManiSkill', 'ManiSkill']
+    const platCtrl = makeSegGroup('Env.', [
+      ['all', 'All (10)'],
+      ['MS', 'ManiSkill (6)'],
+      ['RT', 'RoboTwin (3)'],
+      ['RL', 'RoboLab (1)']
     ], 'all', render);
 
-    const srcCtrl = makeSegGroup('Source', [
-      ['all', 'All'],
-      ['VLA', 'VLA'],
-      ['RDT', 'RDT'],
-      ['WAM', 'WAM']
-    ], 'all', render);
-
-    controls.append(platCtrl.el, srcCtrl.el);
+    controls.append(platCtrl.el);
     intro.after(controls);
 
     const table = panel.querySelector('table');
@@ -989,7 +803,7 @@
 
     const protocol = document.createElement('details');
     protocol.className = 'board-protocol';
-    protocol.innerHTML = `<summary>Evaluation details &amp; footnotes</summary><p>Each system uses its own matched OFF baseline from the frozen 300-scenario challenge pool; compatible subsets and source checkpoints differ across rows, so rows are not ranked against a shared denominator. R counts rescued OFF failures; H counts disrupted OFF successes; ΔSR = ON SR − OFF SR = (R − H) / n in percentage points. Click any numeric column header to sort.</p>`;
+    protocol.innerHTML = `<summary>Evaluation details &amp; footnotes</summary><p>Each system uses its own matched OFF baseline. OFF → ON counts task completions out of N paired starts; Rescue and Harm count pairs that flip in either direction; Δ = (R − H) / N in percentage points. Click any numeric column header to sort.</p>`;
     panel.append(protocol);
 
     const onSort = (key, defaultDir) => {
@@ -1006,64 +820,46 @@
 
     const cols = [
       { label: 'System' },
-      { label: 'Source' },
-      { label: 'Platform' },
-      { label: 'n / N' },
-      { label: 'OFF SR', key: 'off' },
-      { label: 'ON SR', key: 'on' },
-      { label: 'R', key: 'rescue' },
-      { label: 'H', key: 'harm', defaultDir: 'asc' },
-      { label: 'ΔSR (pp)', key: 'delta' }
+      { label: 'Env.' },
+      { label: 'N', key: 'n' },
+      { label: 'OFF → ON' },
+      { label: 'Rescue', key: 'rescue' },
+      { label: 'Harm', key: 'harm', defaultDir: 'asc' },
+      { label: 'Δ (pp)', key: 'delta' }
     ];
 
     function render() {
       const plat = platCtrl.value;
-      const src = srcCtrl.value;
       buildSortableHeader(thead, cols, sortKey, sortDir, onSort);
-      let filtered = TRACK3_DATA.filter(
-        d => (plat === 'all' || d.platform === plat) && (src === 'all' || d.source === src)
-      );
+      let filtered = TRACK3_DATA.filter(d => plat === 'all' || d.env === plat);
       if (sortKey) {
         const mult = sortDir === 'asc' ? 1 : -1;
         filtered = [...filtered].sort((a, b) => (a[sortKey] - b[sortKey]) * mult);
       }
       tbody.innerHTML = '';
-      const colSpan = 9;
-
-      if (!filtered.length) {
-        const emptyRow = document.createElement('tr');
-        const td = document.createElement('td');
-        td.colSpan = colSpan;
-        td.className = 'empty';
-        td.textContent = 'No online systems evaluated for this platform and source-family combination.';
-        emptyRow.append(td);
-        tbody.append(emptyRow);
-        return;
-      }
+      const colSpan = cols.length;
 
       filtered.forEach((item, idx) => {
         const tr = document.createElement('tr');
         tr.append(
-          makeTagCell(item.source, item.source.toLowerCase()),
-          makeTagCell(item.platform, 'plat'),
-          makeRatioCell(item.ratio),
-          makeCell(fmt(item.off)),
-          makeCell(fmt(item.on)),
+          makeTagCell(item.env, 'plat'),
+          makeCell(String(item.n)),
+          makeRatioCell(item.offOn),
           makeCell(String(item.rescue), item.rescue > 0 ? 'cell-rescue' : 'cell-zero'),
           makeCell(String(item.harm), item.harm > 0 ? 'cell-harm' : 'cell-zero'),
           makeDeltaBadgeCell(item.delta)
         );
         const detail = buildDetailBlock(
-          `${item.source} · ${item.platform} matched OFF/ON evaluation`,
+          `${item.system} · ${item.env} paired online execution`,
           [
-            ['Evaluated pairs', item.ratio],
-            ['OFF → ON SR', `${fmt(item.off)}% → ${fmt(item.on)}%`],
+            ['Paired starts (N)', String(item.n)],
+            ['OFF → ON', item.offOn],
             ['Rescue / Harm', `${item.rescue} rescued · ${item.harm} harmed`],
-            ['Net gain ΔSR', `${fmtSigned(item.delta)} pp`]
+            ['Net change Δ', `${fmtSigned(item.delta)} pp`]
           ],
-          ['Outcome summary', 'Detail'],
-          [['Paired trace', item.accounting]],
-          `Interface: ${item.access}.`
+          ['Summary', 'Detail'],
+          [['Outcome', item.note]],
+          item.note
         );
         attachDetailToggle(tr, tbody, `det-t3-${idx}`, '', item.system, detail, colSpan);
       });

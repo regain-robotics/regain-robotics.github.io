@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="REGAIN benchmarks streaming failure detection, state-conditioned stage recovery, and online task rescue across 12,000 Y-shaped records and real Franka robots.">
+<meta name="description" content="REGAIN evaluates streaming failure detection, state-conditioned stage recovery, and online task rescue across 12,368 Y-shaped records, four simulators, nine source RFMs, and physical Franka robots.">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f7f8fa">
-<title>REGAIN: Benchmarking Failure Handling in Robot Foundation Models</title>
+<title>REGAIN: Understanding Failure Handling in Robot Foundation Models</title>
 <link rel="icon" type="image/svg+xml" href="static/images/favicon.svg">
 <link rel="stylesheet" href="static/css/site.css?v=20261130c">
 <link rel="stylesheet" href="static/css/leaderboard.css?v=20261128f">
@@ -14,9 +14,9 @@
 <link rel="stylesheet" href="static/css/recovery.css?v=20261130d">
 <link rel="stylesheet" href="static/css/diagrams.css?v=20261130d">
 <script src="static/js/scroll.js?v=20261130a" defer></script>
-<script src="static/js/leaderboard.js?v=20261128e" defer></script>
+<script src="static/js/leaderboard.js?v=20261205a" defer></script>
 <script src="static/js/navigation.js?v=20261119a" defer></script>
-<script src="static/js/recovery.js?v=20261130f" defer></script>
+<script src="static/js/recovery.js?v=20261205a" defer></script>
 <script src="static/js/animations.js?v=20261130d" defer></script>
 </head>
 <body>
@@ -66,8 +66,8 @@
 </svg>
 <div class="hero-copy">
 <h1>REGAIN</h1>
-<p class="hero-title"><span>Benchmarking <em>Failure Handling</em></span><span>in Robot Foundation Models</span></p>
-<div class="hero-bottom"><p class="brief">REGAIN connects streaming failure detection, state-conditioned stage recovery, and online task rescue across 12,000 Y-shaped records, three simulation platforms, eight source RFMs, and physical Franka evaluations.</p><nav class="links" aria-label="Project resources"><a class="button primary" href="#teaser">Video <span aria-hidden="true">↗</span></a><a class="button" href="#leaderboard">Leaderboard <span aria-hidden="true">↓</span></a><span class="button button-muted" aria-disabled="true">Paper · Code · Dataset · Coming soon</span></nav></div>
+<p class="hero-title"><span>Understanding <em>Failure Handling</em></span><span>in Robot Foundation Models</span></p>
+<div class="hero-bottom"><p class="brief">REGAIN connects streaming failure detection, state-conditioned stage recovery, and online task rescue across 12,368 Y-shaped records, four simulation platforms, nine source RFMs, and physical Franka evaluations.</p><nav class="links" aria-label="Project resources"><a class="button primary" href="#teaser">Video <span aria-hidden="true">↗</span></a><a class="button" href="#leaderboard">Leaderboard <span aria-hidden="true">↓</span></a><span class="button button-muted" aria-disabled="true">Paper · Code · Dataset · Coming soon</span></nav></div>
 </div>
 <a class="hero-scroll-cue" href="#teaser" aria-label="Scroll to teaser video">Scroll to explore ↓</a>
 </div>
@@ -96,24 +96,24 @@
   <a class="takeaway-card" href="#research">
     <span class="takeaway-kicker">01 · Detection</span>
     <strong>Accurate ≠ on time</strong>
-    <p>High episode accuracy hides late triggers, frequent false alarms, and up to 17-point drops under visual shift.</p>
+    <p>Prefix GPT 6.1 Sol reaches 85.33% bACC yet only 60.08 TWA at 5.46 s/query; window queries push false alarms to 89.3%.</p>
   </a>
   <a class="takeaway-card" href="#recovery">
     <span class="takeaway-kicker">02 · Recovery</span>
-    <strong>Nearly half still unsolved</strong>
-    <p>367 of 750 real failures resist all 7 recovery methods; their union reaches 51.1% vs. 33.1% for the best single method.</p>
+    <strong>Two-thirds remain unsolved</strong>
+    <p>Even the strongest recoverer, GPT-6 Astra, repairs only 33.1% of failures (248/750) and 0% on real-time time-sensitive cases.</p>
   </a>
   <a class="takeaway-card" href="#leaderboard">
     <span class="takeaway-kicker">03 · Online Rescue</span>
-    <strong>Intervention can hurt</strong>
-    <p>Half of repaired stages still fail to finish after handoff, and false triggers can lower task success by up to 13.9 points.</p>
+    <strong>Repair ≠ task completion</strong>
+    <p>After mid-task Astra repair, the source policy finishes only 37.8% of runs, and false triggers can drop net SR by up to 22.0 pp.</p>
   </a>
 </div>
 <div class="overview-stats" aria-label="Benchmark scale summary">
-  <div class="stat-card"><span class="stat-value">12,000</span><span class="stat-label">Y-shaped records</span><span class="stat-note">3,000 original + 9,000 variants</span></div>
-  <div class="stat-card"><span class="stat-value">3 + 2</span><span class="stat-label">Sim &amp; real setups</span><span class="stat-note">ManiSkill, RoboTwin, RoboLab + 1/2-arm Franka</span></div>
-  <div class="stat-card"><span class="stat-value">33 + 8</span><span class="stat-label">Manipulation tasks</span><span class="stat-note">33 simulation + 8 physical tasks</span></div>
-  <div class="stat-card"><span class="stat-value">8</span><span class="stat-label">Source RFMs</span><span class="stat-note">VLA · RDT · WAM families</span></div>
+  <div class="stat-card"><span class="stat-value">12,368</span><span class="stat-label">Y-shaped records</span><span class="stat-note">3,368 original + 9,000 variants</span></div>
+  <div class="stat-card"><span class="stat-value">4 + 2</span><span class="stat-label">Sim &amp; real setups</span><span class="stat-note">ManiSkill, RoboTwin, RoboLab, RoboDojo + 1/2-arm Franka</span></div>
+  <div class="stat-card"><span class="stat-value">38 + 8</span><span class="stat-label">Manipulation tasks</span><span class="stat-note">38 simulation + 8 physical tasks</span></div>
+  <div class="stat-card"><span class="stat-value">9</span><span class="stat-label">Source RFMs</span><span class="stat-note">VLA · RDT · WAM families</span></div>
 </div>
 <div class="proto-sticky-track" id="protocol-stage" aria-label="REGAIN three-track evaluation protocol">
   <div class="proto-sticky-viewport">
@@ -183,8 +183,8 @@
             <line data-t1-playhead x1="298" y1="48" x2="298" y2="190" stroke="var(--diag-accent)" stroke-width="1.4" opacity="0.75"/>
 
             <!-- Lower Lorentzian w(d) curve -->
-            <text class="svg-muted svg-text-halo" x="78" y="216" font-size="12.5" font-weight="500">w(d) = 1 / (1 + (d / τ)²)</text>
-            <text class="svg-muted svg-text-halo" x="608" y="216" font-size="12.5" text-anchor="end">τ = 10 s</text>
+            <text class="svg-muted svg-text-halo" x="78" y="216" font-size="12.5" font-weight="500">w(Δt) = 1 / (1 + (Δt / τ)²)</text>
+            <text class="svg-muted svg-text-halo" x="608" y="216" font-size="12.5" text-anchor="end">τ = 15 s · λ = 0.25</text>
 
             <rect x="133" y="248" width="220" height="116" fill="color-mix(in srgb, #4d6bff 5%, transparent)"/>
             <text class="svg-muted" x="518" y="238" font-size="11" text-anchor="end" opacity="0.8">±τ (w ≥ 0.5)</text>
@@ -228,12 +228,12 @@
               <text class="svg-muted svg-text-halo" x="582" y="350" font-size="12" font-weight="600" text-anchor="middle">0.00</text>
             </g>
 
-            <text class="svg-mint" x="133" y="388" font-size="12" font-weight="550" text-anchor="middle">−10</text>
+            <text class="svg-mint" x="133" y="388" font-size="12" font-weight="550" text-anchor="middle">−15</text>
             <text class="svg-amber" x="243" y="388" font-size="12" font-weight="550" text-anchor="middle">0</text>
-            <text class="svg-accent" x="298" y="388" font-size="12" font-weight="550" text-anchor="middle">+5</text>
-            <text class="svg-coral" x="463" y="388" font-size="12" font-weight="550" text-anchor="middle">+20</text>
+            <text class="svg-accent" x="298" y="388" font-size="12" font-weight="550" text-anchor="middle">+7.5</text>
+            <text class="svg-coral" x="463" y="388" font-size="12" font-weight="550" text-anchor="middle">+30</text>
             <text class="svg-muted" x="582" y="388" font-size="12.5" font-weight="550" text-anchor="middle">+∞</text>
-            <text class="svg-muted" x="298" y="412" font-size="12" text-anchor="middle">Alarm offset d (s)</text>
+            <text class="svg-muted" x="298" y="412" font-size="12" text-anchor="middle">Alarm offset Δt (s)</text>
           </svg>
         </div>
       </div>
@@ -404,7 +404,7 @@
 </div>
 </div></section>
 <section class="section data" id="data" aria-labelledby="data-title"><div class="wrap">
-<div class="section-heading"><h2 id="data-title">Data generation</h2><p>12,000 Y-shaped failure–recovery records (3,000 original + 9,000 visual and embodiment variants) pairing each unresolved continuation with a verified corrective branch from the same failure state.</p></div>
+<div class="section-heading"><h2 id="data-title">Data generation</h2><p>12,368 Y-shaped failure–recovery records (3,368 original + 9,000 visual and embodiment variants) pairing each unresolved continuation with a verified corrective branch from the same failure state.</p></div>
 <div class="data-sticky-track" id="data-sticky-stage" aria-label="REGAIN Y-shaped data construction pipeline">
   <div class="data-sticky-viewport">
     <div class="pipe-header">
@@ -422,22 +422,27 @@
           <text class="svg-accent" x="16" y="26" font-size="11.5" font-weight="550">01</text>
           <text x="16" y="46" font-size="14.5" font-weight="550">Source Rollout</text>
 
-          <text class="svg-muted" x="16" y="72" font-size="10.5">RoboTwin</text>
-          <text class="svg-accent" x="160" y="72" font-size="10.5" text-anchor="end">60%</text>
-          <line class="geo-grid" x1="16" y1="78" x2="160" y2="78"/>
-          <line data-pipe-bar="0" x1="16" y1="78" x2="103" y2="78" stroke="var(--diag-accent)" stroke-width="2.2" stroke-linecap="round"/>
+          <text class="svg-muted" x="16" y="70" font-size="10.5">RoboTwin</text>
+          <text class="svg-accent" x="160" y="70" font-size="10.5" text-anchor="end">19 tasks</text>
+          <line class="geo-grid" x1="16" y1="76" x2="160" y2="76"/>
+          <line data-pipe-bar="0" x1="16" y1="76" x2="88" y2="76" stroke="var(--diag-accent)" stroke-width="2.2" stroke-linecap="round"/>
 
-          <text class="svg-muted" x="16" y="98" font-size="10.5">ManiSkill</text>
-          <text class="svg-accent" x="160" y="98" font-size="10.5" text-anchor="end">30%</text>
-          <line class="geo-grid" x1="16" y1="104" x2="160" y2="104"/>
-          <line data-pipe-bar="1" x1="16" y1="104" x2="59" y2="104" stroke="var(--diag-accent)" stroke-width="2.2" stroke-linecap="round" opacity="0.75"/>
+          <text class="svg-muted" x="16" y="94" font-size="10.5">ManiSkill</text>
+          <text class="svg-accent" x="160" y="94" font-size="10.5" text-anchor="end">9 tasks</text>
+          <line class="geo-grid" x1="16" y1="100" x2="160" y2="100"/>
+          <line data-pipe-bar="1" x1="16" y1="100" x2="50" y2="100" stroke="var(--diag-accent)" stroke-width="2.2" stroke-linecap="round" opacity="0.78"/>
 
-          <text class="svg-muted" x="16" y="124" font-size="10.5">RoboLab</text>
-          <text class="svg-accent" x="160" y="124" font-size="10.5" text-anchor="end">10%</text>
-          <line class="geo-grid" x1="16" y1="130" x2="160" y2="130"/>
-          <line data-pipe-bar="2" x1="16" y1="130" x2="31" y2="130" stroke="var(--diag-accent)" stroke-width="2.2" stroke-linecap="round" opacity="0.55"/>
+          <text class="svg-muted" x="16" y="118" font-size="10.5">RoboLab</text>
+          <text class="svg-accent" x="160" y="118" font-size="10.5" text-anchor="end">5 tasks</text>
+          <line class="geo-grid" x1="16" y1="124" x2="160" y2="124"/>
+          <line data-pipe-bar="2" x1="16" y1="124" x2="35" y2="124" stroke="var(--diag-accent)" stroke-width="2.2" stroke-linecap="round" opacity="0.6"/>
 
-          <text class="svg-muted" x="16" y="172" font-size="11.5">33 tasks · 8 source RFMs</text>
+          <text class="svg-muted" x="16" y="142" font-size="10.5">RoboDojo</text>
+          <text class="svg-accent" x="160" y="142" font-size="10.5" text-anchor="end">5 tasks</text>
+          <line class="geo-grid" x1="16" y1="148" x2="160" y2="148"/>
+          <line data-pipe-bar="3" x1="16" y1="148" x2="35" y2="148" stroke="var(--diag-accent)" stroke-width="2.2" stroke-linecap="round" opacity="0.5"/>
+
+          <text class="svg-muted" x="16" y="174" font-size="11.5">38 tasks · 9 source RFMs</text>
         </g>
 
         <!-- Stage 2: Review -->
@@ -496,7 +501,7 @@
           <text class="svg-accent" x="18" y="26" font-size="11.5" font-weight="550">05</text>
           <text x="18" y="46" font-size="14.5" font-weight="550">Augmentation</text>
           <text class="svg-accent" x="18" y="102" font-size="11.5" font-weight="550">Clean</text>
-          <text class="svg-muted" x="18" y="118" font-size="11">3,000</text>
+          <text class="svg-muted" x="18" y="118" font-size="11">3,368</text>
           <path class="geo-rail" stroke="var(--diag-accent)" d="M 56 99 C 78 99, 82 72, 108 72"/>
           <path class="geo-rail" stroke="var(--diag-amber)" d="M 56 99 H 108"/>
           <path class="geo-rail" stroke="var(--diag-mint)" d="M 56 99 C 78 99, 82 126, 108 126"/>
@@ -506,7 +511,7 @@
           <text class="svg-accent" x="114" y="76" font-size="11" font-weight="550">Bg · 6,000</text>
           <text class="svg-amber" x="114" y="103" font-size="11" font-weight="550">Emb · 1,000</text>
           <text class="svg-mint" x="114" y="130" font-size="11" font-weight="550">Mix · 2,000</text>
-          <text class="svg-muted" x="18" y="172" font-size="11.5">12,000 total records</text>
+          <text class="svg-muted" x="18" y="172" font-size="11.5">12,368 total records</text>
         </g>
 
         <!-- Clean inter-stage connectors (zero box crossings) -->
@@ -533,7 +538,7 @@
       <div class="pipe-step is-active" data-pipe-step="0">
         <span class="pipe-step-num">01</span>
         <strong>Source rollout</strong>
-        <span>Collect failures across 33 sim tasks &amp; 8 source RFMs.</span>
+        <span>Collect failures across 38 sim tasks &amp; 9 source RFMs.</span>
       </div>
       <div class="pipe-step" data-pipe-step="1">
         <span class="pipe-step-num">02</span>
@@ -553,7 +558,7 @@
       <div class="pipe-step" data-pipe-step="4">
         <span class="pipe-step-num">05</span>
         <strong>Augmentation</strong>
-        <span>Expand 3,000 clean pairs with 9,000 visual &amp; embodiment variants.</span>
+        <span>Expand 3,368 clean pairs with 9,000 visual &amp; embodiment variants.</span>
       </div>
     </div>
   </div>
@@ -582,23 +587,23 @@
 </div>
 
 <div class="variant-showcase" aria-label="Representative keyframes for top 4 real-RFM failure types">
-  <div class="comp-head"><h3>Real-RFM failure taxonomy (top 4 of 11 types)</h3><span>Reviewed onset keyframes · 81% of all 12,000 records</span></div>
+  <div class="comp-head"><h3>Real-RFM failure taxonomy (top 4 of 11 types)</h3><span>Reviewed onset keyframes · 80.3% of all 12,368 records</span></div>
   <div class="variant-grid">
     <figure class="variant-item">
       <img src="static/images/failures/spatial_misalignment.jpg" alt="Spatial misalignment failure frame on place shoe" width="480" height="270" loading="lazy">
-      <figcaption><strong>Spatial misalignment · 33.6%</strong><span>π<sub>0.5</sub> · place shoe</span></figcaption>
+      <figcaption><strong>Spatial misalignment · 33.3%</strong><span>π<sub>0.5</sub> · place shoe</span></figcaption>
     </figure>
     <figure class="variant-item">
-      <img src="static/images/failures/repeated_stage.jpg" alt="Repeated stage stagnation failure frame on stack blocks three" width="480" height="270" loading="lazy">
-      <figcaption><strong>Repeated stage · 25.4%</strong><span>π<sub>0.5</sub> · stack blocks three</span></figcaption>
+      <img src="static/images/failures/repeated_stage.jpg" alt="Stalled progress failure frame on stack blocks three" width="480" height="270" loading="lazy">
+      <figcaption><strong>Stalled progress · 24.8%</strong><span>π<sub>0.5</sub> · stack blocks three</span></figcaption>
     </figure>
     <figure class="variant-item">
-      <img src="static/images/failures/unstable_grasp.jpg" alt="Unstable grasp slipping failure frame on beat block hammer" width="480" height="270" loading="lazy">
-      <figcaption><strong>Unstable grasp · 14.3%</strong><span>π<sub>0.5</sub> · beat block hammer</span></figcaption>
+      <img src="static/images/failures/unstable_grasp.jpg" alt="Grasp slippage failure frame on beat block hammer" width="480" height="270" loading="lazy">
+      <figcaption><strong>Grasp slippage · 14.6%</strong><span>π<sub>0.5</sub> · beat block hammer</span></figcaption>
     </figure>
     <figure class="variant-item">
-      <img src="static/images/failures/gripper_timing.jpg" alt="Gripper timing failure frame on hanging mug" width="480" height="270" loading="lazy">
-      <figcaption><strong>Gripper timing · 7.7%</strong><span>RDT · hanging mug</span></figcaption>
+      <img src="static/images/failures/gripper_timing.jpg" alt="Mistimed gripper failure frame on hanging mug" width="480" height="270" loading="lazy">
+      <figcaption><strong>Mistimed gripper · 7.6%</strong><span>RDT · hanging mug</span></figcaption>
     </figure>
   </div>
 </div>
@@ -612,74 +617,76 @@
         <tr>
           <th scope="col">Benchmark</th>
           <th scope="col"># Sim.</th>
-          <th scope="col">Arms</th>
-          <th scope="col">Multi-RFM</th>
-          <th scope="col">Policy fails</th>
+          <th scope="col">Arm</th>
+          <th scope="col">Multi RFMs</th>
+          <th scope="col">Policy fail.</th>
           <th scope="col">Onset labels</th>
-          <th scope="col">Recovery trajs</th>
-          <th scope="col">Streaming detection</th>
-          <th scope="col">Stage recovery</th>
-          <th scope="col">Task comp.</th>
+          <th scope="col">Recov. trajs.</th>
+          <th scope="col">Stream. det.</th>
+          <th scope="col">Stage recov.</th>
+          <th scope="col">Task compl.</th>
           <th scope="col">Online interv.</th>
-          <th scope="col">Real-robot</th>
+          <th scope="col">Real robot</th>
         </tr>
       </thead>
       <tbody>
-        <tr><th scope="row">LIBERO-RECOVER</th><td>1</td><td>S</td><td class="mark-yes">✓</td><td class="mark-yes">✓</td><td class="mark-yes">✓</td><td>3,184</td><td class="mark-no">✗</td><td class="mark-no">✗</td><td class="mark-yes">✓</td><td class="mark-no">✗</td><td class="mark-no">✗</td></tr>
-        <tr><th scope="row">RoboRecover</th><td>2</td><td>S+B</td><td class="mark-yes">✓</td><td class="mark-yes">✓</td><td class="mark-no">✗</td><td>—</td><td class="mark-no">✗†</td><td class="mark-no">✗</td><td class="mark-yes">✓</td><td class="mark-no">✗†</td><td class="mark-no">✗</td></tr>
-        <tr><th scope="row">FSR-Bench</th><td>1</td><td>B</td><td class="mark-no">✗</td><td class="mark-no">✗</td><td class="mark-no">✗</td><td>—</td><td class="mark-no">✗</td><td class="mark-yes">✓</td><td class="mark-no">✗</td><td class="mark-no">✗</td><td class="mark-no">✗‡</td></tr>
+        <tr><th scope="row">FSR-Bench</th><td>1</td><td>B</td><td class="mark-no">✗</td><td class="mark-no">✗</td><td class="mark-no">✗</td><td>—</td><td class="mark-no">✗</td><td class="mark-yes">✓</td><td class="mark-no">✗</td><td class="mark-no">✗</td><td class="mark-no">✗</td></tr>
         <tr><th scope="row">FRBench</th><td>1</td><td>B</td><td class="mark-no">✗</td><td class="mark-no">✗§</td><td class="mark-no">✗</td><td>6,392</td><td class="mark-no">✗</td><td class="mark-no">✗</td><td class="mark-yes">✓</td><td class="mark-no">✗</td><td class="mark-yes">✓</td></tr>
         <tr><th scope="row">RecoverBench</th><td>1</td><td>S</td><td class="mark-no">✗</td><td class="mark-no">✗</td><td class="mark-no">✗</td><td>10,598</td><td class="mark-no">✗</td><td class="mark-no">✗</td><td class="mark-yes">✓</td><td class="mark-no">✗</td><td class="mark-no">✗</td></tr>
-        <tr class="compare-ours"><th scope="row">REGAIN (Ours)</th><td>3</td><td>S+B</td><td class="mark-yes">✓</td><td class="mark-yes">✓</td><td class="mark-yes">✓</td><td>12,000</td><td class="mark-yes">✓</td><td class="mark-yes">✓</td><td class="mark-yes">✓</td><td class="mark-yes">✓</td><td class="mark-yes">✓</td></tr>
+        <tr><th scope="row">FailPoint-X</th><td>1</td><td>S</td><td class="mark-no">✗</td><td class="mark-yes">✓</td><td class="mark-yes">✓</td><td>2,400</td><td class="mark-no">✗</td><td class="mark-no">✗</td><td class="mark-yes">✓</td><td class="mark-no">✗</td><td class="mark-no">✗</td></tr>
+        <tr><th scope="row">RoboRecover</th><td>2</td><td>S+B</td><td class="mark-yes">✓</td><td class="mark-yes">✓</td><td class="mark-no">✗</td><td>—</td><td class="mark-no">✗</td><td class="mark-no">✗</td><td class="mark-yes">✓</td><td class="mark-no">✗</td><td class="mark-no">✗</td></tr>
+        <tr><th scope="row">LIBERO-RECOVER</th><td>1</td><td>S</td><td class="mark-yes">✓</td><td class="mark-yes">✓</td><td class="mark-yes">✓</td><td>3,184</td><td class="mark-no">✗</td><td class="mark-no">✗</td><td class="mark-yes">✓</td><td class="mark-no">✗</td><td class="mark-no">✗</td></tr>
+        <tr class="compare-ours"><th scope="row">REGAIN (Ours)</th><td>4</td><td>S+B</td><td class="mark-yes">✓</td><td class="mark-yes">✓</td><td class="mark-yes">✓</td><td>12,368</td><td class="mark-yes">✓</td><td class="mark-yes">✓</td><td class="mark-yes">✓</td><td class="mark-yes">✓</td><td class="mark-yes">✓</td></tr>
       </tbody>
     </table>
   </div>
-  <p class="comp-footnote">S/B: single-arm/bimanual. —: no verified public count. † Monitoring begins after a supplied recovery point. ‡ CARE's real-robot experiments are separate from FSR-Bench. § Policy failures are used for training; evaluation uses injected failures.</p>
+  <p class="comp-footnote">S/B: single-arm/bimanual; —: no verified public count. Multi RFMs: multiple source RFMs; Policy fail.: policy-rollout failures; Onset: first task-relevant deviation. § Evaluation uses injected failures.</p>
 </div>
 
 <details class="corpus-details">
   <summary>Full corpus breakdown</summary>
   <div class="data-composition">
     <div class="comp-card">
-      <div class="comp-head"><h3>Failure-type distribution</h3><span>12,000 failure–recovery pairs</span></div>
-      <ul class="bar-list" aria-label="Failure-type counts across 12,000 records">
-        <li><div class="bar-row-meta"><span class="bar-name">Spatial misalignment</span><span class="bar-val">4,029 (33.6%)</span></div><div class="bar-track"><span class="bar-fill" style="width:100%"></span></div></li>
-        <li><div class="bar-row-meta"><span class="bar-name">Repeated stage / no progress</span><span class="bar-val">3,051 (25.4%)</span></div><div class="bar-track"><span class="bar-fill" style="width:75.7%"></span></div></li>
-        <li><div class="bar-row-meta"><span class="bar-name">Unstable grasp / slipping</span><span class="bar-val">1,713 (14.3%)</span></div><div class="bar-track"><span class="bar-fill" style="width:42.5%"></span></div></li>
-        <li><div class="bar-row-meta"><span class="bar-name">Gripper timing / opening</span><span class="bar-val">918 (7.7%)</span></div><div class="bar-track"><span class="bar-fill" style="width:22.8%"></span></div></li>
-        <li><div class="bar-row-meta"><span class="bar-name">Insufficient motion extent</span><span class="bar-val">801 (6.7%)</span></div><div class="bar-track"><span class="bar-fill" style="width:19.9%"></span></div></li>
-        <li><div class="bar-row-meta"><span class="bar-name">Path error / collision</span><span class="bar-val">477 (4.0%)</span></div><div class="bar-track"><span class="bar-fill" style="width:11.8%"></span></div></li>
-        <li><div class="bar-row-meta"><span class="bar-name">Wrong object / target</span><span class="bar-val">411 (3.4%)</span></div><div class="bar-track"><span class="bar-fill" style="width:10.2%"></span></div></li>
-        <li><div class="bar-row-meta"><span class="bar-name">Orientation error</span><span class="bar-val">384 (3.2%)</span></div><div class="bar-track"><span class="bar-fill" style="width:9.5%"></span></div></li>
-        <li><div class="bar-row-meta"><span class="bar-name">Excessive motion extent</span><span class="bar-val">99 (0.8%)</span></div><div class="bar-track"><span class="bar-fill" style="width:2.5%"></span></div></li>
-        <li><div class="bar-row-meta"><span class="bar-name">Bimanual coordination</span><span class="bar-val">75 (0.6%)</span></div><div class="bar-track"><span class="bar-fill" style="width:1.9%"></span></div></li>
-        <li><div class="bar-row-meta"><span class="bar-name">Subtask order / omission</span><span class="bar-val">42 (0.3%)</span></div><div class="bar-track"><span class="bar-fill" style="width:1.0%"></span></div></li>
+      <div class="comp-head"><h3>Failure-type distribution</h3><span>12,368 failure–recovery records</span></div>
+      <ul class="bar-list" aria-label="Failure-type counts across 12,368 records">
+        <li><div class="bar-row-meta"><span class="bar-name">Spatial misalignment</span><span class="bar-val">4,120 (33.3%)</span></div><div class="bar-track"><span class="bar-fill" style="width:100%"></span></div></li>
+        <li><div class="bar-row-meta"><span class="bar-name">Stalled progress</span><span class="bar-val">3,068 (24.8%)</span></div><div class="bar-track"><span class="bar-fill" style="width:74.5%"></span></div></li>
+        <li><div class="bar-row-meta"><span class="bar-name">Grasp slippage</span><span class="bar-val">1,804 (14.6%)</span></div><div class="bar-track"><span class="bar-fill" style="width:43.8%"></span></div></li>
+        <li><div class="bar-row-meta"><span class="bar-name">Mistimed gripper</span><span class="bar-val">934 (7.6%)</span></div><div class="bar-track"><span class="bar-fill" style="width:22.7%"></span></div></li>
+        <li><div class="bar-row-meta"><span class="bar-name">Insufficient motion</span><span class="bar-val">817 (6.6%)</span></div><div class="bar-track"><span class="bar-fill" style="width:19.8%"></span></div></li>
+        <li><div class="bar-row-meta"><span class="bar-name">Wrong target</span><span class="bar-val">511 (4.1%)</span></div><div class="bar-track"><span class="bar-fill" style="width:12.4%"></span></div></li>
+        <li><div class="bar-row-meta"><span class="bar-name">Path collision</span><span class="bar-val">506 (4.1%)</span></div><div class="bar-track"><span class="bar-fill" style="width:12.3%"></span></div></li>
+        <li><div class="bar-row-meta"><span class="bar-name">Orientation error</span><span class="bar-val">386 (3.1%)</span></div><div class="bar-track"><span class="bar-fill" style="width:9.4%"></span></div></li>
+        <li><div class="bar-row-meta"><span class="bar-name">Excessive motion</span><span class="bar-val">99 (0.8%)</span></div><div class="bar-track"><span class="bar-fill" style="width:2.4%"></span></div></li>
+        <li><div class="bar-row-meta"><span class="bar-name">Bimanual coordination</span><span class="bar-val">78 (0.6%)</span></div><div class="bar-track"><span class="bar-fill" style="width:1.9%"></span></div></li>
+        <li><div class="bar-row-meta"><span class="bar-name">Subtask misordering</span><span class="bar-val">45 (0.4%)</span></div><div class="bar-track"><span class="bar-fill" style="width:1.1%"></span></div></li>
       </ul>
     </div>
     <div class="comp-card">
-      <div class="comp-head"><h3>Platforms, augmentation &amp; RFMs</h3><span>33 distinct tasks · 8 source policies</span></div>
+      <div class="comp-head"><h3>Platforms, augmentation &amp; RFMs</h3><span>38 distinct tasks · 9 source policies</span></div>
       <div class="comp-sub-split">
         <div>
-          <h4>Platform breakdown</h4>
+          <h4>Simulation platforms</h4>
           <ul class="bar-list bar-list-compact">
-            <li><div class="bar-row-meta"><span class="bar-name">RoboTwin (19)</span><span class="bar-val">60.3%</span></div><div class="bar-track"><span class="bar-fill is-accent" style="width:60.3%"></span></div></li>
-            <li><div class="bar-row-meta"><span class="bar-name">ManiSkill (9)</span><span class="bar-val">29.8%</span></div><div class="bar-track"><span class="bar-fill is-accent" style="width:29.8%"></span></div></li>
-            <li><div class="bar-row-meta"><span class="bar-name">RoboLab (5)</span><span class="bar-val">9.9%</span></div><div class="bar-track"><span class="bar-fill is-accent" style="width:9.9%"></span></div></li>
+            <li><div class="bar-row-meta"><span class="bar-name">RoboTwin</span><span class="bar-val">19 tasks</span></div><div class="bar-track"><span class="bar-fill is-accent" style="width:50.0%"></span></div></li>
+            <li><div class="bar-row-meta"><span class="bar-name">ManiSkill</span><span class="bar-val">9 tasks</span></div><div class="bar-track"><span class="bar-fill is-accent" style="width:23.7%"></span></div></li>
+            <li><div class="bar-row-meta"><span class="bar-name">RoboLab</span><span class="bar-val">5 tasks</span></div><div class="bar-track"><span class="bar-fill is-accent" style="width:13.2%"></span></div></li>
+            <li><div class="bar-row-meta"><span class="bar-name">RoboDojo</span><span class="bar-val">5 tasks</span></div><div class="bar-track"><span class="bar-fill is-accent" style="width:13.2%"></span></div></li>
           </ul>
         </div>
         <div>
           <h4>Augmentation inventory</h4>
           <div class="inv-donut-wrap">
-            <svg class="inv-donut" viewBox="0 0 100 100" role="img" aria-label="Augmentation inventory pie chart: 50% background, 25% original, 16.7% combined, 8.3% embodiment">
-              <circle cx="50" cy="50" r="38" fill="none" stroke="#3d5ce8" stroke-width="14" stroke-dasharray="119.38 238.76" stroke-dashoffset="0" transform="rotate(-90 50 50)"/>
-              <circle cx="50" cy="50" r="38" fill="none" stroke="#181c25" stroke-width="14" stroke-dasharray="59.69 238.76" stroke-dashoffset="-119.38" transform="rotate(-90 50 50)"/>
-              <circle cx="50" cy="50" r="38" fill="none" stroke="#188d7c" stroke-width="14" stroke-dasharray="39.79 238.76" stroke-dashoffset="-179.07" transform="rotate(-90 50 50)"/>
-              <circle cx="50" cy="50" r="38" fill="none" stroke="#c88a22" stroke-width="14" stroke-dasharray="19.90 238.76" stroke-dashoffset="-218.86" transform="rotate(-90 50 50)"/>
-              <text x="50" y="53" text-anchor="middle" font-family="var(--font-mono)" font-size="13" font-weight="600" fill="var(--text)">12k</text>
+            <svg class="inv-donut" viewBox="0 0 100 100" role="img" aria-label="Augmentation inventory pie chart: 48.5% background, 27.2% original, 16.2% combined, 8.1% embodiment">
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#3d5ce8" stroke-width="14" stroke-dasharray="115.83 238.76" stroke-dashoffset="0" transform="rotate(-90 50 50)"/>
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#181c25" stroke-width="14" stroke-dasharray="65.02 238.76" stroke-dashoffset="-115.83" transform="rotate(-90 50 50)"/>
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#188d7c" stroke-width="14" stroke-dasharray="38.61 238.76" stroke-dashoffset="-180.85" transform="rotate(-90 50 50)"/>
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#c88a22" stroke-width="14" stroke-dasharray="19.30 238.76" stroke-dashoffset="-219.46" transform="rotate(-90 50 50)"/>
+              <text x="50" y="53" text-anchor="middle" font-family="var(--font-mono)" font-size="12" font-weight="600" fill="var(--text)">12.4k</text>
             </svg>
             <ul class="inv-donut-legend">
               <li><i style="background:#3d5ce8"></i><span>Background</span><b>6,000</b></li>
-              <li><i style="background:#181c25"></i><span>Original</span><b>3,000</b></li>
+              <li><i style="background:#181c25"></i><span>Original</span><b>3,368</b></li>
               <li><i style="background:#188d7c"></i><span>Combined</span><b>2,000</b></li>
               <li><i style="background:#c88a22"></i><span>Embodiment</span><b>1,000</b></li>
             </ul>
@@ -687,21 +694,16 @@
         </div>
       </div>
       <div class="comp-subblock">
-        <h4>Source-model families</h4>
-        <div class="family-split" role="img" aria-label="Source-model family shares: VLA 50.4%, WAM 26.4%, RDT 23.2%">
-          <span class="seg-vla" style="width:50.425%">VLA 50.4%</span>
-          <span class="seg-wam" style="width:26.35%">WAM 26.4%</span>
-          <span class="seg-rdt" style="width:23.225%">RDT 23.2%</span>
+        <h4>Source-model families (9 source policies)</h4>
+        <div class="family-split" role="img" aria-label="Source-model family shares: VLA 50.2%, WAM 27.0%, RDT 22.9%">
+          <span class="seg-vla" style="width:50.186%">VLA 50.2%</span>
+          <span class="seg-wam" style="width:26.957%">WAM 27.0%</span>
+          <span class="seg-rdt" style="width:22.857%">RDT 22.9%</span>
         </div>
         <dl class="rfm-grid">
-          <div><dt>π<sub>0</sub>-FAST (VLA)</dt><dd>2,583 · 21.5%</dd></div>
-          <div><dt>π<sub>0.5</sub> (VLA)</dt><dd>2,106 · 17.6%</dd></div>
-          <div><dt>RDT (RDT)</dt><dd>2,061 · 17.2%</dd></div>
-          <div><dt>FastWAM (WAM)</dt><dd>1,470 · 12.3%</dd></div>
-          <div><dt>X-VLA (VLA)</dt><dd>1,362 · 11.4%</dd></div>
-          <div><dt>LingBot-VA (WAM)</dt><dd>1,350 · 11.3%</dd></div>
-          <div><dt>H-RDT (RDT)</dt><dd>726 · 6.1%</dd></div>
-          <div><dt>Cosmos3-Edge (WAM)</dt><dd>342 · 2.9%</dd></div>
+          <div><dt>VLA family</dt><dd>6,207 · 50.2%</dd></div>
+          <div><dt>WAM family</dt><dd>3,334 · 27.0%</dd></div>
+          <div><dt>RDT family</dt><dd>2,827 · 22.9%</dd></div>
         </dl>
       </div>
     </div>
@@ -717,7 +719,7 @@
     <figure class="rrw-chart" aria-labelledby="rrw-chart-title">
       <div class="rrw-panel-heading">
         <h3 id="rrw-chart-title">Recovery by required capability</h3>
-        <p>Task-macro Stage SR (%) · 750 common cases (500 parents, 33 tasks) · Radial scale 0–40%</p>
+        <p>Stage SR (%) · 750 common cases (500 clean + 250 background-randomized) · Radial scale 0–40%</p>
       </div>
       <div class="rrw-methods" role="group" aria-label="Compare recovery methods across seven capabilities">
         <span class="rrw-fixed rrw-baseline"><span class="rrw-swatch" aria-hidden="true"></span>Source cont.</span>
@@ -737,28 +739,28 @@
         </svg>
         <div class="rrw-axis-labels" role="group" aria-label="Recovery capability axes">
           <button type="button" aria-controls="rrw-rollout-preview" data-axis="0" aria-pressed="true">Reorientation</button>
-          <button type="button" aria-controls="rrw-rollout-preview" data-axis="1" aria-pressed="false">Precision<br>manipulation</button>
+          <button type="button" aria-controls="rrw-rollout-preview" data-axis="1" aria-pressed="false">Precise<br>manipulation</button>
           <button type="button" aria-controls="rrw-rollout-preview" data-axis="2" aria-pressed="false">Large-range<br>motion</button>
-          <button type="button" aria-controls="rrw-rollout-preview" data-axis="3" aria-pressed="false">Disturbed-object<br>handling</button>
-          <button type="button" aria-controls="rrw-rollout-preview" data-axis="4" aria-pressed="false">Semantic<br>judgment</button>
+          <button type="button" aria-controls="rrw-rollout-preview" data-axis="3" aria-pressed="false">Displaced-object<br>handling</button>
+          <button type="button" aria-controls="rrw-rollout-preview" data-axis="4" aria-pressed="false">High-level<br>reasoning</button>
           <button type="button" aria-controls="rrw-rollout-preview" data-axis="5" aria-pressed="false">Bimanual<br>coordination</button>
-          <button type="button" aria-controls="rrw-rollout-preview" data-axis="6" aria-pressed="false">Time-sensitive<br>cases</button>
+          <button type="button" aria-controls="rrw-rollout-preview" data-axis="6" aria-pressed="false">Timely<br>intervention</button>
         </div>
       </div>
       <div class="rrw-chart-footer">
         <div class="rrw-values" aria-live="polite">
           <strong data-selected-axis>Reorientation</strong>
-          <span class="rrw-axis-count" data-axis-count>(n = 310 parents)</span>
-          <span class="rrw-value rrw-baseline" data-value="baseline">Source cont. <b>14.6%</b></span>
-          <span class="rrw-value rrw-method-astra" data-value="astra">Astra <b>34.7%</b></span>
-          <span class="rrw-value rrw-method-failsafe" data-value="failsafe">FailSafe <b>17.5%</b></span>
-          <span class="rrw-value rrw-method-sft" data-value="sft" hidden>Recovery-SFT <b>9.5%</b></span>
-          <span class="rrw-value rrw-method-retract" data-value="retract" hidden>Retract-and-Retry <b>11.8%</b></span>
-          <span class="rrw-value rrw-method-agentchord" data-value="agentchord" hidden>AgentChord <b>9.8%</b></span>
-          <span class="rrw-value rrw-method-phoenix" data-value="phoenix" hidden>Phoenix <b>3.3%</b></span>
+          <span class="rrw-axis-count" data-axis-count>(n = 457 cases)</span>
+          <span class="rrw-value rrw-baseline" data-value="baseline">Source cont. <b>15.3%</b></span>
+          <span class="rrw-value rrw-method-astra" data-value="astra">Astra <b>36.5%</b></span>
+          <span class="rrw-value rrw-method-failsafe" data-value="failsafe">FailSafe <b>17.9%</b></span>
+          <span class="rrw-value rrw-method-sft" data-value="sft" hidden>Recovery-SFT <b>16.8%</b></span>
+          <span class="rrw-value rrw-method-retract" data-value="retract" hidden>Retract-and-Retry <b>13.6%</b></span>
+          <span class="rrw-value rrw-method-agentchord" data-value="agentchord" hidden>AgentChord <b>10.5%</b></span>
+          <span class="rrw-value rrw-method-phoenix" data-value="phoenix" hidden>Phoenix <b>3.1%</b></span>
         </div>
-        <p class="rrw-axis-note" data-axis-note hidden>Time-sensitive Astra: 0.0% under real physical time (23.3% with paused-physics reasoning).</p>
-        <div class="rrw-footer-note"><p class="rrw-data-note">Overlapping capability groups · Fixed-anchor paused-physics protocol</p><p class="rrw-rollout-hint">Auto-cycling paired Track 2 rollouts across platforms and capabilities · click any axis or platform to inspect</p></div>
+        <p class="rrw-axis-note" data-axis-note hidden>Timely intervention Astra: 0.0% under physical clock (38.1% / 8 of 21 when physics pauses during reasoning).</p>
+        <div class="rrw-footer-note"><p class="rrw-data-note">Overlapping capability groups · Fixed-anchor evaluation</p><p class="rrw-rollout-hint">Auto-cycling paired Track 2 rollouts across platforms and capabilities · click any axis or platform to inspect</p></div>
       </div>
     </figure>
     <aside class="rrw-yviewer" id="rrw-rollout-preview" role="region" aria-label="Reorientation Track 2 paired rollout">
@@ -807,19 +809,19 @@
       </div>
     </aside>
   </div>
-  <div class="rrw-coverage is-fullwidth" aria-label="750-case complementarity coverage across seven methods">
-    <div class="rrw-cov-head"><span>750-case single-attempt union</span><span>383 / 750 recovered (51.1%) vs. 248 / 750 Astra (33.1%)</span></div>
-    <div class="rrw-cov-bar" role="img" aria-label="102 Astra only, 146 Shared, 135 Others only, 367 Unsolved">
-      <span class="cov-astra" style="width:13.6%">102</span>
-      <span class="cov-shared" style="width:19.47%">146</span>
-      <span class="cov-others" style="width:18%">135</span>
-      <span class="cov-none" style="width:48.93%">367</span>
+  <div class="rrw-coverage is-fullwidth" aria-label="GPT-6 Astra 750-case repair and post-handoff completion breakdown">
+    <div class="rrw-cov-head"><span>GPT-6 Astra · 750-case repair &amp; handoff funnel</span><span>248 / 750 stage repairs (33.1%) → 128 / 750 full task completions (17.1%)</span></div>
+    <div class="rrw-cov-bar" role="img" aria-label="55 Finish at handoff, 73 Source completes, 120 Fail after handoff, 502 Unrepaired">
+      <span class="cov-astra" style="width:7.33%">55</span>
+      <span class="cov-shared" style="width:9.73%">73</span>
+      <span class="cov-others" style="width:16.00%">120</span>
+      <span class="cov-none" style="width:66.93%">502</span>
     </div>
     <ul class="rrw-cov-legend">
-      <li><i class="cov-swatch cov-astra"></i>Astra only: 102 (13.6%)</li>
-      <li><i class="cov-swatch cov-shared"></i>Shared: 146 (19.5%)</li>
-      <li><i class="cov-swatch cov-others"></i>Others only: 135 (18.0%)</li>
-      <li><i class="cov-swatch cov-none"></i>Unsolved by all 7: 367 (48.9%)</li>
+      <li><i class="cov-swatch cov-astra"></i>Finish at handoff: 55 (7.3%)</li>
+      <li><i class="cov-swatch cov-shared"></i>Source completes: 73 (9.7%)</li>
+      <li><i class="cov-swatch cov-others"></i>Fail after handoff: 120 (16.0%)</li>
+      <li><i class="cov-swatch cov-none"></i>Unrepaired at stage: 502 (66.9%)</li>
     </ul>
   </div>
 </div></section>
@@ -827,61 +829,57 @@
 <div class="section-heading"><h2 id="leaderboard-title">Leaderboard</h2><p>Measured results across streaming detection, fixed-anchor stage recovery, and matched online task rescue.</p></div>
 <div class="tabs" role="tablist" aria-label="Benchmark tracks"><span class="tab-indicator" aria-hidden="true"></span><button id="tab-detection" aria-label="Track 1 · Detection" role="tab" aria-selected="true" aria-controls="board-detection" tabindex="0"><span class="tab-track">Track 1 · </span>Detection</button><button id="tab-recovery" aria-label="Track 2 · Recovery" role="tab" aria-selected="false" aria-controls="board-recovery" tabindex="-1"><span class="tab-track">Track 2 · </span>Recovery</button><button id="tab-rescue" aria-label="Track 3 · Task rescue" role="tab" aria-selected="false" aria-controls="board-rescue" tabindex="-1"><span class="tab-track">Track 3 · </span>Task rescue</button></div>
 <div class="board-stage">
-<div id="board-detection" role="tabpanel" aria-labelledby="tab-detection" tabindex="0"><div class="board-intro"><h3>Streaming failure detection</h3></div><div class="table-wrap"><table><caption>Track 1 streaming failure detection results on 1,500 evaluation sequences at tau equals 10 seconds</caption><thead><tr><th scope="col">Monitor</th><th scope="col">TWA<sub>Δ</sub> (%) ↑</th><th scope="col">bACC (%) ↑</th><th scope="col">Recall (%)</th><th scope="col">FPR (%)</th><th scope="col">Latency (ms) ↓</th></tr></thead><tbody>
-<tr class="method-group"><th colspan="6" scope="rowgroup">Lightweight monitors</th></tr>
-<tr><th scope="row">Hide-and-Seek</th><td>57.58</td><td>72.93</td><td>69.60</td><td>23.73</td><td>6.31</td></tr>
-<tr><th scope="row">FailureSpot</th><td>55.49</td><td>66.73</td><td>54.13</td><td>20.67</td><td>1.08</td></tr>
-<tr><th scope="row">ActProbe</th><td>54.58</td><td>70.07</td><td>54.53</td><td>14.40</td><td>1.37</td></tr>
-<tr><th scope="row">SAFE-LSTM</th><td>54.51</td><td>62.13</td><td>33.20</td><td>8.93</td><td>12.91</td></tr>
-<tr><th scope="row">SAFE-MLP</th><td>53.49</td><td>68.67</td><td>46.80</td><td>9.47</td><td>9.96</td></tr>
-<tr><th scope="row">STAC</th><td>53.44</td><td>70.60</td><td>49.60</td><td>8.40</td><td>12728.80</td></tr>
-<tr><th scope="row">FIPER</th><td>50.82</td><td>64.80</td><td>55.73</td><td>26.13</td><td>17255.08</td></tr>
-<tr><th scope="row">STAC-Single</th><td>50.52</td><td>60.00</td><td>36.13</td><td>16.13</td><td>1792.96</td></tr>
-<tr><th scope="row">LogpZO</th><td>40.05</td><td>56.07</td><td>52.53</td><td>40.40</td><td>118.44</td></tr>
-<tr class="method-group"><th colspan="6" scope="rowgroup">Small-scale VLM monitors</th></tr>
-<tr><th scope="row">LLaVA-OV-7B FailSafe</th><td>64.58</td><td>77.80</td><td>94.80</td><td>39.20</td><td>222.20</td></tr>
-<tr><th scope="row">Qwen3.5-0.8B FailSafe†</th><td>63.08</td><td>76.67</td><td>93.87</td><td>40.53</td><td>114.25</td></tr>
-<tr><th scope="row">Qwen3.5-4B FailSafe†</th><td>60.38</td><td>73.93</td><td>94.93</td><td>47.07</td><td>167.00</td></tr>
-<tr><th scope="row">Robo-Dopamine</th><td>53.74</td><td>75.27</td><td>95.07</td><td>44.53</td><td>500.37</td></tr>
-<tr><th scope="row">RoboMeter</th><td>47.14</td><td>70.00</td><td>98.40</td><td>58.40</td><td>402.40</td></tr>
-<tr><th scope="row">Qwen3.5-4B Base</th><td>45.27</td><td>54.73</td><td>51.20</td><td>41.73</td><td>416.82</td></tr>
-<tr><th scope="row">Qwen3.5-0.8B Base</th><td>39.11</td><td>58.20</td><td>78.93</td><td>62.53</td><td>472.35</td></tr>
-<tr><th scope="row">Qwen3-VL-4B</th><td>38.50</td><td>59.87</td><td>82.53</td><td>62.80</td><td>484.95</td></tr>
-<tr class="method-group"><th colspan="6" scope="rowgroup">API monitors · Prefix-style</th></tr>
-<tr><th scope="row">GPT 6.1 Sol (Prefix)</th><td>66.93</td><td>85.33</td><td>80.53</td><td>9.87</td><td>5461.77</td></tr>
-<tr><th scope="row">DeepSeek V4.1 Flash (Prefix)</th><td>59.85</td><td>79.93</td><td>73.87</td><td>14.00</td><td>6318.00</td></tr>
-<tr><th scope="row">Gemini 3.8 Flash (Prefix)</th><td>58.69</td><td>76.87</td><td>98.00</td><td>44.27</td><td>41169.71</td></tr>
-<tr class="method-group"><th colspan="6" scope="rowgroup">API monitors · Window-style</th></tr>
-<tr><th scope="row">GPT 6.1 Sol (Window)</th><td>32.72</td><td>55.13</td><td>99.60</td><td>89.33</td><td>9811.25</td></tr>
-<tr><th scope="row">Gemini 3.8 Flash (Window)</th><td>23.39</td><td>50.40</td><td>100.00</td><td>99.20</td><td>84443.93</td></tr>
-<tr><th scope="row">DeepSeek V4.1 Flash (Window)</th><td>21.94</td><td>51.80</td><td>100.00</td><td>96.40</td><td>5910.33</td></tr>
+<div id="board-detection" role="tabpanel" aria-labelledby="tab-detection" tabindex="0"><div class="board-intro"><h3>Streaming failure detection</h3></div><div class="table-wrap"><table><caption>Track 1 streaming failure detection on REGAIN (1,000 clean + 500 background-randomized replays, τ = 15 s, λ = 0.25)</caption><thead><tr><th scope="col">Monitor</th><th scope="col">Clean bACC</th><th scope="col">Clean TWA</th><th scope="col">Random bACC</th><th scope="col">Random TWA</th><th scope="col">Total bACC ↑</th><th scope="col">Total TWA ↑</th><th scope="col">Latency (ms) ↓</th></tr></thead><tbody>
+<tr class="method-group"><th colspan="8" scope="rowgroup">Policy-Signal Monitors</th></tr>
+<tr><th scope="row">Hide-and-Seek</th><td>74.40</td><td>53.41</td><td>70.00</td><td>52.05</td><td>72.93</td><td>52.96</td><td>6.31</td></tr>
+<tr><th scope="row">FailureSpot</th><td>66.80</td><td>47.63</td><td>66.60</td><td>46.40</td><td>66.73</td><td>47.22</td><td>1.08</td></tr>
+<tr><th scope="row">ActProbe</th><td>70.70</td><td>43.46</td><td>68.80</td><td>43.34</td><td>70.07</td><td>43.42</td><td>1.37</td></tr>
+<tr><th scope="row">SAFE-LSTM</th><td>62.80</td><td>38.97</td><td>60.80</td><td>37.99</td><td>62.13</td><td>38.65</td><td>12.91</td></tr>
+<tr><th scope="row">SAFE-MLP</th><td>70.00</td><td>39.70</td><td>66.00</td><td>37.08</td><td>68.67</td><td>38.83</td><td>9.96</td></tr>
+<tr><th scope="row">STAC</th><td>71.40</td><td>38.25</td><td>69.00</td><td>37.51</td><td>70.60</td><td>38.00</td><td>12728.80</td></tr>
+<tr><th scope="row">FIPER</th><td>66.90</td><td>43.27</td><td>60.60</td><td>43.11</td><td>64.80</td><td>43.22</td><td>17255.08</td></tr>
+<tr><th scope="row">STAC-Single</th><td>60.30</td><td>36.98</td><td>59.40</td><td>35.84</td><td>60.00</td><td>36.60</td><td>1792.96</td></tr>
+<tr><th scope="row">LogpZO</th><td>59.50</td><td>37.10</td><td>49.20</td><td>28.27</td><td>56.07</td><td>34.15</td><td>118.44</td></tr>
+<tr class="method-group"><th colspan="8" scope="rowgroup">Local Visual Monitors</th></tr>
+<tr><th scope="row">LLaVA-OV-7B FS</th><td>81.40</td><td>74.16</td><td>70.60</td><td>66.79</td><td>77.80</td><td>71.70</td><td>222.20</td></tr>
+<tr><th scope="row">Qwen3.5-0.8B FS†</th><td>78.70</td><td>71.21</td><td>72.60</td><td>67.55</td><td>76.67</td><td>69.99</td><td>114.25</td></tr>
+<tr><th scope="row">Qwen3.5-4B FS†</th><td>77.60</td><td>72.03</td><td>66.60</td><td>63.64</td><td>73.93</td><td>69.24</td><td>167.00</td></tr>
+<tr><th scope="row">Robo-Dopamine</th><td>75.30</td><td>59.70</td><td>75.20</td><td>59.37</td><td>75.27</td><td>59.59</td><td>500.37</td></tr>
+<tr><th scope="row">RoboMeter</th><td>70.00</td><td>56.95</td><td>70.00</td><td>58.19</td><td>70.00</td><td>57.37</td><td>402.40</td></tr>
+<tr><th scope="row">Qwen3.5-4B Base</th><td>53.90</td><td>41.30</td><td>56.40</td><td>43.54</td><td>54.73</td><td>42.04</td><td>416.82</td></tr>
+<tr><th scope="row">Qwen3.5-0.8B Base</th><td>58.80</td><td>45.43</td><td>57.00</td><td>47.07</td><td>58.20</td><td>45.98</td><td>472.35</td></tr>
+<tr><th scope="row">Qwen3-VL</th><td>62.10</td><td>46.48</td><td>55.40</td><td>43.27</td><td>59.87</td><td>45.41</td><td>484.95</td></tr>
+<tr class="method-group"><th colspan="8" scope="rowgroup">API Monitors · Prefix-style</th></tr>
+<tr><th scope="row">GPT 6.1 Sol (Prefix)</th><td>85.50</td><td>59.73</td><td>85.00</td><td>60.80</td><td>85.33</td><td>60.08</td><td>5461.77</td></tr>
+<tr><th scope="row">GPT-6 Astra (Prefix)</th><td>84.80</td><td>57.69</td><td>83.80</td><td>56.21</td><td>84.47</td><td>57.20</td><td>10755.61</td></tr>
+<tr><th scope="row">Gemini 3.8 Flash (Prefix)</th><td>77.10</td><td>67.22</td><td>76.40</td><td>65.31</td><td>76.87</td><td>66.58</td><td>41169.71</td></tr>
+<tr><th scope="row">DeepSeek V4.1 Flash (Prefix)</th><td>79.40</td><td>51.48</td><td>81.00</td><td>52.04</td><td>79.93</td><td>51.67</td><td>6318.00</td></tr>
+<tr class="method-group"><th colspan="8" scope="rowgroup">API Monitors · Window-style</th></tr>
+<tr><th scope="row">GPT 6.1 Sol (Window)</th><td>55.90</td><td>51.92</td><td>53.60</td><td>47.57</td><td>55.13</td><td>50.47</td><td>9811.25</td></tr>
+<tr><th scope="row">GPT-6 Astra (Window)</th><td>55.70</td><td>50.24</td><td>54.60</td><td>47.54</td><td>55.33</td><td>49.34</td><td>19075.29</td></tr>
+<tr><th scope="row">Gemini 3.8 Flash (Window)</th><td>50.20</td><td>42.78</td><td>50.80</td><td>41.09</td><td>50.40</td><td>42.21</td><td>84443.93</td></tr>
+<tr><th scope="row">DeepSeek V4.1 Flash (Window)</th><td>51.90</td><td>38.73</td><td>51.60</td><td>39.27</td><td>51.80</td><td>38.91</td><td>5910.33</td></tr>
 </tbody></table></div></div>
-<div id="board-recovery" role="tabpanel" aria-labelledby="tab-recovery" tabindex="0" hidden><div class="board-intro"><h3>State-conditioned stage recovery</h3></div><div class="table-wrap"><table><caption>Track 2 state-conditioned stage recovery results on 750 common cases and evaluated subsets</caption><thead><tr><th scope="col">Method</th><th scope="col">Overall Stage SR (%) ↑</th><th scope="col">VLA (N=351)</th><th scope="col">RDT (N=185)</th><th scope="col">WAM (N=214)</th><th scope="col">Success / n</th></tr></thead><tbody>
-<tr class="method-group"><th colspan="6" scope="rowgroup">Common cohort · 750 cases (500 clean, 250 randomized) · 33 platform/tasks</th></tr>
-<tr><th scope="row">Astra</th><td>32.99</td><td>37.89</td><td>29.38</td><td>23.99</td><td>248/750</td></tr>
-<tr><th scope="row">FailSafe (anchor)</th><td>15.46</td><td>16.47</td><td>16.85</td><td>11.80</td><td>121/750</td></tr>
-<tr><th scope="row">Source-policy continuation</th><td>13.14</td><td>14.15</td><td>9.79</td><td>13.63</td><td>100/750</td></tr>
-<tr><th scope="row">Retract-and-Retry</th><td>11.29</td><td>13.30</td><td>5.11</td><td>12.24</td><td>88/750</td></tr>
-<tr><th scope="row">Recovery-SFT</th><td>10.27</td><td>16.95</td><td>3.83</td><td>7.59</td><td>67/750</td></tr>
-<tr><th scope="row">AgentChord</th><td>8.67</td><td>6.58</td><td>14.56</td><td>7.41</td><td>73/750</td></tr>
-<tr><th scope="row">Phoenix</th><td>2.97</td><td>3.69</td><td>3.99</td><td>0.77</td><td>24/750</td></tr>
-<tr class="method-group"><th colspan="6" scope="rowgroup">Evaluated subsets &amp; partial runs · reported separately</th></tr>
-<tr><th scope="row">ReCoVLA (MS subset)</th><td>15.79</td><td>—</td><td>—</td><td>—</td><td>48/279</td></tr>
-<tr><th scope="row">BGR (source critic)</th><td>1.04</td><td>—</td><td>—</td><td>—</td><td>1/78</td></tr>
-<tr><th scope="row">BGR (expert critic)</th><td>0.00</td><td>—</td><td>—</td><td>—</td><td>0/16</td></tr>
-<tr><th scope="row">MiniMax-H3 + IDM (partial)</th><td>—</td><td>—</td><td>—</td><td>—</td><td>1/8</td></tr>
+<div id="board-recovery" role="tabpanel" aria-labelledby="tab-recovery" tabindex="0" hidden><div class="board-intro"><h3>State-conditioned stage recovery</h3></div><div class="table-wrap"><table><caption>Track 2 stage recovery by required capability across 750 cases (500 clean + 250 background-randomized)</caption><thead><tr><th scope="col">Method</th><th scope="col">All (n=750) ↑</th><th scope="col">Reorient. (457)</th><th scope="col">Precise (128)</th><th scope="col">Large-range (207)</th><th scope="col">Displaced (157)</th><th scope="col">Reasoning (118)</th><th scope="col">Bimanual (61)</th><th scope="col">Timely (21)</th></tr></thead><tbody>
+<tr><th scope="row">Astra</th><td>33.1</td><td>36.5</td><td>25.8</td><td>24.6</td><td>25.5</td><td>28.0</td><td>14.8</td><td>0.0</td></tr>
+<tr><th scope="row">SFT</th><td>15.2</td><td>16.8</td><td>11.7</td><td>15.9</td><td>12.1</td><td>9.3</td><td>8.2</td><td>14.3</td></tr>
+<tr><th scope="row">FailSafe</th><td>14.5</td><td>17.9</td><td>11.7</td><td>9.7</td><td>19.1</td><td>8.5</td><td>9.8</td><td>4.8</td></tr>
+<tr><th scope="row">Source cont.</th><td>13.3</td><td>15.3</td><td>9.4</td><td>8.2</td><td>19.7</td><td>7.6</td><td>8.2</td><td>0.0</td></tr>
+<tr><th scope="row">Retract &amp; retry</th><td>11.7</td><td>13.6</td><td>7.0</td><td>10.1</td><td>16.6</td><td>13.6</td><td>1.6</td><td>0.0</td></tr>
+<tr><th scope="row">AgentChord</th><td>9.7</td><td>10.5</td><td>3.1</td><td>14.0</td><td>3.2</td><td>6.8</td><td>3.3</td><td>0.0</td></tr>
+<tr><th scope="row">Phoenix</th><td>3.2</td><td>3.1</td><td>2.3</td><td>3.9</td><td>1.9</td><td>3.4</td><td>4.9</td><td>0.0</td></tr>
 </tbody></table></div></div>
-<div id="board-rescue" role="tabpanel" aria-labelledby="tab-rescue" tabindex="0" hidden><div class="board-intro"><h3>Online task rescue</h3></div><div class="table-wrap"><table><caption>Track 3 matched online task rescue outcomes from the 300-scenario challenge pool</caption><thead><tr><th scope="col">System</th><th scope="col">Source</th><th scope="col">Platform</th><th scope="col">n / N</th><th scope="col">OFF SR</th><th scope="col">ON SR</th><th scope="col">R</th><th scope="col">H</th><th scope="col">ΔSR (pp) ↑</th></tr></thead><tbody>
-<tr><th scope="row">BGR</th><td>VLA</td><td>RoboTwin</td><td>172/172</td><td>63.95</td><td>59.88</td><td>4</td><td>11</td><td>-4.07</td></tr>
-<tr><th scope="row">VLA-Corrector</th><td>VLA</td><td>RoboTwin</td><td>172/172</td><td>62.79</td><td>59.88</td><td>8</td><td>13</td><td>-2.91</td></tr>
-<tr><th scope="row">VLA-Corrector (all-phase)*</th><td>VLA</td><td>RoboTwin</td><td>169/172*</td><td>66.27</td><td>60.36</td><td>4</td><td>14</td><td>-5.92</td></tr>
-<tr><th scope="row">VLA-Corrector</th><td>VLA</td><td>ManiSkill</td><td>82/82</td><td>35.37</td><td>40.24</td><td>5</td><td>1</td><td>+4.88</td></tr>
-<tr><th scope="row">CARE (2 tasks)</th><td>VLA</td><td>ManiSkill</td><td>19/19</td><td>15.79</td><td>21.05</td><td>1</td><td>0</td><td>+5.26</td></tr>
-<tr><th scope="row">CycleVLA (4 tasks)</th><td>VLA</td><td>ManiSkill</td><td>36/36</td><td>25.00</td><td>11.11</td><td>1</td><td>6</td><td>-13.89</td></tr>
-<tr><th scope="row">ReCoVLA</th><td>VLA</td><td>ManiSkill</td><td>82/82</td><td>42.68</td><td>37.80</td><td>0</td><td>4</td><td>-4.88</td></tr>
-<tr><th scope="row">Astra</th><td>VLA</td><td>RoboTwin</td><td>172/172</td><td>56.98</td><td>59.30</td><td>8</td><td>4</td><td>+2.33</td></tr>
-<tr><th scope="row">Astra</th><td>RDT</td><td>RoboTwin</td><td>172/172</td><td>27.91</td><td>30.81</td><td>5</td><td>0</td><td>+2.91</td></tr>
-<tr><th scope="row">Astra</th><td>WAM</td><td>RoboTwin</td><td>172/172</td><td>76.74</td><td>76.74</td><td>0</td><td>0</td><td>+0.00</td></tr>
+<div id="board-rescue" role="tabpanel" aria-labelledby="tab-rescue" tabindex="0" hidden><div class="board-intro"><h3>Online task rescue</h3></div><div class="table-wrap"><table><caption>Track 3 rescues and harms in paired online execution (each system uses its own OFF baseline)</caption><thead><tr><th scope="col">System</th><th scope="col">Env.</th><th scope="col">N</th><th scope="col">OFF → ON</th><th scope="col">Rescue</th><th scope="col">Harm</th><th scope="col">Δ (pp) ↑</th></tr></thead><tbody>
+<tr><th scope="row">BGR</th><td>MS</td><td>82</td><td>34 → 16</td><td>3</td><td>21</td><td>−22.0</td></tr>
+<tr><th scope="row">BGR</th><td>RT</td><td>172</td><td>110 → 103</td><td>4</td><td>11</td><td>−4.1</td></tr>
+<tr><th scope="row">BGR</th><td>RL</td><td>100</td><td>47 → 47</td><td>3</td><td>3</td><td>0.0</td></tr>
+<tr><th scope="row">VLA-Corrector</th><td>MS</td><td>82</td><td>29 → 33</td><td>5</td><td>1</td><td>+4.9</td></tr>
+<tr><th scope="row">VLA-Corrector</th><td>RT</td><td>172</td><td>108 → 103</td><td>8</td><td>13</td><td>−2.9</td></tr>
+<tr><th scope="row">CARE</th><td>MS</td><td>82</td><td>2 → 4</td><td>3</td><td>1</td><td>+2.4</td></tr>
+<tr><th scope="row">CycleVLA</th><td>MS</td><td>82</td><td>20 → 25</td><td>6</td><td>1</td><td>+6.1</td></tr>
+<tr><th scope="row">ReCoVLA</th><td>MS</td><td>82</td><td>35 → 31</td><td>0</td><td>4</td><td>−4.9</td></tr>
+<tr><th scope="row">RESETTLE</th><td>MS</td><td>82</td><td>34 → 32</td><td>2</td><td>4</td><td>−2.4</td></tr>
+<tr><th scope="row">Spotter + Astra</th><td>RT</td><td>172</td><td>98 → 102</td><td>8</td><td>4</td><td>+2.3</td></tr>
 </tbody></table></div></div>
 </div></div></section>
 <section class="section research" id="research" aria-labelledby="research-title"><div class="wrap">
@@ -891,7 +889,7 @@
     <span class="qa-number" aria-hidden="true">01</span>
     <h3>Do high-accuracy monitors actually detect failures on time?</h3>
     <p class="qa-takeaway">No — episode accuracy hides late triggers, window false alarms, and visual-shift drops.</p>
-    <p><strong>STAC</strong> reaches <strong>70.6% bACC</strong> yet drops to <strong>53.4% TWA<sub>Δ</sub></strong> from delayed alarms; window prompting drives <strong>GPT 6.1 Sol</strong> FPR to <strong>89.3%</strong>, and background shift drops FailSafe VLMs by <strong>7.5–17.0 pp</strong>.</p>
+    <p>On 1,500 trajectories, <strong>Qwen3-VL</strong> bACC drops from <strong>64.07%</strong> (full-video) to <strong>55.07%</strong> (prefix). Prefix <strong>GPT 6.1 Sol</strong> leads in bACC (<strong>85.33%</strong>) yet reaches only <strong>60.08 TWA</strong> at 5.46 s/query; window queries push its false alarms from <strong>9.9% to 89.3%</strong>, while background shift drops <strong>LLaVA-OV-7B FailSafe</strong> from 74.16 to 66.79 TWA.</p>
   </div>
   <div class="qa-media">
     <div class="qa-visual t1-live-demo" data-t1-live aria-label="Streaming failure detection example on ManiSkill PickCube-v1 with real monitor alarm timestamps">
@@ -956,17 +954,17 @@
   <div class="qa-copy">
     <span class="qa-number" aria-hidden="true">02</span>
     <h3>Which capabilities separate recovery paradigms?</h3>
-    <p class="qa-takeaway">No single paradigm dominates — strengths split sharply across physical demands.</p>
-    <p><strong>Astra</strong> leads overall (<strong>33.0%</strong>), yet <strong>135 cases</strong> are solved only by non-Astra methods (<strong>FailSafe 28.5%</strong> and <strong>Recovery-SFT 25.4%</strong> lead on bimanual), leaving <strong>367/750</strong> unsolved by all seven.</p>
+    <p class="qa-takeaway">No single paradigm handles all failure demands — real-time and bimanual tasks expose sharp gaps.</p>
+    <p><strong>GPT-6 Astra</strong> repairs <strong>248/750 (33.1%)</strong> and leads in six of seven capabilities, yet repairs <strong>0/21</strong> time-sensitive cases under the physical clock (vs. <strong>SFT 14.3%</strong>) and only <strong>9/61 (14.8%)</strong> bimanual cases.</p>
   </div>
   <div class="qa-media">
-    <div class="qa-visual" aria-label="Paradigm strengths across 750 common cases">
-      <div class="qa-vis-title">Leading paradigm by capability (Task-macro Stage SR %)</div>
+    <div class="qa-visual" aria-label="Leading Stage SR across 750 common cases">
+      <div class="qa-vis-title">Leading Stage SR (%) by required capability (750 common cases)</div>
       <div class="resumption-bars">
-        <div class="res-row"><span class="res-name">Reorientation</span><div class="res-bar"><span class="res-cont" style="width:86.75%">Astra 34.7%</span><span class="res-inc" style="width:13.25%"></span></div><span class="res-total">FS 17.5%</span></div>
-        <div class="res-row"><span class="res-name">Precision</span><div class="res-bar"><span class="res-cont" style="width:78%">Astra 31.2%</span><span class="res-inc" style="width:22%"></span></div><span class="res-total">RR 15.4%</span></div>
-        <div class="res-row"><span class="res-name">Bimanual</span><div class="res-bar"><span class="res-gate" style="width:71.25%">FailSafe 28.5%</span><span class="res-inc" style="width:28.75%"></span></div><span class="res-total">Astra 17.6%</span></div>
-        <div class="res-row"><span class="res-name">Time-sensitive</span><div class="res-bar"><span class="res-gate" style="width:33.25%">SFT 13.3%</span><span class="res-inc" style="width:66.75%"></span></div><span class="res-total">Astra 0.0%</span></div>
+        <div class="res-row"><span class="res-name">Reorientation</span><div class="res-bar"><span class="res-cont" style="width:91.25%">Astra 36.5%</span><span class="res-inc" style="width:8.75%"></span></div><span class="res-total">FS 17.9%</span></div>
+        <div class="res-row"><span class="res-name">High-level</span><div class="res-bar"><span class="res-cont" style="width:70%">Astra 28.0%</span><span class="res-inc" style="width:30%"></span></div><span class="res-total">RR 13.6%</span></div>
+        <div class="res-row"><span class="res-name">Bimanual</span><div class="res-bar"><span class="res-cont" style="width:37%">Astra 14.8%</span><span class="res-inc" style="width:63%"></span></div><span class="res-total">FS 9.8%</span></div>
+        <div class="res-row"><span class="res-name">Timely</span><div class="res-bar"><span class="res-gate" style="width:35.75%">SFT 14.3%</span><span class="res-inc" style="width:64.25%"></span></div><span class="res-total">Astra 0.0%</span></div>
       </div>
     </div>
   </div>
@@ -974,32 +972,32 @@
 <article class="qa">
   <div class="qa-copy">
     <span class="qa-number" aria-hidden="true">03</span>
-    <h3>Does earlier intervention uniformly improve stage recovery?</h3>
-    <p class="qa-takeaway">No — takeover-time curves are non-monotonic.</p>
-    <p>Sweeping intervention across <strong>−1.0 to +3.0 s</strong> around reviewed onset yields no monotonic gain for <strong>Astra</strong> or <strong>SFT-6k</strong> across 33 ManiSkill parents (99 trials per offset).</p>
+    <h3>How does takeover timing affect local repair?</h3>
+    <p class="qa-takeaway">Both early and late interventions underperform onset — supporting TWA's symmetric penalty.</p>
+    <p>Varying takeover offset relative to onset, both <strong>Recovery-SFT</strong> (300 trials/offset, <strong>16.0%</strong> at onset vs. 13.3% at −2 s) and <strong>Astra</strong> (150 trials/offset, <strong>13.3%</strong> at onset) peak at onset and drop on both sides.</p>
   </div>
   <div class="qa-media">
-    <div class="qa-visual" aria-label="Controlled takeover offsets on 33 ManiSkill parents (99 attempts per offset)">
-      <div class="qa-vis-title">Same 33 ManiSkill parents · 3 trials per offset (successes / 99 attempts)</div>
-      <svg class="qa-sparkline" viewBox="0 0 500 84" role="img" aria-label="Non-monotonic recovery curve across takeover offsets from -1.0 s to +3.0 s for Astra and SFT-6k">
+    <div class="qa-visual" aria-label="Local repair percentage by takeover offset in seconds">
+      <div class="qa-vis-title">Local repair (%) by takeover offset (Recovery-SFT: 300 trials · Astra: 150 trials)</div>
+      <svg class="qa-sparkline" viewBox="0 0 500 84" role="img" aria-label="Takeover offset curve peaking at onset for Recovery-SFT and Astra">
         <line x1="48" y1="68" x2="462" y2="68" stroke="var(--line)" stroke-width="1"/>
         <line x1="48" y1="40" x2="462" y2="40" stroke="var(--line)" stroke-width="0.8" stroke-dasharray="2 4"/>
         <line x1="48" y1="12" x2="462" y2="12" stroke="var(--line)" stroke-width="0.8" stroke-dasharray="2 4"/>
         <line x1="255" y1="8" x2="255" y2="70" stroke="#c88a22" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.8"/>
-        <text x="38" y="16" font-family="var(--font-mono)" font-size="9.5" fill="var(--muted)" text-anchor="end">10</text>
-        <text x="38" y="44" font-family="var(--font-mono)" font-size="9.5" fill="var(--muted)" text-anchor="end">5</text>
-        <text x="38" y="71" font-family="var(--font-mono)" font-size="9.5" fill="var(--muted)" text-anchor="end">0</text>
-        <polyline fill="none" stroke="#087f77" stroke-width="2" stroke-dasharray="5 3" points="48,34.4 151.5,28.8 255,17.6 358.5,17.6 462,40"/>
-        <polyline fill="none" stroke="#3d5ce8" stroke-width="2.2" points="48,34.4 151.5,45.6 255,28.8 358.5,34.4 462,34.4"/>
-        <circle cx="48" cy="34.4" r="3.5" fill="#087f77"/><circle cx="151.5" cy="28.8" r="3.5" fill="#087f77"/><circle cx="255" cy="17.6" r="3.8" fill="#087f77"/><circle cx="358.5" cy="17.6" r="3.5" fill="#087f77"/><circle cx="462" cy="40" r="3.5" fill="#087f77"/>
-        <circle cx="48" cy="34.4" r="3.5" fill="#3d5ce8"/><circle cx="151.5" cy="45.6" r="3.5" fill="#3d5ce8"/><circle cx="255" cy="28.8" r="3.8" fill="#3d5ce8"/><circle cx="358.5" cy="34.4" r="3.5" fill="#3d5ce8"/><circle cx="462" cy="34.4" r="3.5" fill="#3d5ce8"/>
+        <text x="38" y="16" font-family="var(--font-mono)" font-size="9.5" fill="var(--muted)" text-anchor="end">20%</text>
+        <text x="38" y="44" font-family="var(--font-mono)" font-size="9.5" fill="var(--muted)" text-anchor="end">10%</text>
+        <text x="38" y="71" font-family="var(--font-mono)" font-size="9.5" fill="var(--muted)" text-anchor="end">0%</text>
+        <polyline fill="none" stroke="#087f77" stroke-width="2" stroke-dasharray="5 3" points="48,30.8 117,28.8 255,23.2 393,24.0 462,26.0"/>
+        <polyline fill="none" stroke="#3d5ce8" stroke-width="2.2" points="117,32.4 186,36.4 255,30.8 324,34.4 393,38.0"/>
+        <circle cx="48" cy="30.8" r="3.5" fill="#087f77"/><circle cx="117" cy="28.8" r="3.5" fill="#087f77"/><circle cx="255" cy="23.2" r="3.8" fill="#087f77"/><circle cx="393" cy="24.0" r="3.5" fill="#087f77"/><circle cx="462" cy="26.0" r="3.5" fill="#087f77"/>
+        <circle cx="117" cy="32.4" r="3.5" fill="#3d5ce8"/><circle cx="186" cy="36.4" r="3.5" fill="#3d5ce8"/><circle cx="255" cy="30.8" r="3.8" fill="#3d5ce8"/><circle cx="324" cy="34.4" r="3.5" fill="#3d5ce8"/><circle cx="393" cy="38.0" r="3.5" fill="#3d5ce8"/>
       </svg>
       <div class="offset-grid">
-        <div class="offset-cell"><span class="offset-t">−1.0 s</span><span class="offset-val"><b>Astra</b> 6/99</span><span class="offset-val is-alt"><b>SFT-6k</b> 6/99</span></div>
-        <div class="offset-cell"><span class="offset-t">−0.5 s</span><span class="offset-val"><b>Astra</b> 4/99</span><span class="offset-val is-alt"><b>SFT-6k</b> 7/99</span></div>
-        <div class="offset-cell is-onset"><span class="offset-t">0 s (onset)</span><span class="offset-val"><b>Astra</b> 7/99</span><span class="offset-val is-alt"><b>SFT-6k</b> 9/99</span></div>
-        <div class="offset-cell"><span class="offset-t">+1.0 s</span><span class="offset-val"><b>Astra</b> 6/99</span><span class="offset-val is-alt"><b>SFT-6k</b> 9/99</span></div>
-        <div class="offset-cell"><span class="offset-t">+3.0 s</span><span class="offset-val"><b>Astra</b> 6/99</span><span class="offset-val is-alt"><b>SFT-6k</b> 5/99</span></div>
+        <div class="offset-cell"><span class="offset-t">−2 / −1 s</span><span class="offset-val"><b>SFT</b> 13.3% / 14.0%</span><span class="offset-val is-alt"><b>Astra</b> — / 12.7%</span></div>
+        <div class="offset-cell"><span class="offset-t">−0.5 s</span><span class="offset-val"><b>SFT</b> —</span><span class="offset-val is-alt"><b>Astra</b> 11.3%</span></div>
+        <div class="offset-cell is-onset"><span class="offset-t">Onset (0 s)</span><span class="offset-val"><b>SFT</b> 16.0%</span><span class="offset-val is-alt"><b>Astra</b> 13.3%</span></div>
+        <div class="offset-cell"><span class="offset-t">+0.5 s</span><span class="offset-val"><b>SFT</b> —</span><span class="offset-val is-alt"><b>Astra</b> 12.0%</span></div>
+        <div class="offset-cell"><span class="offset-t">+1 / +2 s</span><span class="offset-val"><b>SFT</b> 15.7% / 15.0%</span><span class="offset-val is-alt"><b>Astra</b> 10.7% / —</span></div>
       </div>
     </div>
   </div>
@@ -1009,18 +1007,16 @@
     <span class="qa-number" aria-hidden="true">04</span>
     <h3>When does local repair translate into final task completion?</h3>
     <p class="qa-takeaway">Local stage repair does not guarantee net online rescue.</p>
-    <p>After <strong>388</strong> stage successes, resuming the source policy still leaves <strong>193 (49.7%)</strong> incomplete; online, false triggers can cause net harm (<strong>BGR −4.07</strong>, <strong>CycleVLA −13.89 pp</strong>).</p>
-    <div class="qa-visual" style="margin-top:16px" aria-label="Post-repair continuation outcomes across 388 stage-success endpoints">
-      <div class="qa-vis-title">Local repair → final task outcome (388 stage-success endpoints)</div>
+    <p>Of <strong>248</strong> successful Astra repairs, <strong>55</strong> finish at handoff and <strong>π<sub>src</sub></strong> completes <strong>73 of the remaining 193 (37.8%)</strong>; online, false triggers can break succeeding runs (<strong>BGR −22.0 pp</strong> on MS, <strong>Spotter + Astra +2.3 pp</strong> on RT).</p>
+    <div class="qa-visual" style="margin-top:16px" aria-label="Post-repair continuation outcomes across 248 Astra stage repairs">
+      <div class="qa-vis-title">Astra local repair → final task outcome (248 stage repairs)</div>
       <div class="resumption-bars">
-        <div class="res-row"><span class="res-name">Astra</span><div class="res-bar"><span class="res-gate" style="width:22.18%" title="Native gate: 55">55</span><span class="res-cont" style="width:29.44%" title="Source completes: 73">73</span><span class="res-inc" style="width:48.39%" title="Incomplete: 120">120</span></div><span class="res-total">128/248</span></div>
-        <div class="res-row"><span class="res-name">Recovery-SFT</span><div class="res-bar"><span class="res-gate" style="width:35.82%" title="Native gate: 24">24</span><span class="res-cont" style="width:23.88%" title="Source completes: 16">16</span><span class="res-inc" style="width:40.30%" title="Incomplete: 27">27</span></div><span class="res-total">40/67</span></div>
-        <div class="res-row"><span class="res-name">AgentChord</span><div class="res-bar"><span class="res-gate" style="width:27.40%" title="Native gate: 20">20</span><span class="res-cont" style="width:9.59%" title="Source completes: 7">7</span><span class="res-inc" style="width:63.01%" title="Incomplete: 46">46</span></div><span class="res-total">27/73</span></div>
+        <div class="res-row"><span class="res-name">Astra</span><div class="res-bar"><span class="res-gate" style="width:22.18%" title="Finish at handoff: 55">55</span><span class="res-cont" style="width:29.44%" title="Source completes: 73">73</span><span class="res-inc" style="width:48.39%" title="Incomplete: 120">120</span></div><span class="res-total">128/248</span></div>
       </div>
       <ul class="rrw-cov-legend">
-        <li><i class="cov-swatch res-gate-swatch"></i>Native gate (99)</li>
-        <li><i class="cov-swatch res-cont-swatch"></i>Source completes (96)</li>
-        <li><i class="cov-swatch res-inc-swatch"></i>Incomplete (193)</li>
+        <li><i class="cov-swatch res-gate-swatch"></i>Finish at handoff (55)</li>
+        <li><i class="cov-swatch res-cont-swatch"></i>Source completes (73)</li>
+        <li><i class="cov-swatch res-inc-swatch"></i>Incomplete (120)</li>
       </ul>
     </div>
   </div>
@@ -1048,105 +1044,100 @@
 </article>
 </div></section>
 <section class="section real-robot" id="real-robot" aria-labelledby="real-robot-title"><div class="wrap">
-<div class="section-heading"><h2 id="real-robot-title">Real-robot evaluation</h2><p>Single-arm and dual-arm Franka experiments with π<sub>0.5</sub> verify simulation trends and highlight physical handoff and bimanual limits.</p></div>
+<div class="section-heading"><h2 id="real-robot-title">Real-robot evaluation</h2><p>Eight Franka tasks (four single-arm, four dual-arm) with π<sub>0.5</sub> verify simulation monitor rankings and Astra's capability profile.</p></div>
 
 <div class="real-agreement">
   <div class="agree-card">
-    <span class="agree-tag">Track 1 · Sim-to-Real Agreement (Exploratory dev. eval.)</span>
+    <span class="agree-tag">Track 1 · Sim-to-Real Monitor Agreement</span>
     <div class="agree-metrics">
-      <div><strong>ρ = 0.818</strong><span>Spearman vs. π<sub>0.5</sub>-family sim (253 rollouts)</span></div>
-      <div><strong>ρ = 0.755</strong><span>Spearman vs. full clean sim (1,000 rollouts)</span></div>
+      <div><strong>ρ = 0.755</strong><span>Spearman correlation vs. simulation</span></div>
     </div>
-    <p>11 monitors across 79 Franka rollouts (48 single-arm, 31 dual-arm; τ = 10 s); Hide-and-Seek leads at 65.70% TWA<sub>Δ</sub>.</p>
+    <p>Across <strong>12 monitors</strong> and <strong>100 Franka rollouts</strong>, hardware monitor rankings agree with simulation, with <strong>Qwen3.5-0.8B FailSafe</strong> first on hardware vs. second in simulation.</p>
   </div>
   <div class="agree-card">
-    <span class="agree-tag">Track 2 · Capability Profile Correlation</span>
+    <span class="agree-tag">Track 2 · Astra Capability Profile</span>
     <div class="agree-metrics">
-      <div><strong><span>r = 0.764</span> <span class="agree-sep">·</span> <span>ρ = 0.841</span></strong><span>Policy retry across 6 shared capability groups</span></div>
-      <div><strong><span>r = 0.672</span> <span class="agree-sep">·</span> <span>ρ = 0.429</span></strong><span>Astra across 6 shared capability groups</span></div>
+      <div><strong>ρ = 0.775</strong><span>Spearman correlation vs. simulation</span></div>
     </div>
-    <p>Local repair again outpaces completion: single-arm Astra reaches <strong>69.2%</strong> Stage SR vs. <strong>49.2%</strong> task completion, while dual-arm drops to <strong>22.5%</strong>.</p>
+    <p>Across eight Franka tasks (15 trials per method), Astra gains more on single-arm (<strong>60.0%</strong> vs. 28.3% source) than dual-arm tasks (<strong>26.7%</strong> vs. 16.7%), strongest on reorientation and failing on timely intervention.</p>
   </div>
 </div>
 
 <div class="real-cases-group">
-  <div class="comp-head real-cases-head"><h3>Single-arm Franka</h3><span>69.2% mean Stage SR · 49.2% task completion · 3 of 4 tasks shown</span></div>
+  <div class="comp-head real-cases-head"><h3>Single-arm Franka</h3><span>60.0% mean Stage SR (Astra) vs. 28.3% (source) · 3 of 4 tasks shown</span></div>
   <div class="real-cases is-stage-grid is-single-arm">
     <article class="case-card">
-      <div class="case-head"><div class="case-meta-tags"><span class="case-badge is-success">Completed</span><span class="case-speed">20×</span></div><h3>Press matching-color button</h3></div>
+      <div class="case-head"><div class="case-meta-tags"><span class="case-badge is-success">Stage SR 73.3%</span><span class="case-speed">20×</span></div><h3>Press matching-color button</h3></div>
       <div class="case-media-slot is-ready"><video class="case-video" autoplay muted loop playsinline preload="auto" title="Click to pause / play" aria-label="Single-arm Franka button press recovery video"><source src="static/videos/recovery/ax1_real_corr.mp4?v=1" type="video/mp4"></video><span class="case-vbar" aria-hidden="true"><i></i></span></div>
-      <p class="case-desc">Astra deepens the under-stroked press to click the matching red button (8/10 Stage SR · 8/10 completion).</p>
+      <p class="case-desc">Astra deepens the under-stroked press to click the matching button (11/15 Stage SR vs. 10/15 source).</p>
     </article>
     <article class="case-card">
-      <div class="case-head"><div class="case-meta-tags"><span class="case-badge is-success">Completed</span><span class="case-speed">80×</span></div><h3>Stack red cup on blue cup</h3></div>
+      <div class="case-head"><div class="case-meta-tags"><span class="case-badge is-success">Stage SR 66.7%</span><span class="case-speed">80×</span></div><h3>Stack red cup on blue cup</h3></div>
       <div class="case-media-slot is-ready"><video class="case-video" autoplay muted loop playsinline preload="auto" title="Click to pause / play" aria-label="Single-arm Franka cup stacking recovery video"><source src="static/videos/recovery/ax3_real_corr.mp4?v=1" type="video/mp4"></video><span class="case-vbar" aria-hidden="true"><i></i></span></div>
-      <p class="case-desc">Astra rights the toppled red and blue cups and stacks them cleanly (10/15 Stage SR · 5/15 completion).</p>
+      <p class="case-desc">Astra rights the toppled cups and stacks them cleanly (10/15 Stage SR vs. 2/15 source).</p>
     </article>
     <article class="case-card">
-      <div class="case-head"><div class="case-meta-tags"><span class="case-badge is-success">Completed</span><span class="case-speed">100×</span></div><h3>Move plate with puff</h3></div>
+      <div class="case-head"><div class="case-meta-tags"><span class="case-badge is-success">Stage SR 40.0%</span><span class="case-speed">100×</span></div><h3>Move plate with puff</h3></div>
       <div class="case-media-slot is-ready"><video class="case-video" autoplay muted loop playsinline preload="auto" title="Click to pause / play" aria-label="Single-arm Franka plate with puff recovery video"><source src="static/videos/recovery/ax4_real_corr.mp4?v=1" type="video/mp4"></video><span class="case-vbar" aria-hidden="true"><i></i></span></div>
-      <p class="case-desc">When the puff drops off the plate, Astra retrieves it and moves both onto the white zone (6/15 Stage SR · 2/15 completion).</p>
+      <p class="case-desc">When the puff drops off the plate, Astra retrieves it onto the plate (6/15 Stage SR vs. 0/15 source).</p>
     </article>
   </div>
 </div>
 
 <div class="real-cases-group">
-  <div class="comp-head real-cases-head"><h3>Dual-arm Franka</h3><span>22.5% mean Stage SR · 22.5% task completion · all 4 tasks shown</span></div>
+  <div class="comp-head real-cases-head"><h3>Dual-arm Franka</h3><span>26.7% mean Stage SR (Astra) vs. 16.7% (source) · all 4 tasks shown</span></div>
   <div class="real-cases is-stage-grid">
     <article class="case-card">
-      <div class="case-head"><span class="case-badge is-success">Completed</span><h3>Flower arrangement</h3></div>
+      <div class="case-head"><span class="case-badge is-success">Stage SR 20.0%</span><h3>Arrange flowers</h3></div>
       <div class="case-media-slot is-ready"><video class="case-video" autoplay muted loop playsinline preload="auto" title="Click to pause / play" aria-label="Dual-arm flower arrangement rollout video"><source src="static/videos/real-robot/dual-flower-arrangement.mp4?v=2" type="video/mp4"></video><span class="case-vbar" aria-hidden="true"><i></i></span></div>
-      <p class="case-desc">Astra aligns and inserts the flower into the larger vase, then hands control back to π<sub>0.5</sub> (1/10).</p>
+      <p class="case-desc">Astra aligns and inserts the flower into the vase, though misread states limit success (3/15 vs. 5/15 source).</p>
     </article>
     <article class="case-card">
-      <div class="case-head"><span class="case-badge is-success">Completed</span><h3>Lift pot</h3></div>
+      <div class="case-head"><span class="case-badge is-success">Stage SR 86.7%</span><h3>Lift pot</h3></div>
       <div class="case-media-slot is-ready"><video class="case-video" autoplay muted loop playsinline preload="auto" title="Click to pause / play" aria-label="Dual-arm pot lifting rollout video"><source src="static/videos/real-robot/dual-lift-pot.mp4?v=2" type="video/mp4"></video><span class="case-vbar" aria-hidden="true"><i></i></span></div>
-      <p class="case-desc">Astra grips both pot handles sequentially and coordinates a level two-arm lift (4/5 · 80.0%).</p>
+      <p class="case-desc">Astra grips both pot handles sequentially and coordinates a level two-arm lift (13/15 vs. 0/15 source).</p>
     </article>
     <article class="case-card">
-      <div class="case-head"><span class="case-badge is-fail">Incomplete</span><h3>Bottle into box</h3></div>
+      <div class="case-head"><span class="case-badge is-fail">Stage SR 0.0%</span><h3>Bottle handoff into box</h3></div>
       <div class="case-media-slot is-ready"><video class="case-video" autoplay muted loop playsinline preload="auto" title="Click to pause / play" aria-label="Dual-arm bottle handover rollout video"><source src="static/videos/real-robot/dual-bottle-box.mp4?v=2" type="video/mp4"></video><span class="case-vbar" aria-hidden="true"><i></i></span></div>
-      <p class="case-desc">Astra attempts to secure and re-grasp the bottle between both grippers, but repeatedly misses above the table (0/10).</p>
+      <p class="case-desc">Astra attempts to secure and re-grasp the bottle during handoff, but drops it between grippers (0/15 vs. 5/15 source).</p>
     </article>
     <article class="case-card">
-      <div class="case-head"><span class="case-badge is-fail">Incomplete</span><h3>Tennis ball into bag</h3></div>
+      <div class="case-head"><span class="case-badge is-fail">Stage SR 0.0%</span><h3>Bag tennis ball</h3></div>
       <div class="case-media-slot is-ready"><video class="case-video" autoplay muted loop playsinline preload="auto" title="Click to pause / play" aria-label="Dual-arm tennis ball into hanging bag rollout video"><source src="static/videos/real-robot/dual-tennis-bag.mp4?v=2" type="video/mp4"></video><span class="case-vbar" aria-hidden="true"><i></i></span></div>
-      <p class="case-desc">Astra approaches the suspended bag opening but fails insertion (0/5; stale observation after rejected actions).</p>
+      <p class="case-desc">Moving tennis ball escapes reach in 0.6 s before Astra completes reasoning and actuation (0/15 vs. 0/15 source).</p>
     </article>
   </div>
 </div>
 
 <div class="real-table-block">
-  <div class="comp-head"><h3>Physical Franka task outcomes (π<sub>0.5</sub>)</h3><span>Nominal source trials vs. recovery from tested failures</span></div>
+  <div class="comp-head"><h3>Real-robot stage recovery (π<sub>0.5</sub>)</h3><span>15 trials per method per task</span></div>
   <div class="table-wrap">
     <table class="real-table">
-      <caption>Real-robot recovery and final task completion across single-arm and dual-arm Franka tasks</caption>
+      <caption>Real-robot stage recovery across four single-arm and four dual-arm Franka tasks (15 trials per method)</caption>
       <thead>
         <tr>
           <th scope="col">Task</th>
-          <th scope="col">Source policy SR</th>
-          <th scope="col">Policy retry · Stage SR</th>
-          <th scope="col">Astra · Stage SR</th>
-          <th scope="col">Astra · Task completion</th>
+          <th scope="col">Source policy</th>
+          <th scope="col">Astra</th>
         </tr>
       </thead>
       <tbody>
-        <tr class="method-group"><th colspan="5" scope="rowgroup">Single-arm Franka (4 tasks)</th></tr>
-        <tr><th scope="row">Pour juice into bottle</th><td>68.0%<span class="rr-frac">(34/50)</span></td><td>30.0%<span class="rr-frac">(3/10)</span></td><td class="rr-strong">90.0%<span class="rr-frac">(9/10)</span></td><td>70.0%<span class="rr-frac">(7/10)</span></td></tr>
-        <tr><th scope="row">Press matching-color button</th><td>42.0%<span class="rr-frac">(21/50)</span></td><td>70.0%<span class="rr-frac">(7/10)</span></td><td class="rr-strong">80.0%<span class="rr-frac">(8/10)</span></td><td class="rr-strong">80.0%<span class="rr-frac">(8/10)</span></td></tr>
-        <tr><th scope="row">Stack red cup on blue cup</th><td>62.0%<span class="rr-frac">(31/50)</span></td><td>13.3%<span class="rr-frac">(2/15)</span></td><td class="rr-strong">66.7%<span class="rr-frac">(10/15)</span></td><td>33.3%<span class="rr-frac">(5/15)</span></td></tr>
-        <tr><th scope="row">Move plate with puff to white region</th><td>30.0%<span class="rr-frac">(15/50)</span></td><td class="rr-zero">0.0%<span class="rr-frac">(0/15)</span></td><td>40.0%<span class="rr-frac">(6/15)</span></td><td>13.3%<span class="rr-frac">(2/15)</span></td></tr>
-        <tr class="mean-row"><th scope="row">Single-arm task mean</th><td>50.5%</td><td>28.3%</td><td class="rr-strong">69.2%</td><td>49.2%</td></tr>
-        <tr class="method-group"><th colspan="5" scope="rowgroup">Dual-arm Franka (4 tasks)</th></tr>
-        <tr><th scope="row">Handover bottle into box</th><td>12.0%<span class="rr-frac">(6/50)</span></td><td>20.0%<span class="rr-frac">(2/10)</span></td><td class="rr-zero">0.0%<span class="rr-frac">(0/10)</span></td><td class="rr-zero">0.0%<span class="rr-frac">(0/10)</span></td></tr>
-        <tr><th scope="row">Coordinated flower arrangement</th><td>18.0%<span class="rr-frac">(9/50)</span></td><td>30.0%<span class="rr-frac">(3/10)</span></td><td>10.0%<span class="rr-frac">(1/10)</span></td><td>10.0%<span class="rr-frac">(1/10)</span></td></tr>
-        <tr><th scope="row">Lift pot</th><td>12.0%<span class="rr-frac">(3/25)</span></td><td class="rr-zero">0.0%<span class="rr-frac">(0/5)</span></td><td class="rr-strong">80.0%<span class="rr-frac">(4/5)</span></td><td class="rr-strong">80.0%<span class="rr-frac">(4/5)</span></td></tr>
-        <tr><th scope="row">Place tennis ball in hanging bag*</th><td>76.0%<span class="rr-frac">(19/25)</span></td><td class="rr-zero">0.0%<span class="rr-frac">(0/5)</span></td><td class="rr-zero">0.0%<span class="rr-frac">(0/5)</span></td><td class="rr-zero">0.0%<span class="rr-frac">(0/5)</span></td></tr>
-        <tr class="mean-row"><th scope="row">Dual-arm task mean</th><td>29.5%</td><td>12.5%</td><td>22.5%</td><td>22.5%</td></tr>
+        <tr class="method-group"><th colspan="3" scope="rowgroup">Single-arm Franka (4 tasks)</th></tr>
+        <tr><th scope="row">Pour juice</th><td>33.3%<span class="rr-frac">(5/15)</span></td><td class="rr-strong">60.0%<span class="rr-frac">(9/15)</span></td></tr>
+        <tr><th scope="row">Press button</th><td>66.7%<span class="rr-frac">(10/15)</span></td><td class="rr-strong">73.3%<span class="rr-frac">(11/15)</span></td></tr>
+        <tr><th scope="row">Stack cups</th><td>13.3%<span class="rr-frac">(2/15)</span></td><td class="rr-strong">66.7%<span class="rr-frac">(10/15)</span></td></tr>
+        <tr><th scope="row">Move puff plate</th><td class="rr-zero">0.0%<span class="rr-frac">(0/15)</span></td><td class="rr-strong">40.0%<span class="rr-frac">(6/15)</span></td></tr>
+        <tr class="mean-row"><th scope="row">Task mean</th><td>28.3%</td><td class="rr-strong">60.0%</td></tr>
+        <tr class="method-group"><th colspan="3" scope="rowgroup">Dual-arm Franka (4 tasks)</th></tr>
+        <tr><th scope="row">Bottle handoff</th><td>33.3%<span class="rr-frac">(5/15)</span></td><td class="rr-zero">0.0%<span class="rr-frac">(0/15)</span></td></tr>
+        <tr><th scope="row">Arrange flowers</th><td>33.3%<span class="rr-frac">(5/15)</span></td><td>20.0%<span class="rr-frac">(3/15)</span></td></tr>
+        <tr><th scope="row">Lift pot</th><td class="rr-zero">0.0%<span class="rr-frac">(0/15)</span></td><td class="rr-strong">86.7%<span class="rr-frac">(13/15)</span></td></tr>
+        <tr><th scope="row">Bag tennis ball</th><td class="rr-zero">0.0%<span class="rr-frac">(0/15)</span></td><td class="rr-zero">0.0%<span class="rr-frac">(0/15)</span></td></tr>
+        <tr class="mean-row"><th scope="row">Task mean</th><td>16.7%</td><td class="rr-strong">26.7%</td></tr>
       </tbody>
     </table>
   </div>
-  <p class="comp-footnote">* In the tennis-ball harness, rejected actions reused an old observation; the recorded outcome reflects this deployment limitation.</p>
 </div>
 </div></section>
 <section class="citation" id="citation" aria-labelledby="citation-title"><div class="wrap"><h2 id="citation-title">Citation</h2><p>BibTeX and dataset release links will be added upon publication.</p></div></section>
