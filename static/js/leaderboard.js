@@ -349,8 +349,9 @@
     if (!panel.querySelector('.board-protocol')) {
       const protocol = document.createElement('details');
       protocol.className = 'board-protocol';
-      protocol.innerHTML = `<summary>Evaluation details &amp; footnotes</summary><p>TWA evaluates causal onset alignment at τ = 15 s and λ = 0.25 across 1,000 clean sequences and 500 background-randomized replays (1,500 total). FS denotes FailSafe; † marks Qwen adaptations. Hover or click any scatter point or table row to inspect crosshairs and cross-highlight.</p>`;
+      protocol.innerHTML = `<summary>Evaluation details &amp; footnotes</summary><p>TWA evaluates causal onset alignment at \\(\\tau = 15\\text{ s}\\) and \\(\\lambda = 0.25\\) across 1,000 clean sequences and 500 background-randomized replays (1,500 total). FS denotes FailSafe; † marks Qwen adaptations. Hover or click any scatter point or table row to inspect crosshairs and cross-highlight.</p>`;
       panel.append(protocol);
+      window.REGAIN_RENDER_MATH?.(protocol);
     }
 
     const onSort = (key, defaultDir) => {
@@ -498,7 +499,7 @@
       const regimeLabel = view === 'clean' ? 'Clean (1,000)' : view === 'random' ? 'Random (500)' : 'Total (1,500)';
       head.innerHTML = `
         <div>
-          <h4 class="lb-chart-title">Query latency (log<sub>10</sub> ms) vs. ${regimeLabel} TWA (%)</h4>
+          <h4 class="lb-chart-title">Query latency (\\(\\log_{10}\\text{ ms}\\)) vs. ${regimeLabel} TWA (%)</h4>
           <p class="lb-chart-sub">Real-Time Sweet Spot (&lt; 500 ms, &gt; 65% TWA) separates deployable local visual monitors from multi-second API models.</p>
         </div>
         <div class="lb-legend" aria-label="Monitor family symbols">
@@ -721,6 +722,7 @@
       chartStage.append(svgWrap, telCard);
       card.append(head, chartStage, readout);
       scatterMount.replaceChildren(card);
+      window.REGAIN_RENDER_MATH?.(card);
     }
 
     function render() {
@@ -1126,8 +1128,9 @@
     if (!panel.querySelector('.board-protocol')) {
       const protocol = document.createElement('details');
       protocol.className = 'board-protocol';
-      protocol.innerHTML = `<summary>Evaluation details &amp; footnotes</summary><p>Each system uses its own matched OFF baseline. OFF → ON counts task completions out of N paired starts; Rescue (+R) and Harm (−H) count pairs that flip in either direction; Δ = (R − H) / N in percentage points. Click any bar or column header to inspect.</p>`;
+      protocol.innerHTML = `<summary>Evaluation details &amp; footnotes</summary><p>Each system uses its own matched OFF baseline. OFF → ON counts task completions out of \\(N\\) paired starts; Rescue (\\(+R\\)) and Harm (\\(-H\\)) count pairs that flip in either direction; \\(\\Delta = (R - H) / N\\) in percentage points. Click any bar or column header to inspect.</p>`;
       panel.append(protocol);
+      window.REGAIN_RENDER_MATH?.(protocol);
     }
 
     const onSort = (key, defaultDir) => {
@@ -1161,7 +1164,8 @@
       const readout = divergingMount.querySelector('[data-t3-hover-readout]');
       if (!readout) return;
       if (!key) {
-        readout.textContent = 'Hover or click any butterfly row or table entry to inspect paired Rescue (+R), Harm (−H), and net ΔSR.';
+        readout.textContent = 'Hover or click any butterfly row or table entry to inspect paired Rescue (\\(+R\\)), Harm (\\(-H\\)), and net \\(\\Delta\\mathrm{SR}\\).';
+        window.REGAIN_RENDER_MATH?.(readout);
         return;
       }
       const item = TRACK3_DATA.find(d => itemKey(d) === key);
@@ -1177,13 +1181,13 @@
       head.className = 'lb-chart-head';
       head.innerHTML = `
         <div>
-          <h4 class="lb-chart-title">Online rescue (+R) vs. harm (−H) across paired starts</h4>
-          <p class="lb-chart-sub">Center 0-axis splits rescued failures (right) from disrupted baseline successes (left); net ΔSR = (R − H) / N.</p>
+          <h4 class="lb-chart-title">Online rescue (\\(+R\\)) vs. harm (\\(-H\\)) across paired starts</h4>
+          <p class="lb-chart-sub">Center 0-axis splits rescued failures (right) from disrupted baseline successes (left); net \\(\\Delta\\mathrm{SR} = (R - H) / N\\).</p>
         </div>
         <div class="lb-legend">
-          <span class="lb-leg-item"><i class="leg-bar is-harm"></i>Harm (−H)</span>
-          <span class="lb-leg-item"><i class="leg-bar is-rescue"></i>Rescue (+R)</span>
-          <span class="lb-leg-item"><i class="leg-diamond is-net"></i>Net (R − H)</span>
+          <span class="lb-leg-item"><i class="leg-bar is-harm"></i>Harm (\\(-H\\))</span>
+          <span class="lb-leg-item"><i class="leg-bar is-rescue"></i>Rescue (\\(+R\\))</span>
+          <span class="lb-leg-item"><i class="leg-diamond is-net"></i>Net (\\(R - H\\))</span>
         </div>
       `;
 
@@ -1335,10 +1339,11 @@
       readout.className = 'lb-chart-readout';
       readout.setAttribute('data-t3-hover-readout', '');
       readout.setAttribute('aria-live', 'polite');
-      readout.textContent = 'Hover or click any butterfly row or table entry to inspect paired Rescue (+R), Harm (−H), and net ΔSR.';
+      readout.textContent = 'Hover or click any butterfly row or table entry to inspect paired Rescue (\\(+R\\)), Harm (\\(-H\\)), and net \\(\\Delta\\mathrm{SR}\\).';
 
       card.append(head, svgWrap, readout);
       divergingMount.replaceChildren(card);
+      window.REGAIN_RENDER_MATH?.(card);
     }
 
     function render() {

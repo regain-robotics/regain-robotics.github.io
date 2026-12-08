@@ -8,11 +8,15 @@
 <meta name="theme-color" content="#f7f6f3">
 <title>REGAIN: Understanding Failure Handling in Robot Foundation Models</title>
 <link rel="icon" type="image/svg+xml" href="static/images/favicon.svg">
+<link rel="stylesheet" href="static/vendor/katex/katex.min.css">
 <link rel="stylesheet" href="static/css/tokens.css">
 <link rel="stylesheet" href="static/css/base.css">
 <link rel="stylesheet" href="static/css/diagrams.css">
 <link rel="stylesheet" href="static/css/recovery.css">
 <link rel="stylesheet" href="static/css/leaderboard.css">
+<script src="static/vendor/katex/katex.min.js" defer></script>
+<script src="static/vendor/katex/auto-render.min.js" defer></script>
+<script src="static/js/math.js" defer></script>
 <script src="static/js/data.js" defer></script>
 <script src="static/js/scroll.js" defer></script>
 <script src="static/js/navigation.js" defer></script>
@@ -148,9 +152,9 @@
 
       <div class="formal-strip" aria-label="Closed-loop problem formulation">
         <span class="formal-strip-label">Formulation</span>
-        <span>Y-record <code>(ℓ, s<sub>t*</sub>, τ<sub>pre</sub>, τ<sub>fail</sub>, τ<sub>rec</sub>)</code></span>
-        <span>· Detector <code>D(o<sub>≤t</sub>) ∈ {0, 1}</code> at stopping time <code>t̂</code></span>
-        <span>· Recoverer <code>π<sub>rec</sub></code> targets stage goal <code>g<sub>stage</sub></code> and returns to <code>π<sub>src</sub></code> for <code>G<sub>task</sub></code></span>
+        <span>Y-record <span class="math-pill">\((\ell, s_{t^*}, \tau_{\mathrm{pre}}, \tau_{\mathrm{fail}}, \tau_{\mathrm{rec}})\)</span></span>
+        <span>· Detector <span class="math-pill">\(D(o_{\le t}) \in \{0, 1\}\)</span> at stopping time <span class="math-pill">\(\hat{t}\)</span></span>
+        <span>· Recoverer <span class="math-pill">\(\pi_{\mathrm{rec}}\)</span> targets stage goal <span class="math-pill">\(g_{\mathrm{stage}}\)</span> and returns to <span class="math-pill">\(\pi_{\mathrm{src}}\)</span> for <span class="math-pill">\(G_{\mathrm{task}}\)</span></span>
       </div>
 
       <div class="editorial-monuments" aria-label="Three headline empirical takeaways">
@@ -181,9 +185,9 @@
           <div class="monument-figure">
             <span class="monument-num" data-count-to="37.8" data-count-decimals="1" data-count-suffix="%">37.8%</span>
           </div>
-          <span class="monument-unit">73 / 193 post-handoff completions by π<sub>src</sub></span>
+          <span class="monument-unit">73 / 193 post-handoff completions by \(\pi_{\mathrm{src}}\)</span>
           <h3>Repair ≠ task completion</h3>
-          <p>After mid-task Astra repair, π<sub>src</sub> finishes only 37.8% (73/193) of handed-back runs, and false triggers can drop net SR by 22.0 pp.</p>
+          <p>After mid-task Astra repair, \(\pi_{\mathrm{src}}\) finishes only 37.8% (73/193) of handed-back runs, and false triggers can drop net SR by 22.0 pp.</p>
           <span class="monument-link">View Track 3 Leaderboard →</span>
         </a>
       </div>
@@ -211,7 +215,7 @@
               <article class="proto-act-copy">
                 <span class="proto-act-eyebrow">Track 1</span>
                 <h3>Streaming failure detection</h3>
-                <p>Evaluate causal detector <em>D</em>(<em>o</em><sub>≤<em>t</em></sub>) ∈ {0, 1} using only observations available up to query time. Scores onset alignment and false alarms under symmetric Lorentzian timing weights <em>w</em>(Δ<em>t</em>) with τ = 15 s and λ = 0.25.</p>
+                <p>Evaluate causal detector \(D(o_{\le t}) \in \{0, 1\}\) using only observations available up to query time. Scores onset alignment and false alarms under symmetric Lorentzian timing weights \(w(\Delta t)\) with \(\tau = 15\text{ s}\) and \(\lambda = 0.25\).</p>
                 <p class="question">Can it detect on time?</p>
               </article>
               <div class="proto-act-visual">
@@ -265,8 +269,12 @@
                   <line data-t1-scan data-t1-playhead x1="298" y1="48" x2="298" y2="190" stroke="var(--diag-accent)" stroke-width="1.4" opacity="0.75"/>
 
                   <!-- Lower Lorentzian w(Δt) curve -->
-                  <text class="svg-muted svg-text-halo" x="78" y="216" font-size="12.5" font-weight="500">w(Δt) = 1 / (1 + (Δt / 15)²)</text>
-                  <text class="svg-muted svg-text-halo" x="608" y="216" font-size="12.5" text-anchor="end">τ = 15 s · λ = 0.25</text>
+                  <foreignObject x="78" y="196" width="260" height="36">
+                    <div xmlns="http://www.w3.org/1999/xhtml" class="svg-math-fo svg-math-left">\(w(\Delta t) = \frac{1}{1 + (\Delta t / 15)^2}\)</div>
+                  </foreignObject>
+                  <foreignObject x="410" y="198" width="198" height="30">
+                    <div xmlns="http://www.w3.org/1999/xhtml" class="svg-math-fo svg-math-right">\(\tau = 15\text{ s} \cdot \lambda = 0.25\)</div>
+                  </foreignObject>
 
                   <rect x="133" y="248" width="220" height="116" fill="color-mix(in srgb, var(--accent) 6%, transparent)"/>
                   <text class="svg-muted" x="344" y="352" font-size="10.5" text-anchor="end" opacity="0.88">±τ (w ≥ 0.5)</text>
@@ -323,7 +331,7 @@
               <article class="proto-act-copy">
                 <span class="proto-act-eyebrow">Track 2</span>
                 <h3>State-conditioned stage recovery</h3>
-                <p>Intervene from a shared reconstructed failure state <em>s</em>* under common local stage goals <em>g</em><sub>stage</sub> and physical budgets. Isolates local repair skill independently of downstream source continuation.</p>
+                <p>Intervene from a shared reconstructed failure state \(s^*\) under common local stage goals \(g_{\mathrm{stage}}\) and physical budgets. Isolates local repair skill independently of downstream source continuation.</p>
                 <p class="question">Can the robot repair this stage?</p>
               </article>
               <div class="proto-act-visual">
@@ -395,13 +403,15 @@
               <article class="proto-act-copy">
                 <span class="proto-act-eyebrow">Track 3</span>
                 <h3>Online task rescue</h3>
-                <p>Run matched initializations with failure handling disabled (OFF) or enabled (ON) under a shared total budget. Quantifies both rescued failures (<em>R</em>) and disrupted baseline successes (<em>H</em>).</p>
+                <p>Run matched initializations with failure handling disabled (OFF) or enabled (ON) under a shared total budget. Quantifies both rescued failures (\(R\)) and disrupted baseline successes (\(H\)).</p>
                 <p class="question">Does intervention help finish the task?</p>
               </article>
               <div class="proto-act-visual">
                 <svg class="proto-act-svg" viewBox="0 0 640 420" role="img" aria-label="Track 3 simultaneous Rescue and Harm matched counterfactual trajectories">
                   <text class="svg-muted" x="88" y="34" font-size="13" font-weight="500">Matched counterfactual</text>
-                  <text class="svg-muted" x="588" y="34" font-size="13" text-anchor="end">ΔSR = (R − H) / N</text>
+                  <foreignObject x="408" y="16" width="180" height="28">
+                    <div xmlns="http://www.w3.org/1999/xhtml" class="svg-math-fo svg-math-right">\(\Delta\mathrm{SR} = (R - H) / N\)</div>
+                  </foreignObject>
 
                   <line class="geo-axis" x1="88" y1="64" x2="88" y2="348"/>
                   <line class="geo-axis" x1="526" y1="64" x2="526" y2="348"/>
@@ -761,7 +771,7 @@
               <span class="variant-meta-hint">Drag curtain or use ← / → arrow keys</span>
             </div>
             <p class="corpus-caveat">
-              <strong>Corpus scope &amp; 9 source policies:</strong> The 9,000 augmentation variants (6,000 background, 1,000 embodiment, 2,000 combined) are generated across the first three simulation platforms (ManiSkill, RoboTwin, RoboLab; excluding RoboDojo). Across all 12,368 records, source rollouts span 9 RFMs in 3 families: <strong>VLA</strong> (π<sub>0</sub>-FAST, π<sub>0.5</sub>, X-VLA · 6,207), <strong>WAM</strong> (FastWAM, LingBot-VA, Cosmos3-Edge, OpenWAM · 3,334), and <strong>RDT</strong> (RDT, H-RDT · 2,827).
+              <strong>Corpus scope &amp; 9 source policies:</strong> The 9,000 augmentation variants (6,000 background, 1,000 embodiment, 2,000 combined) are generated across the first three simulation platforms (ManiSkill, RoboTwin, RoboLab; excluding RoboDojo). Across all 12,368 records, source rollouts span 9 RFMs in 3 families: <strong>VLA</strong> (\(\pi_0\)-FAST, \(\pi_{0.5}\), X-VLA · 6,207), <strong>WAM</strong> (FastWAM, LingBot-VA, Cosmos3-Edge, OpenWAM · 3,334), and <strong>RDT</strong> (RDT, H-RDT · 2,827).
             </p>
           </aside>
         </div>
@@ -775,15 +785,15 @@
         <div class="variant-grid">
           <figure class="variant-item">
             <img src="static/images/failures/spatial_misalignment.jpg" alt="Spatial misalignment failure frame on place shoe" width="480" height="270" loading="lazy">
-            <figcaption><strong>Spatial misalignment · 33.3%</strong><span>π<sub>0.5</sub> · place shoe</span></figcaption>
+            <figcaption><strong>Spatial misalignment · 33.3%</strong><span>\(\pi_{0.5}\) · place shoe</span></figcaption>
           </figure>
           <figure class="variant-item">
             <img src="static/images/failures/repeated_stage.jpg" alt="Stalled progress failure frame on stack blocks three" width="480" height="270" loading="lazy">
-            <figcaption><strong>Stalled progress · 24.8%</strong><span>π<sub>0.5</sub> · stack blocks three</span></figcaption>
+            <figcaption><strong>Stalled progress · 24.8%</strong><span>\(\pi_{0.5}\) · stack blocks three</span></figcaption>
           </figure>
           <figure class="variant-item">
             <img src="static/images/failures/unstable_grasp.jpg" alt="Grasp slippage failure frame on beat block hammer" width="480" height="270" loading="lazy">
-            <figcaption><strong>Grasp slippage · 14.6%</strong><span>π<sub>0.5</sub> · beat block hammer</span></figcaption>
+            <figcaption><strong>Grasp slippage · 14.6%</strong><span>\(\pi_{0.5}\) · beat block hammer</span></figcaption>
           </figure>
           <figure class="variant-item">
             <img src="static/images/failures/gripper_timing.jpg" alt="Mistimed gripper failure frame on hanging mug" width="480" height="270" loading="lazy">
@@ -924,7 +934,7 @@
           </div>
           <div class="rrw-t2-stage">
             <figure class="rrw-ycard is-prefix">
-              <figcaption><span class="rrw-ybadge is-prefix">0 → t*</span>Failure prefix</figcaption>
+              <figcaption><span class="rrw-ybadge is-prefix">\(0 \to t^*\)</span>Failure prefix</figcaption>
               <div class="rrw-placeholder" data-y-slot="prefix">
                 <video class="rrw-demo-video" muted playsinline preload="auto" aria-label="Failure prefix up to onset state"></video>
                 <span class="rrw-vbar" aria-hidden="true"><i data-progress="prefix"></i></span>
@@ -934,10 +944,10 @@
               <span class="rrw-bridge-line"></span>
               <span class="rrw-bridge-pulse"></span>
               <span class="rrw-bridge-ripple"></span>
-              <span class="rrw-bridge-node"><i>s*</i></span>
+              <span class="rrw-bridge-node"><i>\(s^*\)</i></span>
             </div>
             <figure class="rrw-ycard is-corr">
-              <figcaption><span class="rrw-ybadge is-corr">t* → *</span>Stage recovery</figcaption>
+              <figcaption><span class="rrw-ybadge is-corr">\(t^* \to *\)</span>Stage recovery</figcaption>
               <div class="rrw-placeholder" data-y-slot="corrective">
                 <video class="rrw-demo-video" muted playsinline preload="auto" aria-label="Stage recovery from failure state"></video>
                 <span class="rrw-vbar" aria-hidden="true"><i data-progress="corrective"></i></span>

@@ -478,29 +478,30 @@
       let status = 'Late alarm (w < 0.50)';
       let cls = 'is-late';
       if (isMissed) {
-        status = 'Missed (w = 0.000)';
+        status = 'Missed (\\(w = 0.000\\))';
         cls = 'is-fail';
       } else if (Math.abs(currentDt) <= 2) {
-        status = 'Near onset (w ≥ 0.98)';
+        status = 'Near onset (\\(w \\ge 0.98\\))';
         cls = 'is-rec';
       } else if (currentDt < 0 && w >= 0.5) {
-        status = 'Early within −τ (w ≥ 0.50)';
+        status = 'Early within \\(-\\tau\\) (\\(w \\ge 0.50\\))';
         cls = 'is-rec';
       } else if (currentDt < 0) {
         status = 'Early false-lead risk';
         cls = 'is-anchor';
       } else if (w >= 0.5) {
-        status = 'Within +τ (w ≥ 0.50)';
+        status = 'Within \\(+\\tau\\) (\\(w \\ge 0.50\\))';
         cls = 'is-rec';
       }
 
-      const dtStr = isMissed ? '+∞ (Missed)' : `${currentDt > 0 ? '+' : currentDt < 0 ? '−' : ''}${Math.abs(currentDt).toFixed(1)} s`;
+      const dtStr = isMissed ? '\\(+\\infty\\) (Missed)' : `${currentDt > 0 ? '+' : currentDt < 0 ? '−' : ''}${Math.abs(currentDt).toFixed(1)} s`;
       readoutBar.innerHTML = '';
       readoutBar.append(
-        el('div', { className: 'twa-metric' }, [el('span', {}, 'Δt'), el('strong', {}, dtStr)].reduce((frag, c) => (frag.appendChild(c), frag), document.createDocumentFragment())),
-        el('div', { className: 'twa-metric' }, [el('span', {}, 'Weight w(Δt)'), el('strong', {}, w.toFixed(3))].reduce((frag, c) => (frag.appendChild(c), frag), document.createDocumentFragment())),
+        el('div', { className: 'twa-metric' }, [el('span', {}, '\\(\\Delta t\\)'), el('strong', {}, dtStr)].reduce((frag, c) => (frag.appendChild(c), frag), document.createDocumentFragment())),
+        el('div', { className: 'twa-metric' }, [el('span', {}, 'Weight \\(w(\\Delta t)\\)'), el('strong', {}, w.toFixed(3))].reduce((frag, c) => (frag.appendChild(c), frag), document.createDocumentFragment())),
         el('span', { className: `twa-pill ${cls}` }, status)
       );
+      window.REGAIN_RENDER_MATH?.(readoutBar);
     }
 
     updateView();
