@@ -1,275 +1,45 @@
-// Interactive benchmark leaderboards.
+// Interactive benchmark leaderboards (Track 1 scatter + crosshairs + telemetry + table, Track 2 dumbbell + table, Track 3 animated butterfly + table).
 (() => {
-  const TRACK1_DATA = [
-    // Policy-Signal Monitors
-    {
-      name: 'Hide-and-Seek', group: 'Policy-Signal Monitors', family: 'lightweight',
-      clean: { bacc: 74.40, twa: 53.41 },
-      random: { bacc: 70.00, twa: 52.05 },
-      total: { bacc: 72.93, twa: 52.96, lat: 6.31 },
-      note: 'Policy-signal monitor; responds in 6.31 ms but misses subtle slips and bumps.'
-    },
-    {
-      name: 'FailureSpot', group: 'Policy-Signal Monitors', family: 'lightweight',
-      clean: { bacc: 66.80, twa: 47.63 },
-      random: { bacc: 66.60, twa: 46.40 },
-      total: { bacc: 66.73, twa: 47.22, lat: 1.08 },
-      note: 'Fastest query latency (1.08 ms) among all evaluated monitors.'
-    },
-    {
-      name: 'ActProbe', group: 'Policy-Signal Monitors', family: 'lightweight',
-      clean: { bacc: 70.70, twa: 43.46 },
-      random: { bacc: 68.80, twa: 43.34 },
-      total: { bacc: 70.07, twa: 43.42, lat: 1.37 },
-      note: 'Action-space probe (1.37 ms latency).'
-    },
-    {
-      name: 'SAFE-LSTM', group: 'Policy-Signal Monitors', family: 'lightweight',
-      clean: { bacc: 62.80, twa: 38.97 },
-      random: { bacc: 60.80, twa: 37.99 },
-      total: { bacc: 62.13, twa: 38.65, lat: 12.91 },
-      note: 'Policy-signal LSTM monitor.'
-    },
-    {
-      name: 'SAFE-MLP', group: 'Policy-Signal Monitors', family: 'lightweight',
-      clean: { bacc: 70.00, twa: 39.70 },
-      random: { bacc: 66.00, twa: 37.08 },
-      total: { bacc: 68.67, twa: 38.83, lat: 9.96 },
-      note: 'Policy-signal MLP monitor.'
-    },
-    {
-      name: 'STAC', group: 'Policy-Signal Monitors', family: 'lightweight',
-      clean: { bacc: 71.40, twa: 38.25 },
-      random: { bacc: 69.00, twa: 37.51 },
-      total: { bacc: 70.60, twa: 38.00, lat: 12728.80 },
-      note: 'Action-consistency monitor with multi-second sampling latency.'
-    },
-    {
-      name: 'FIPER', group: 'Policy-Signal Monitors', family: 'lightweight',
-      clean: { bacc: 66.90, twa: 43.27 },
-      random: { bacc: 60.60, twa: 43.11 },
-      total: { bacc: 64.80, twa: 43.22, lat: 17255.08 },
-      note: 'Runtime uncertainty/consistency monitor.'
-    },
-    {
-      name: 'STAC-Single', group: 'Policy-Signal Monitors', family: 'lightweight',
-      clean: { bacc: 60.30, twa: 36.98 },
-      random: { bacc: 59.40, twa: 35.84 },
-      total: { bacc: 60.00, twa: 36.60, lat: 1792.96 },
-      note: 'Single-sample STAC variant.'
-    },
-    {
-      name: 'LogpZO', group: 'Policy-Signal Monitors', family: 'lightweight',
-      clean: { bacc: 59.50, twa: 37.10 },
-      random: { bacc: 49.20, twa: 28.27 },
-      total: { bacc: 56.07, twa: 34.15, lat: 118.44 },
-      note: 'Drops from 37.10 TWA (Clean) to 28.27 TWA (Random) under background shift.'
-    },
+  const DATA = window.REGAIN_DATA;
+  if (!DATA) return;
 
-    // Local Visual Monitors
-    {
-      name: 'LLaVA-OV-7B FS', group: 'Local Visual Monitors', family: 'vlm',
-      clean: { bacc: 81.40, twa: 74.16 },
-      random: { bacc: 70.60, twa: 66.79 },
-      total: { bacc: 77.80, twa: 71.70, lat: 222.20 },
-      note: 'Highest Total TWA (71.70) across all 25 monitors; sensitive to background shifts (74.16 Clean → 66.79 Random).'
-    },
-    {
-      name: 'Qwen3.5-0.8B FS†', group: 'Local Visual Monitors', family: 'vlm',
-      clean: { bacc: 78.70, twa: 71.21 },
-      random: { bacc: 72.60, twa: 67.55 },
-      total: { bacc: 76.67, twa: 69.99, lat: 114.25 },
-      note: '† Qwen adaptation of FailSafe; rises from 45.98 (Base) to 69.99 TWA at 114.25 ms and ranks #1 on physical Franka.'
-    },
-    {
-      name: 'Qwen3.5-4B FS†', group: 'Local Visual Monitors', family: 'vlm',
-      clean: { bacc: 77.60, twa: 72.03 },
-      random: { bacc: 66.60, twa: 63.64 },
-      total: { bacc: 73.93, twa: 69.24, lat: 167.00 },
-      note: '† Qwen adaptation of FailSafe (69.24 Total TWA at 167.00 ms).'
-    },
-    {
-      name: 'Robo-Dopamine', group: 'Local Visual Monitors', family: 'vlm',
-      clean: { bacc: 75.30, twa: 59.70 },
-      random: { bacc: 75.20, twa: 59.37 },
-      total: { bacc: 75.27, twa: 59.59, lat: 500.37 },
-      note: 'General process reward model; robust to background shift (59.70 Clean → 59.37 Random).'
-    },
-    {
-      name: 'RoboMeter', group: 'Local Visual Monitors', family: 'vlm',
-      clean: { bacc: 70.00, twa: 56.95 },
-      random: { bacc: 70.00, twa: 58.19 },
-      total: { bacc: 70.00, twa: 57.37, lat: 402.40 },
-      note: 'General-purpose robotic reward model; changes by under two points under background shift.'
-    },
-    {
-      name: 'Qwen3.5-4B Base', group: 'Local Visual Monitors', family: 'vlm',
-      clean: { bacc: 53.90, twa: 41.30 },
-      random: { bacc: 56.40, twa: 43.54 },
-      total: { bacc: 54.73, twa: 42.04, lat: 416.82 },
-      note: 'Unadapted 4B multimodal backbone.'
-    },
-    {
-      name: 'Qwen3.5-0.8B Base', group: 'Local Visual Monitors', family: 'vlm',
-      clean: { bacc: 58.80, twa: 45.43 },
-      random: { bacc: 57.00, twa: 47.07 },
-      total: { bacc: 58.20, twa: 45.98, lat: 472.35 },
-      note: 'Unadapted 0.8B multimodal backbone.'
-    },
-    {
-      name: 'Qwen3-VL', group: 'Local Visual Monitors', family: 'vlm',
-      clean: { bacc: 62.10, twa: 46.48 },
-      random: { bacc: 55.40, twa: 43.27 },
-      total: { bacc: 59.87, twa: 45.41, lat: 484.95 },
-      note: 'bACC drops from 64.07% (full-video) to 55.07% (prefix queries) on 1,500 trajectories.'
-    },
+  const TRACK1_DATA = DATA.TRACK1_MONITORS || [];
+  const TRACK2_CAPS = DATA.TRACK2_CAPABILITIES || [];
+  const TRACK2_DATA = DATA.TRACK2_METHODS || [];
+  const TRACK3_DATA = DATA.TRACK3_RESCUE || [];
 
-    // API Monitors — Prefix-style
-    {
-      name: 'GPT 6.1 Sol (Prefix)', group: 'API Monitors · Prefix-style', family: 'api',
-      clean: { bacc: 85.50, twa: 59.73 },
-      random: { bacc: 85.00, twa: 60.80 },
-      total: { bacc: 85.33, twa: 60.08, lat: 5461.77 },
-      note: 'Leads in Total bACC (85.33%) yet reaches only 60.08 TWA at 5.46 s per query.'
-    },
-    {
-      name: 'GPT-6 Astra (Prefix)', group: 'API Monitors · Prefix-style', family: 'api',
-      clean: { bacc: 84.80, twa: 57.69 },
-      random: { bacc: 83.80, twa: 56.21 },
-      total: { bacc: 84.47, twa: 57.20, lat: 10755.61 },
-      note: 'Prefix-style API monitor (84.47% bACC, 57.20 TWA).'
-    },
-    {
-      name: 'Gemini 3.8 Flash (Prefix)', group: 'API Monitors · Prefix-style', family: 'api',
-      clean: { bacc: 77.10, twa: 67.22 },
-      random: { bacc: 76.40, twa: 65.31 },
-      total: { bacc: 76.87, twa: 66.58, lat: 41169.71 },
-      note: 'Highest API TWA (66.58) with 41.17 s per-query latency.'
-    },
-    {
-      name: 'DeepSeek V4.1 Flash (Prefix)', group: 'API Monitors · Prefix-style', family: 'api',
-      clean: { bacc: 79.40, twa: 51.48 },
-      random: { bacc: 81.00, twa: 52.04 },
-      total: { bacc: 79.93, twa: 51.67, lat: 6318.00 },
-      note: 'Prefix-style API monitor (79.93% bACC, 51.67 TWA).'
-    },
-
-    // API Monitors — Window-style
-    {
-      name: 'GPT 6.1 Sol (Window)', group: 'API Monitors · Window-style', family: 'api',
-      clean: { bacc: 55.90, twa: 51.92 },
-      random: { bacc: 53.60, twa: 47.57 },
-      total: { bacc: 55.13, twa: 50.47, lat: 9811.25 },
-      note: 'Window queries raise false alarms on successes from 9.9% (prefix) to 89.3%.'
-    },
-    {
-      name: 'GPT-6 Astra (Window)', group: 'API Monitors · Window-style', family: 'api',
-      clean: { bacc: 55.70, twa: 50.24 },
-      random: { bacc: 54.60, twa: 47.54 },
-      total: { bacc: 55.33, twa: 49.34, lat: 19075.29 },
-      note: 'Window-style API monitor.'
-    },
-    {
-      name: 'Gemini 3.8 Flash (Window)', group: 'API Monitors · Window-style', family: 'api',
-      clean: { bacc: 50.20, twa: 42.78 },
-      random: { bacc: 50.80, twa: 41.09 },
-      total: { bacc: 50.40, twa: 42.21, lat: 84443.93 },
-      note: 'Window-style API monitor.'
-    },
-    {
-      name: 'DeepSeek V4.1 Flash (Window)', group: 'API Monitors · Window-style', family: 'api',
-      clean: { bacc: 51.90, twa: 38.73 },
-      random: { bacc: 51.60, twa: 39.27 },
-      total: { bacc: 51.80, twa: 38.91, lat: 5910.33 },
-      note: 'Window-style API monitor.'
-    }
-  ];
-
-  const TRACK2_DATA = [
-    {
-      name: 'Astra', overall: 33.1, ratio: '248/750',
-      reorient: 36.5, precise: 25.8, large: 24.6, displaced: 25.5, reasoning: 28.0, bimanual: 14.8, timely: 0.0,
-      note: 'GPT-6 Astra repairs 248/750 cases (33.1%) and leads in 6 of 7 capabilities. On 21 time-sensitive cases, repairs 8 when physics pauses and 0 under physical clock. Post-repair: 55 finish at handoff, 73/193 (37.8%) completed by source policy (128/248 overall).'
-    },
-    {
-      name: 'SFT', overall: 15.2, ratio: '114/750',
-      reorient: 16.8, precise: 11.7, large: 15.9, displaced: 12.1, reasoning: 9.3, bimanual: 8.2, timely: 14.3,
-      note: 'Recovery-SFT leads on timely intervention (14.3%) under real physical time.'
-    },
-    {
-      name: 'FailSafe', overall: 14.5, ratio: '109/750',
-      reorient: 17.9, precise: 11.7, large: 9.7, displaced: 19.1, reasoning: 8.5, bimanual: 9.8, timely: 4.8,
-      note: 'Anchored corrective policy; denominator on timely intervention includes eight technical holds.'
-    },
-    {
-      name: 'Source cont.', overall: 13.3, ratio: '100/750',
-      reorient: 15.3, precise: 9.4, large: 8.2, displaced: 19.7, reasoning: 7.6, bimanual: 8.2, timely: 0.0,
-      note: 'Original source policy π_src continued directly from the reviewed failure state (100/750).'
-    },
-    {
-      name: 'Retract & retry', overall: 11.7, ratio: '88/750',
-      reorient: 13.6, precise: 7.0, large: 10.1, displaced: 16.6, reasoning: 13.6, bimanual: 1.6, timely: 0.0,
-      note: 'Retract-and-retry baseline from the shared failure state (88/750).'
-    },
-    {
-      name: 'AgentChord', overall: 9.7, ratio: '73/750',
-      reorient: 10.5, precise: 3.1, large: 14.0, displaced: 3.2, reasoning: 6.8, bimanual: 3.3, timely: 0.0,
-      note: 'Outperforms direct continuation and retract-and-retry on large-range motion (14.0%).'
-    },
-    {
-      name: 'Phoenix', overall: 3.2, ratio: '24/750',
-      reorient: 3.1, precise: 2.3, large: 3.9, displaced: 1.9, reasoning: 3.4, bimanual: 4.9, timely: 0.0,
-      note: 'Motion-conditioned recovery baseline (24/750).'
-    }
-  ];
-
-  const TRACK3_DATA = [
-    {
-      system: 'BGR', env: 'MS', n: 82, offOn: '34 → 16', rescue: 3, harm: 21, delta: -22.0,
-      note: '3 rescues vs. 21 harms across 82 paired starts in ManiSkill (−22.0 pp).'
-    },
-    {
-      system: 'BGR', env: 'RT', n: 172, offOn: '110 → 103', rescue: 4, harm: 11, delta: -4.1,
-      note: '4 rescues vs. 11 harms across 172 paired starts in RoboTwin (−4.1 pp).'
-    },
-    {
-      system: 'BGR', env: 'RL', n: 100, offOn: '47 → 47', rescue: 3, harm: 3, delta: 0.0,
-      note: '3 rescues vs. 3 harms across 100 paired starts in RoboLab (0.0 pp).'
-    },
-    {
-      system: 'VLA-Corrector', env: 'MS', n: 82, offOn: '29 → 33', rescue: 5, harm: 1, delta: 4.9,
-      note: '5 rescues vs. 1 harm across 82 paired starts in ManiSkill (+4.9 pp).'
-    },
-    {
-      system: 'VLA-Corrector', env: 'RT', n: 172, offOn: '108 → 103', rescue: 8, harm: 13, delta: -2.9,
-      note: '8 rescues vs. 13 harms across 172 paired starts in RoboTwin (−2.9 pp).'
-    },
-    {
-      system: 'CARE', env: 'MS', n: 82, offOn: '2 → 4', rescue: 3, harm: 1, delta: 2.4,
-      note: '3 rescues vs. 1 harm across 82 paired starts in ManiSkill (+2.4 pp).'
-    },
-    {
-      system: 'CycleVLA', env: 'MS', n: 82, offOn: '20 → 25', rescue: 6, harm: 1, delta: 6.1,
-      note: '6 rescues vs. 1 harm across 82 paired starts in ManiSkill (+6.1 pp).'
-    },
-    {
-      system: 'ReCoVLA', env: 'MS', n: 82, offOn: '35 → 31', rescue: 0, harm: 4, delta: -4.9,
-      note: '0 rescues vs. 4 harms across 82 paired starts in ManiSkill (−4.9 pp).'
-    },
-    {
-      system: 'RESETTLE', env: 'MS', n: 82, offOn: '34 → 32', rescue: 2, harm: 4, delta: -2.4,
-      note: '2 rescues vs. 4 harms across 82 paired starts in ManiSkill (−2.4 pp).'
-    },
-    {
-      system: 'Spotter + Astra', env: 'RT', n: 172, offOn: '98 → 102', rescue: 8, harm: 4, delta: 2.3,
-      note: '8 rescues vs. 4 harms across 172 paired starts in RoboTwin (+2.3 pp).'
-    }
-  ];
-
+  const SVG_NS = 'http://www.w3.org/2000/svg';
   const fmt = (val, digits = 2) => (val === null || val === undefined ? '—' : Number(val).toFixed(digits));
-  const fmtSigned = val => (val === null || val === undefined ? '—' : `${val > 0 ? '+' : val < 0 ? '−' : ''}${Math.abs(Number(val)).toFixed(2)}`);
+  const fmtSigned = (val, digits = 2) => {
+    if (val === null || val === undefined) return '—';
+    const num = Number(val);
+    const sign = num > 0 ? '+' : num < 0 ? '−' : '';
+    return `${sign}${Math.abs(num).toFixed(digits)}`;
+  };
 
-  function makeScoreCell(val, mode = 'plain', baseline = 50, maxVal = 40) {
+  function svgEl(tag, attrs = {}, text = null) {
+    const el = document.createElementNS(SVG_NS, tag);
+    Object.entries(attrs).forEach(([k, v]) => {
+      if (v !== undefined && v !== null) el.setAttribute(k, String(v));
+    });
+    if (text !== null) el.textContent = text;
+    return el;
+  }
+
+  function ensureMount(id, fallbackParent, beforeNode) {
+    const existing = document.getElementById(id);
+    if (existing) return existing;
+    const div = document.createElement('div');
+    div.id = id;
+    if (beforeNode && beforeNode.parentNode === fallbackParent) {
+      fallbackParent.insertBefore(div, beforeNode);
+    } else if (fallbackParent) {
+      fallbackParent.prepend(div);
+    }
+    return div;
+  }
+
+  function makeScoreCell(val, mode = 'plain', baseline = 50, maxVal = 40, digits = 2) {
     const td = document.createElement('td');
     td.className = 'board-score';
     if (val === null || val === undefined) {
@@ -280,7 +50,7 @@
     wrap.className = 'score-inline';
     const num = document.createElement('span');
     num.className = 'score-num';
-    num.textContent = fmt(val);
+    num.textContent = fmt(val, digits);
 
     if (mode === 'diverge') {
       const rail = document.createElement('span');
@@ -288,7 +58,7 @@
       rail.setAttribute('aria-hidden', 'true');
       rail.title = `Baseline: ${baseline}% (never-alarm)`;
       const delta = Number(val) - baseline;
-      const pct = Math.min(50, Math.abs(delta) / 30 * 50);
+      const pct = Math.min(50, (Math.abs(delta) / 30) * 50);
       const bar = document.createElement('i');
       bar.className = delta >= 0 ? 'is-pos' : 'is-neg';
       if (delta >= 0) {
@@ -337,11 +107,17 @@
       b.className = 'seg-btn';
       b.dataset.val = val;
       b.textContent = text;
-      b.setAttribute('aria-pressed', String(val === current));
+      const isSelected = val === current;
+      b.setAttribute('aria-pressed', String(isSelected));
+      b.classList.toggle('is-active', isSelected);
       b.addEventListener('click', () => {
         if (current === val) return;
         current = val;
-        btns.forEach(x => x.setAttribute('aria-pressed', String(x.dataset.val === current)));
+        btns.forEach(x => {
+          const active = x.dataset.val === current;
+          x.setAttribute('aria-pressed', String(active));
+          x.classList.toggle('is-active', active);
+        });
         onChange(current);
       });
       grp.append(b);
@@ -357,6 +133,7 @@
     cols.forEach(col => {
       const th = document.createElement('th');
       th.scope = 'col';
+      if (col.className) th.className = col.className;
       if (!col.key) {
         th.innerHTML = col.label;
       } else {
@@ -369,7 +146,7 @@
           th.setAttribute('aria-sort', activeDir === 'asc' ? 'ascending' : 'descending');
         }
         const arrow = isActive ? (activeDir === 'asc' ? ' ↑' : ' ↓') : '';
-        btn.innerHTML = `${col.label}<span class="sort-arrow" aria-hidden="true">${arrow}</span>`;
+        btn.innerHTML = `<span class="th-label">${col.label}</span><span class="sort-arrow" aria-hidden="true">${arrow}</span>`;
         btn.addEventListener('click', () => onSort(col.key, col.defaultDir || 'desc'));
         th.append(btn);
       }
@@ -378,7 +155,7 @@
     thead.append(tr);
   }
 
-  function makeDeltaBadgeCell(val) {
+  function makeDeltaBadgeCell(val, digits = 2) {
     const td = document.createElement('td');
     td.className = 'board-delta';
     if (val === null || val === undefined) {
@@ -387,14 +164,14 @@
     }
     const badge = document.createElement('span');
     badge.className = `delta-badge ${val > 0 ? 'is-pos' : val < 0 ? 'is-neg' : 'is-zero'}`;
-    badge.textContent = fmtSigned(val);
+    badge.textContent = fmtSigned(val, digits);
     td.append(badge);
     return td;
   }
 
   function fmtLatency(ms) {
     if (ms === null || ms === undefined) return '—';
-    if (ms >= 1000) return `${(ms / 1000).toFixed(1)} s`;
+    if (ms >= 1000) return `${(ms / 1000).toFixed(ms >= 10000 ? 1 : 2)} s`;
     if (ms >= 100) return `${Math.round(ms)} ms`;
     return `${ms.toFixed(1)} ms`;
   }
@@ -487,6 +264,7 @@
     });
 
     tbody.append(tr, detailRow);
+    return { tr, btn, detailRow };
   }
 
   function buildDetailBlock(familyLabel, kvPairs, rightHeading, rightPairs, noteText) {
@@ -533,14 +311,26 @@
   function initTrack1() {
     const panel = document.getElementById('board-detection');
     if (!panel) return;
-    const intro = panel.querySelector('.board-intro');
+    const tableWrap = panel.querySelector('.table-wrap');
+    const table = panel.querySelector('table');
+    if (!table || !tableWrap) return;
+    const thead = table.tHead;
+    const tbody = table.tBodies[0];
+
+    const controlsMount = ensureMount('t1-controls-mount', panel, tableWrap);
+    const scatterMount = ensureMount('t1-scatter-mount', panel, tableWrap);
+
+    let sortKey = null;
+    let sortDir = 'desc';
+    let activeMonitor = null;
+    const rowRefs = new Map();
+    const pointRefs = new Map();
+    const pointCoords = new Map();
 
     const controls = document.createElement('div');
     controls.className = 'board-controls';
-    let sortKey = null;
-    let sortDir = 'desc';
 
-    const viewCtrl = makeSegGroup('View', [
+    const viewCtrl = makeSegGroup('Regime', [
       ['total', 'Total (1,500)'],
       ['clean', 'Clean (1,000)'],
       ['random', 'Random (500)']
@@ -554,16 +344,14 @@
     ], 'all', render);
 
     controls.append(viewCtrl.el, familyCtrl.el);
-    intro.after(controls);
+    controlsMount.replaceChildren(controls);
 
-    const table = panel.querySelector('table');
-    const thead = table.tHead;
-    const tbody = table.tBodies[0];
-
-    const protocol = document.createElement('details');
-    protocol.className = 'board-protocol';
-    protocol.innerHTML = `<summary>Evaluation details &amp; footnotes</summary><p>TWA evaluates causal onset alignment at τ = 15 s and λ = 0.25 across 1,000 clean sequences and 500 background-randomized replays (1,500 total). FS denotes FailSafe; † marks Qwen adaptations. Click any numeric column header to sort; click a third time to restore grouped order.</p>`;
-    panel.append(protocol);
+    if (!panel.querySelector('.board-protocol')) {
+      const protocol = document.createElement('details');
+      protocol.className = 'board-protocol';
+      protocol.innerHTML = `<summary>Evaluation details &amp; footnotes</summary><p>TWA evaluates causal onset alignment at τ = 15 s and λ = 0.25 across 1,000 clean sequences and 500 background-randomized replays (1,500 total). FS denotes FailSafe; † marks Qwen adaptations. Hover or click any scatter point or table row to inspect crosshairs and cross-highlight.</p>`;
+      panel.append(protocol);
+    }
 
     const onSort = (key, defaultDir) => {
       if (sortKey !== key) {
@@ -585,7 +373,354 @@
       if (key === 'cleanBacc') return item.clean.bacc;
       if (key === 'randBacc') return item.random.bacc;
       if (view === 'clean') return item.clean[key];
+      if (view === 'random') return item.random[key];
       return item.total[key];
+    }
+
+    const styleFamilyLabel = {
+      signal: 'Policy-Signal',
+      visual: 'Local Visual',
+      prefix: 'API Prefix',
+      window: 'API Window'
+    };
+
+    function setLinkedMonitor(name) {
+      activeMonitor = name;
+      rowRefs.forEach((ref, key) => {
+        ref.tr.classList.toggle('is-linked', key === name);
+      });
+      pointRefs.forEach((pt, key) => {
+        pt.classList.toggle('is-linked', key === name);
+      });
+
+      const svg = scatterMount.querySelector('.lb-scatter-svg');
+      const xhairG = scatterMount.querySelector('[data-t1-crosshair]');
+      const telCard = scatterMount.querySelector('[data-t1-telemetry]');
+      const readout = scatterMount.querySelector('[data-t1-hover-readout]');
+
+      if (svg) svg.classList.toggle('has-focus', Boolean(name));
+
+      const item = name ? TRACK1_DATA.find(d => d.name === name) : null;
+      const coord = name ? pointCoords.get(name) : null;
+
+      if (xhairG) {
+        if (item && coord) {
+          const { cx, cy, pad, W, H, stats } = coord;
+          const vLine = xhairG.querySelector('[data-xhair-v]');
+          const hLine = xhairG.querySelector('[data-xhair-h]');
+          const halo = xhairG.querySelector('[data-xhair-halo]');
+          const xPill = xhairG.querySelector('[data-xhair-xpill]');
+          const xTxt = xhairG.querySelector('[data-xhair-xtxt]');
+          const yPill = xhairG.querySelector('[data-xhair-ypill]');
+          const yTxt = xhairG.querySelector('[data-xhair-ytxt]');
+
+          if (vLine) {
+            vLine.setAttribute('x1', cx); vLine.setAttribute('y1', pad.t);
+            vLine.setAttribute('x2', cx); vLine.setAttribute('y2', H - pad.b);
+          }
+          if (hLine) {
+            hLine.setAttribute('x1', pad.l); hLine.setAttribute('y1', cy);
+            hLine.setAttribute('x2', W - pad.r); hLine.setAttribute('y2', cy);
+          }
+          if (halo) {
+            halo.setAttribute('cx', cx); halo.setAttribute('cy', cy);
+          }
+          if (xPill && xTxt) {
+            const lbl = fmtLatency(item.total.lat);
+            const pw = Math.max(50, lbl.length * 6.4 + 14);
+            const px = Math.max(pad.l, Math.min(W - pad.r - pw, cx - pw / 2));
+            xPill.setAttribute('x', px);
+            xPill.setAttribute('y', H - pad.b + 4);
+            xPill.setAttribute('width', pw);
+            xTxt.setAttribute('x', px + pw / 2);
+            xTxt.setAttribute('y', H - pad.b + 15);
+            xTxt.textContent = lbl;
+          }
+          if (yPill && yTxt) {
+            const lbl = `${fmt(stats.twa, 1)}%`;
+            const pw = 46;
+            const py = Math.max(pad.t, Math.min(H - pad.b - 16, cy - 8));
+            yPill.setAttribute('x', pad.l - pw - 4);
+            yPill.setAttribute('y', py);
+            yPill.setAttribute('width', pw);
+            yTxt.setAttribute('x', pad.l - 4 - pw / 2);
+            yTxt.setAttribute('y', py + 11);
+            yTxt.textContent = lbl;
+          }
+          xhairG.removeAttribute('hidden');
+        } else {
+          xhairG.setAttribute('hidden', '');
+        }
+      }
+
+      if (telCard) {
+        if (item && coord) {
+          telCard.classList.add('is-visible');
+          telCard.classList.toggle('is-left', coord.cx > coord.W * 0.54);
+          telCard.innerHTML = `
+            <div class="t1-tel-head">
+              <span class="t1-tel-name">${item.name}</span>
+              <span class="t1-tel-fam">${styleFamilyLabel[item.style] || item.family}</span>
+            </div>
+            <div class="t1-tel-grid">
+              <div class="t1-tel-row is-accent"><span>Total TWA</span><b>${fmt(item.total.twa)}%</b></div>
+              <div class="t1-tel-row"><span>Total bACC</span><b>${fmt(item.total.bacc)}%</b></div>
+              <div class="t1-tel-row"><span>Clean TWA</span><b>${fmt(item.clean.twa)}%</b></div>
+              <div class="t1-tel-row"><span>Clean bACC</span><b>${fmt(item.clean.bacc)}%</b></div>
+              <div class="t1-tel-row"><span>Random TWA</span><b>${fmt(item.random.twa)}%</b></div>
+              <div class="t1-tel-row"><span>Random bACC</span><b>${fmt(item.random.bacc)}%</b></div>
+              <div class="t1-tel-row is-accent"><span>Latency</span><b>${fmtLatency(item.total.lat)}</b></div>
+              <div class="t1-tel-row"><span>Shift Δ</span><b>${fmtSigned(item.random.twa - item.clean.twa, 2)}</b></div>
+            </div>
+          `;
+        } else {
+          telCard.classList.remove('is-visible');
+        }
+      }
+
+      if (!readout) return;
+      if (!item) {
+        readout.textContent = 'Hover or click any scatter point or table row to inspect crosshairs, Clean/Random/Total TWA & bACC, and latency.';
+        return;
+      }
+      const regime = viewCtrl.value;
+      const stats = item[regime] || item.total;
+      const regimeLbl = regime === 'clean' ? 'Clean' : regime === 'random' ? 'Random' : 'Total';
+      readout.innerHTML = `<strong>${item.name}</strong> · ${regimeLbl} TWA <b>${fmt(stats.twa)}%</b> · bACC <b>${fmt(stats.bacc)}%</b> · Latency <b>${fmtLatency(item.total.lat)}</b>`;
+    }
+
+    function renderScatter(rows, view) {
+      const card = document.createElement('div');
+      card.className = 'lb-chart-card';
+
+      const head = document.createElement('div');
+      head.className = 'lb-chart-head';
+      const regimeLabel = view === 'clean' ? 'Clean (1,000)' : view === 'random' ? 'Random (500)' : 'Total (1,500)';
+      head.innerHTML = `
+        <div>
+          <h4 class="lb-chart-title">Query latency (log<sub>10</sub> ms) vs. ${regimeLabel} TWA (%)</h4>
+          <p class="lb-chart-sub">Real-Time Sweet Spot (&lt; 500 ms, &gt; 65% TWA) separates deployable local visual monitors from multi-second API models.</p>
+        </div>
+        <div class="lb-legend" aria-label="Monitor family symbols">
+          <span class="lb-leg-item"><i class="leg-dot is-signal"></i>Policy-Signal (9)</span>
+          <span class="lb-leg-item"><i class="leg-diamond is-vlm"></i>Local Visual (8)</span>
+          <span class="lb-leg-item"><i class="leg-square is-api-pre"></i>API Prefix (4)</span>
+          <span class="lb-leg-item"><i class="leg-square-hollow is-api-win"></i>API Window (4)</span>
+        </div>
+      `;
+
+      const chartStage = document.createElement('div');
+      chartStage.className = 't1-chart-stage';
+
+      const svgWrap = document.createElement('div');
+      svgWrap.className = 'lb-svg-wrap';
+
+      const W = 760;
+      const H = 300;
+      const pad = { l: 54, r: 24, t: 20, b: 44 };
+      const plotW = W - pad.l - pad.r;
+      const plotH = H - pad.t - pad.b;
+
+      const minLog = 0; // 1 ms
+      const maxLog = 5; // 100,000 ms (100 s)
+      const minTwa = 25;
+      const maxTwa = 80;
+
+      const xOf = ms => {
+        const clamped = Math.max(1, Math.min(100000, ms));
+        return pad.l + ((Math.log10(clamped) - minLog) / (maxLog - minLog)) * plotW;
+      };
+      const yOf = twa => {
+        const clamped = Math.max(minTwa, Math.min(maxTwa, twa));
+        return pad.t + plotH - ((clamped - minTwa) / (maxTwa - minTwa)) * plotH;
+      };
+
+      const svg = svgEl('svg', {
+        class: 'lb-scatter-svg',
+        viewBox: `0 0 ${W} ${H}`,
+        role: 'img',
+        'aria-label': `Scatter plot of query latency in log milliseconds versus ${regimeLabel} TWA percentage across monitors`
+      });
+
+      // Sweet Spot quadrant: lat < 500 ms, TWA > 65%
+      const x500 = xOf(500);
+      const y65 = yOf(65);
+      svg.append(
+        svgEl('rect', {
+          x: pad.l,
+          y: pad.t,
+          width: Math.max(0, x500 - pad.l),
+          height: Math.max(0, y65 - pad.t),
+          class: 't1-sweet-zone',
+          rx: 4
+        }),
+        svgEl('text', {
+          x: pad.l + 10,
+          y: pad.t + 16,
+          class: 't1-sweet-label'
+        }, 'REAL-TIME SWEET SPOT (< 500 ms · > 65% TWA)')
+      );
+
+      // Grid lines Y
+      [30, 40, 50, 60, 70, 80].forEach(v => {
+        const y = yOf(v);
+        svg.append(
+          svgEl('line', { x1: pad.l, y1: y, x2: W - pad.r, y2: y, class: 'lb-grid' }),
+          svgEl('text', { x: pad.l - 8, y: y + 4, class: 'lb-axis-tick', 'text-anchor': 'end' }, `${v}%`)
+        );
+      });
+
+      // Threshold lines: 65% TWA & 500 ms
+      svg.append(
+        svgEl('line', { x1: pad.l, y1: y65, x2: W - pad.r, y2: y65, class: 'lb-thresh-line' }),
+        svgEl('line', { x1: x500, y1: pad.t, x2: x500, y2: H - pad.b, class: 'lb-thresh-line' }),
+        svgEl('text', { x: x500 + 5, y: H - pad.b - 6, class: 't1-thresh-txt' }, '500 ms')
+      );
+
+      // Grid lines X (log10 ms)
+      [
+        [1, '1 ms'],
+        [10, '10 ms'],
+        [100, '100 ms'],
+        [1000, '1 s'],
+        [10000, '10 s'],
+        [100000, '100 s']
+      ].forEach(([ms, label]) => {
+        const x = xOf(ms);
+        svg.append(
+          svgEl('line', { x1: x, y1: pad.t, x2: x, y2: H - pad.b, class: 'lb-grid' }),
+          svgEl('text', { x, y: H - pad.b + 16, class: 'lb-axis-tick', 'text-anchor': 'middle' }, label)
+        );
+      });
+
+      // Axis borders & titles
+      svg.append(
+        svgEl('line', { x1: pad.l, y1: H - pad.b, x2: W - pad.r, y2: H - pad.b, class: 'lb-axis' }),
+        svgEl('line', { x1: pad.l, y1: pad.t, x2: pad.l, y2: H - pad.b, class: 'lb-axis' }),
+        svgEl('text', { x: pad.l + plotW / 2, y: H - 6, class: 'lb-axis-label', 'text-anchor': 'middle' }, 'Per-query latency (ms, log₁₀ scale)'),
+        svgEl('text', {
+          x: 15,
+          y: pad.t + plotH / 2,
+          class: 'lb-axis-label',
+          'text-anchor': 'middle',
+          transform: `rotate(-90 15 ${pad.t + plotH / 2})`
+        }, `${view === 'clean' ? 'Clean' : view === 'random' ? 'Random' : 'Total'} TWA (%)`)
+      );
+
+      // Live Hover Crosshair Guidelines Layer
+      const xhairG = svgEl('g', { 'data-t1-crosshair': '', hidden: '', 'aria-hidden': 'true' });
+      xhairG.append(
+        svgEl('line', { class: 't1-crosshair-line', 'data-xhair-v': '' }),
+        svgEl('line', { class: 't1-crosshair-line', 'data-xhair-h': '' }),
+        svgEl('circle', { r: 10, class: 't1-focus-halo', 'data-xhair-halo': '' }),
+        svgEl('rect', { height: 15, class: 't1-crosshair-pill', 'data-xhair-xpill': '' }),
+        svgEl('text', { class: 't1-crosshair-txt', 'text-anchor': 'middle', 'data-xhair-xtxt': '' }),
+        svgEl('rect', { height: 15, class: 't1-crosshair-pill', 'data-xhair-ypill': '' }),
+        svgEl('text', { class: 't1-crosshair-txt', 'text-anchor': 'middle', 'data-xhair-ytxt': '' })
+      );
+      svg.append(xhairG);
+
+      // Key point callout offsets to prevent label overlap across all regimes
+      const callouts = {
+        'LLaVA-OV-7B FS': { dx: 9, dy: -6, anchor: 'start', short: 'LLaVA-OV-7B FS' },
+        'Qwen3.5-0.8B FS†': { dx: -9, dy: -3, anchor: 'end', short: 'Qwen3.5-0.8B FS†' },
+        'Qwen3.5-4B FS†': view === 'random'
+          ? { dx: -10, dy: 12, anchor: 'end', short: 'Qwen3.5-4B FS†' }
+          : { dx: 9, dy: 12, anchor: 'start', short: 'Qwen3.5-4B FS†' },
+        'GPT 6.1 Sol (Prefix)': { dx: 8, dy: -6, anchor: 'start', short: 'GPT 6.1 Sol (85.3%)' },
+        'Gemini 3.8 Flash (Prefix)': { dx: -9, dy: -7, anchor: 'end', short: 'Gemini 3.8 Flash' },
+        'Hide-and-Seek': { dx: 8, dy: 4, anchor: 'start', short: 'Hide-and-Seek' },
+        'FailureSpot': { dx: 8, dy: -6, anchor: 'start', short: 'FailureSpot (1.1 ms)' }
+      };
+
+      pointRefs.clear();
+      pointCoords.clear();
+
+      rows.forEach(item => {
+        const stats = item[view] || item.total;
+        const cx = xOf(item.total.lat);
+        const cy = yOf(stats.twa);
+        pointCoords.set(item.name, { cx, cy, pad, W, H, stats });
+
+        const g = svgEl('g', {
+          class: `t1-pt is-${item.style}`,
+          tabindex: '0',
+          role: 'button',
+          'aria-label': `${item.name}: ${fmt(stats.twa)}% TWA, ${fmt(stats.bacc)}% bACC, ${fmtLatency(item.total.lat)} latency`
+        });
+
+        let glyph;
+        if (item.style === 'signal') {
+          glyph = svgEl('circle', { cx, cy, r: 4.8, class: 't1-glyph' });
+        } else if (item.style === 'visual') {
+          glyph = svgEl('path', {
+            d: `M${cx},${cy - 6} L${cx + 6},${cy} L${cx},${cy + 6} L${cx - 6},${cy} Z`,
+            class: 't1-glyph'
+          });
+        } else if (item.style === 'prefix') {
+          glyph = svgEl('rect', { x: cx - 4.6, y: cy - 4.6, width: 9.2, height: 9.2, rx: 1.5, class: 't1-glyph' });
+        } else {
+          glyph = svgEl('rect', { x: cx - 4.6, y: cy - 4.6, width: 9.2, height: 9.2, rx: 1.5, class: 't1-glyph is-hollow' });
+        }
+
+        const hit = svgEl('circle', { cx, cy, r: 12, fill: 'transparent' });
+        g.append(hit, glyph);
+
+        const cInfo = callouts[item.name];
+        if (cInfo) {
+          g.append(svgEl('text', {
+            x: cx + cInfo.dx,
+            y: cy + cInfo.dy,
+            'text-anchor': cInfo.anchor,
+            class: 't1-pt-label'
+          }, cInfo.short));
+        }
+
+        const activate = () => setLinkedMonitor(item.name);
+        const clear = () => {
+          if (activeMonitor === item.name) setLinkedMonitor(null);
+        };
+
+        g.addEventListener('mouseenter', activate);
+        g.addEventListener('focus', activate);
+        g.addEventListener('mouseleave', clear);
+        g.addEventListener('blur', clear);
+        g.addEventListener('click', () => {
+          setLinkedMonitor(item.name);
+          const ref = rowRefs.get(item.name);
+          if (ref) {
+            if (ref.btn.getAttribute('aria-expanded') !== 'true') {
+              ref.btn.click();
+            }
+            ref.tr.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        });
+        g.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            g.dispatchEvent(new Event('click'));
+          }
+        });
+
+        pointRefs.set(item.name, g);
+        svg.append(g);
+      });
+
+      const telCard = document.createElement('div');
+      telCard.className = 't1-telemetry-card';
+      telCard.setAttribute('data-t1-telemetry', '');
+      telCard.setAttribute('aria-hidden', 'true');
+
+      const readout = document.createElement('div');
+      readout.className = 'lb-chart-readout';
+      readout.setAttribute('data-t1-hover-readout', '');
+      readout.setAttribute('aria-live', 'polite');
+      readout.textContent = 'Hover or click any scatter point or table row to inspect crosshairs, Clean/Random/Total TWA & bACC, and latency.';
+
+      svgWrap.append(svg);
+      chartStage.append(svgWrap, telCard);
+      card.append(head, chartStage, readout);
+      scatterMount.replaceChildren(card);
     }
 
     function render() {
@@ -620,12 +755,15 @@
       const cols = colsByView[view];
       buildSortableHeader(thead, cols, sortKey, sortDir, onSort);
 
+      renderScatter(rows, view);
+
       if (sortKey) {
         const mult = sortDir === 'asc' ? 1 : -1;
         rows = [...rows].sort((a, b) => (getVal(a, view, sortKey) - getVal(b, view, sortKey)) * mult);
       }
 
       tbody.innerHTML = '';
+      rowRefs.clear();
       const colSpan = cols.length;
       let lastGroup = '';
 
@@ -647,19 +785,19 @@
         if (view === 'random') {
           tr.append(
             makeCell(fmt(item.clean.twa)),
-            makeScoreCell(item.random.twa, 'diverge', 50),
-            makeDeltaBadgeCell(shiftDelta),
+            makeScoreCell(item.random.twa, 'diverge', 50, 40, 2),
+            makeDeltaBadgeCell(shiftDelta, 2),
             makeCell(fmt(item.clean.bacc)),
             makeCell(fmt(item.random.bacc))
           );
         } else if (view === 'clean') {
           const baccCell = makeCell(fmt(item.clean.bacc), item.clean.bacc >= 85.5 ? 'cell-best' : '');
-          const sc = makeScoreCell(item.clean.twa, 'diverge', 50);
+          const sc = makeScoreCell(item.clean.twa, 'diverge', 50, 40, 2);
           if (item.clean.twa >= 74.1) sc.classList.add('cell-best');
           tr.append(baccCell, sc, makeLatencyCell(item.total.lat));
         } else {
           const baccCell = makeCell(fmt(item.total.bacc), item.total.bacc >= 85.3 ? 'cell-best' : '');
-          const sc = makeScoreCell(item.total.twa, 'diverge', 50);
+          const sc = makeScoreCell(item.total.twa, 'diverge', 50, 40, 2);
           if (item.total.twa >= 71.7) sc.classList.add('cell-best');
           tr.append(
             baccCell,
@@ -679,12 +817,20 @@
             ['Query latency', fmtLatency(item.total.lat)]
           ],
           ['Background shift', 'Δ (pp)'],
-          [['Clean → Random TWA', fmtSigned(shiftDelta)], ['Clean → Random bACC', fmtSigned(item.random.bacc - item.clean.bacc)]],
+          [['Clean → Random TWA', fmtSigned(shiftDelta, 2)], ['Clean → Random bACC', fmtSigned(item.random.bacc - item.clean.bacc, 2)]],
           item.note
         );
         const rankStr = sortKey ? String(idx + 1).padStart(2, '0') : '';
-        attachDetailToggle(tr, tbody, `det-t1-${idx}`, rankStr, item.name, detail, colSpan);
+        const ref = attachDetailToggle(tr, tbody, `det-t1-${idx}`, rankStr, item.name, detail, colSpan);
+        rowRefs.set(item.name, ref);
+
+        tr.addEventListener('mouseenter', () => setLinkedMonitor(item.name));
+        tr.addEventListener('mouseleave', () => {
+          if (activeMonitor === item.name) setLinkedMonitor(null);
+        });
       });
+
+      if (activeMonitor) setLinkedMonitor(activeMonitor);
     }
 
     render();
@@ -694,19 +840,24 @@
   function initTrack2() {
     const panel = document.getElementById('board-recovery');
     if (!panel) return;
-    const intro = panel.querySelector('.board-intro');
+    const tableWrap = panel.querySelector('.table-wrap');
+    const table = panel.querySelector('table');
+    if (!table || !tableWrap) return;
+    table.classList.add('board-table-t2');
+    const thead = table.tHead;
+    const tbody = table.tBodies[0];
+
+    const dumbbellMount = ensureMount('t2-dumbbell-mount', panel, tableWrap);
 
     let sortKey = 'overall';
     let sortDir = 'desc';
 
-    const table = panel.querySelector('table');
-    const thead = table.tHead;
-    const tbody = table.tBodies[0];
-
-    const protocol = document.createElement('details');
-    protocol.className = 'board-protocol';
-    protocol.innerHTML = `<summary>Evaluation details &amp; footnotes</summary><p>Stage SR (%) across 750 common cases (500 clean + 250 background-randomized) grouped by required recovery capability. Astra's timely-intervention cell uses the physical clock (8/21 when physics pauses during reasoning); FailSafe's denominator includes eight technical holds. Click any numeric column header to sort.</p>`;
-    panel.append(protocol);
+    if (!panel.querySelector('.board-protocol')) {
+      const protocol = document.createElement('details');
+      protocol.className = 'board-protocol';
+      protocol.innerHTML = `<summary>Evaluation details &amp; footnotes</summary><p>Case-level Stage SR (%) across 750 common cases (500 clean + 250 background-randomized) grouped by required recovery capability. Astra's timely-intervention cell uses the physical clock (8/21 = 38.1% when physics pauses during reasoning); FailSafe's denominator includes eight technical holds. Click any numeric column header to sort.</p>`;
+      panel.append(protocol);
+    }
 
     const onSort = (key, defaultDir) => {
       if (sortKey === key) {
@@ -720,15 +871,180 @@
 
     const cols = [
       { label: 'Method' },
-      { label: 'All (750)', key: 'overall' },
-      { label: 'Reorient. (457)', key: 'reorient' },
-      { label: 'Precise (128)', key: 'precise' },
-      { label: 'Large-range (207)', key: 'large' },
-      { label: 'Displaced (157)', key: 'displaced' },
-      { label: 'Reasoning (118)', key: 'reasoning' },
-      { label: 'Bimanual (61)', key: 'bimanual' },
-      { label: 'Timely (21)', key: 'timely' }
+      { label: 'All<span class="th-n"> (750)</span>', key: 'overall' },
+      { label: 'Reorient.<span class="th-n"> (457)</span>', key: 'reorient' },
+      { label: 'Precise<span class="th-n"> (128)</span>', key: 'precise' },
+      { label: 'Large-range<span class="th-n"> (207)</span>', key: 'large' },
+      { label: 'Displaced<span class="th-n"> (157)</span>', key: 'displaced' },
+      { label: 'Reasoning<span class="th-n"> (118)</span>', key: 'reasoning' },
+      { label: 'Bimanual<span class="th-n"> (61)</span>', key: 'bimanual' },
+      { label: 'Timely<span class="th-n"> (21)</span>', key: 'timely' }
     ];
+
+    function renderDumbbell() {
+      const card = document.createElement('div');
+      card.className = 'lb-chart-card';
+
+      const head = document.createElement('div');
+      head.className = 'lb-chart-head';
+      head.innerHTML = `
+        <div>
+          <h4 class="lb-chart-title">Capability profile comparison (Stage SR %, 0–40%)</h4>
+          <p class="lb-chart-sub">Astra leads 6 of 7 capabilities, while Recovery-SFT leads Timely (21) under physical clock (14.3% vs. 0.0%).</p>
+        </div>
+        <div class="lb-legend" aria-label="Compared recovery methods">
+          <span class="lb-leg-item"><i class="leg-dot is-astra"></i>Astra (33.1%)</span>
+          <span class="lb-leg-item"><i class="leg-diamond is-sft"></i>SFT (15.2%)</span>
+          <span class="lb-leg-item"><i class="leg-tri is-failsafe"></i>FailSafe (14.5%)</span>
+          <span class="lb-leg-item"><i class="leg-square is-source"></i>Source cont. (13.3%)</span>
+        </div>
+      `;
+
+      const compareIds = ['astra', 'sft', 'failsafe', 'baseline'];
+      const methodMap = Object.fromEntries(TRACK2_DATA.map(m => [m.id, m]));
+      const rowsMeta = [
+        { key: 'overall', label: 'All cases', n: 750, isOverall: true },
+        ...TRACK2_CAPS.map(c => ({ key: c.key, label: c.shortLabel, n: c.n, isTimely: c.key === 'timely' }))
+      ];
+
+      const W = 760;
+      const rowH = 28;
+      const pad = { l: 132, r: 164, t: 24, b: 30 };
+      const H = pad.t + pad.b + rowsMeta.length * rowH;
+      const plotW = W - pad.l - pad.r;
+      const maxVal = 40;
+      const xOf = v => pad.l + (Math.max(0, Math.min(maxVal, v)) / maxVal) * plotW;
+
+      const svg = svgEl('svg', {
+        class: 'lb-dumbbell-svg',
+        viewBox: `0 0 ${W} ${H}`,
+        role: 'img',
+        'aria-label': 'Dumbbell comparison of Astra, SFT, FailSafe, and Source continuation across overall and seven recovery capabilities'
+      });
+
+      // Vertical grid ticks
+      [0, 10, 20, 30, 40].forEach(tick => {
+        const x = xOf(tick);
+        svg.append(
+          svgEl('line', { x1: x, y1: pad.t - 4, x2: x, y2: H - pad.b, class: 'lb-grid' }),
+          svgEl('text', { x, y: H - 10, class: 'lb-axis-tick', 'text-anchor': 'middle' }, `${tick}%`)
+        );
+      });
+
+      // Source continuation 13.3% reference line
+      const xSrcRef = xOf(13.3);
+      svg.append(
+        svgEl('line', { x1: xSrcRef, y1: pad.t - 4, x2: xSrcRef, y2: H - pad.b, class: 'lb-thresh-line' }),
+        svgEl('text', { x: xSrcRef + 4, y: 14, class: 't2-ref-txt' }, '13.3% Source cont.')
+      );
+
+      const readout = document.createElement('div');
+      readout.className = 'lb-chart-readout';
+      readout.setAttribute('data-t2-hover-readout', '');
+      readout.setAttribute('aria-live', 'polite');
+      readout.textContent = 'Hover any capability row to compare Astra, SFT, FailSafe, and Source continuation Stage SR.';
+
+      const t2RowEls = [];
+
+      rowsMeta.forEach((row, idx) => {
+        const y = pad.t + idx * rowH + rowH / 2;
+        const g = svgEl('g', {
+          class: 't2-row-g',
+          tabindex: '0',
+          role: 'button',
+          'aria-label': `${row.label} (${row.n}): Astra ${fmt(methodMap.astra[row.key], 1)}%, SFT ${fmt(methodMap.sft[row.key], 1)}%, FailSafe ${fmt(methodMap.failsafe[row.key], 1)}%, Source ${fmt(methodMap.baseline[row.key], 1)}%`
+        });
+
+        if (row.isOverall) {
+          g.append(svgEl('rect', {
+            x: 4, y: y - rowH / 2 + 1, width: W - 8, height: rowH - 2, rx: 4, class: 't2-overall-band'
+          }));
+        } else if (row.isTimely) {
+          g.append(svgEl('rect', {
+            x: 4, y: y - rowH / 2 + 1, width: W - 8, height: rowH - 2, rx: 4, class: 't2-timely-band'
+          }));
+        }
+
+        g.append(svgEl('rect', {
+          x: 4, y: y - rowH / 2 + 1, width: W - 8, height: rowH - 2, rx: 4, class: 't2-row-hover'
+        }));
+
+        g.append(svgEl('text', {
+          x: pad.l - 12,
+          y: y + 4,
+          'text-anchor': 'end',
+          class: `t2-row-label${row.isOverall ? ' is-overall' : row.isTimely ? ' is-timely' : ''}`
+        }, `${row.label} (${row.n})`));
+
+        const vals = compareIds.map(id => ({ id, val: methodMap[id][row.key] }));
+        const minV = Math.min(...vals.map(v => v.val));
+        const maxV = Math.max(...vals.map(v => v.val));
+
+        g.append(svgEl('line', {
+          x1: xOf(minV),
+          y1: y,
+          x2: xOf(maxV),
+          y2: y,
+          class: 't2-span-line'
+        }));
+
+        // Draw markers (Source, FailSafe, SFT, Astra on top)
+        ['baseline', 'failsafe', 'sft', 'astra'].forEach(id => {
+          const val = methodMap[id][row.key];
+          const cx = xOf(val);
+          if (id === 'astra') {
+            g.append(svgEl('circle', { cx, cy: y, r: 5, class: 't2-dot is-astra' }));
+          } else if (id === 'sft') {
+            g.append(svgEl('path', {
+              d: `M${cx},${y - 5.2} L${cx + 5.2},${y} L${cx},${y + 5.2} L${cx - 5.2},${y} Z`,
+              class: 't2-dot is-sft'
+            }));
+          } else if (id === 'failsafe') {
+            g.append(svgEl('path', {
+              d: `M${cx},${y - 4.8} L${cx + 4.8},${y + 4} L${cx - 4.8},${y + 4} Z`,
+              class: 't2-dot is-failsafe'
+            }));
+          } else {
+            g.append(svgEl('rect', {
+              x: cx - 3.8, y: y - 3.8, width: 7.6, height: 7.6, rx: 1, class: 't2-dot is-source'
+            }));
+          }
+        });
+
+        // Right-side leader label
+        const leaderText = row.isTimely ? 'SFT 14.3% · Astra 0.0%' : `${fmt(methodMap.astra[row.key], 1)}%`;
+        g.append(svgEl('text', {
+          x: W - pad.r + 12,
+          y: y + 4,
+          class: `t2-val-label${row.isTimely ? ' is-timely' : ''}`
+        }, leaderText));
+
+        const showRow = () => {
+          t2RowEls.forEach(el => el.classList.toggle('is-active', el === g));
+          const extra = row.isTimely ? ' (8/21 paused physics · FailSafe includes 8 holds)' : '';
+          readout.innerHTML = `<strong>${row.label} (${row.n})</strong> · Astra <b>${fmt(methodMap.astra[row.key], 1)}%</b> · SFT <b>${fmt(methodMap.sft[row.key], 1)}%</b> · FailSafe <b>${fmt(methodMap.failsafe[row.key], 1)}%</b> · Source cont. <b>${fmt(methodMap.baseline[row.key], 1)}%</b>${extra}`;
+        };
+        const clearRow = () => {
+          g.classList.remove('is-active');
+          readout.textContent = 'Hover any capability row to compare Astra, SFT, FailSafe, and Source continuation Stage SR.';
+        };
+        g.addEventListener('mouseenter', showRow);
+        g.addEventListener('focus', showRow);
+        g.addEventListener('mouseleave', clearRow);
+        g.addEventListener('blur', clearRow);
+
+        t2RowEls.push(g);
+        svg.append(g);
+      });
+
+      const svgWrap = document.createElement('div');
+      svgWrap.className = 'lb-svg-wrap';
+      svgWrap.append(svg);
+      card.append(head, svgWrap, readout);
+      dumbbellMount.replaceChildren(card);
+    }
+
+    renderDumbbell();
 
     function render() {
       tbody.innerHTML = '';
@@ -743,8 +1059,8 @@
 
       rows.forEach((item, idx) => {
         const tr = document.createElement('tr');
-        if (item.name === 'Source cont.') tr.classList.add('row-baseline');
-        const sc = makeScoreCell(item.overall, 'threshold', 13.3, 40);
+        if (item.id === 'baseline') tr.classList.add('row-baseline');
+        const sc = makeScoreCell(item.overall, 'threshold', 13.3, 40, 1);
         if (item.overall === maxOverall) sc.classList.add('cell-best');
         tr.append(sc);
         capKeys.forEach(k => {
@@ -780,31 +1096,39 @@
   function initTrack3() {
     const panel = document.getElementById('board-rescue');
     if (!panel) return;
-    const intro = panel.querySelector('.board-intro');
+    const tableWrap = panel.querySelector('.table-wrap');
+    const table = panel.querySelector('table');
+    if (!table || !tableWrap) return;
+    const thead = table.tHead;
+    const tbody = table.tBodies[0];
+
+    const controlsMount = ensureMount('t3-controls-mount', panel, tableWrap);
+    const divergingMount = ensureMount('t3-diverging-mount', panel, tableWrap);
 
     const controls = document.createElement('div');
     controls.className = 'board-controls';
     let sortKey = null;
     let sortDir = 'desc';
+    let activeKey = null;
+    const rowRefs = new Map();
+    const barRefs = new Map();
 
     const platCtrl = makeSegGroup('Env.', [
       ['all', 'All (10)'],
-      ['MS', 'ManiSkill (6)'],
-      ['RT', 'RoboTwin (3)'],
-      ['RL', 'RoboLab (1)']
+      ['MS', 'MS (6)'],
+      ['RT', 'RT (3)'],
+      ['RL', 'RL (1)']
     ], 'all', render);
 
     controls.append(platCtrl.el);
-    intro.after(controls);
+    controlsMount.replaceChildren(controls);
 
-    const table = panel.querySelector('table');
-    const thead = table.tHead;
-    const tbody = table.tBodies[0];
-
-    const protocol = document.createElement('details');
-    protocol.className = 'board-protocol';
-    protocol.innerHTML = `<summary>Evaluation details &amp; footnotes</summary><p>Each system uses its own matched OFF baseline. OFF → ON counts task completions out of N paired starts; Rescue and Harm count pairs that flip in either direction; Δ = (R − H) / N in percentage points. Click any numeric column header to sort.</p>`;
-    panel.append(protocol);
+    if (!panel.querySelector('.board-protocol')) {
+      const protocol = document.createElement('details');
+      protocol.className = 'board-protocol';
+      protocol.innerHTML = `<summary>Evaluation details &amp; footnotes</summary><p>Each system uses its own matched OFF baseline. OFF → ON counts task completions out of N paired starts; Rescue (+R) and Harm (−H) count pairs that flip in either direction; Δ = (R − H) / N in percentage points. Click any bar or column header to inspect.</p>`;
+      panel.append(protocol);
+    }
 
     const onSort = (key, defaultDir) => {
       if (sortKey !== key) {
@@ -828,6 +1152,195 @@
       { label: 'Δ (pp)', key: 'delta' }
     ];
 
+    const itemKey = item => `${item.system}:${item.env}`;
+
+    function setLinkedItem(key) {
+      activeKey = key;
+      rowRefs.forEach((ref, k) => ref.tr.classList.toggle('is-linked', k === key));
+      barRefs.forEach((el, k) => el.classList.toggle('is-linked', k === key));
+      const readout = divergingMount.querySelector('[data-t3-hover-readout]');
+      if (!readout) return;
+      if (!key) {
+        readout.textContent = 'Hover or click any butterfly row or table entry to inspect paired Rescue (+R), Harm (−H), and net ΔSR.';
+        return;
+      }
+      const item = TRACK3_DATA.find(d => itemKey(d) === key);
+      if (!item) return;
+      readout.innerHTML = `<strong>${item.system} · ${item.envLabel || item.env}</strong> (N = ${item.n}) · OFF → ON <b>${item.offOn}</b> · +${item.rescue} Rescue / −${item.harm} Harm · Net <b>${fmtSigned(item.delta, 1)} pp</b>`;
+    }
+
+    function renderDiverging(filtered) {
+      const card = document.createElement('div');
+      card.className = 'lb-chart-card';
+
+      const head = document.createElement('div');
+      head.className = 'lb-chart-head';
+      head.innerHTML = `
+        <div>
+          <h4 class="lb-chart-title">Online rescue (+R) vs. harm (−H) across paired starts</h4>
+          <p class="lb-chart-sub">Center 0-axis splits rescued failures (right) from disrupted baseline successes (left); net ΔSR = (R − H) / N.</p>
+        </div>
+        <div class="lb-legend">
+          <span class="lb-leg-item"><i class="leg-bar is-harm"></i>Harm (−H)</span>
+          <span class="lb-leg-item"><i class="leg-bar is-rescue"></i>Rescue (+R)</span>
+          <span class="lb-leg-item"><i class="leg-diamond is-net"></i>Net (R − H)</span>
+        </div>
+      `;
+
+      const W = 760;
+      const rowH = 30;
+      const pad = { l: 158, r: 92, t: 20, b: 30 };
+      const H = pad.t + pad.b + filtered.length * rowH;
+      const plotW = W - pad.l - pad.r;
+      const minCount = -24;
+      const maxCount = 12;
+      const xOf = c => pad.l + ((c - minCount) / (maxCount - minCount)) * plotW;
+      const xZero = xOf(0);
+
+      const svg = svgEl('svg', {
+        class: 'lb-diverging-svg',
+        viewBox: `0 0 ${W} ${H}`,
+        role: 'img',
+        'aria-label': 'Diverging butterfly bar chart of Rescue versus Harm counts and net delta percentage points'
+      });
+
+      [-20, -10, 0, 10].forEach(tick => {
+        const x = xOf(tick);
+        svg.append(
+          svgEl('line', {
+            x1: x,
+            y1: pad.t - 4,
+            x2: x,
+            y2: H - pad.b,
+            class: tick === 0 ? 't3-zero-axis' : 'lb-grid'
+          }),
+          svgEl('text', { x, y: H - 10, class: 'lb-axis-tick', 'text-anchor': 'middle' }, tick > 0 ? `+${tick}` : String(tick).replace('-', '−'))
+        );
+      });
+
+      barRefs.clear();
+
+      filtered.forEach((item, idx) => {
+        const key = itemKey(item);
+        const y = pad.t + idx * rowH + rowH / 2;
+        const barH = 14;
+        const g = svgEl('g', {
+          class: 't3-row-g',
+          tabindex: '0',
+          role: 'button',
+          style: `--t3-delay: ${idx * 28}ms`,
+          'aria-label': `${item.system} ${item.env}: ${item.rescue} rescued, ${item.harm} harmed, net ${fmtSigned(item.delta, 1)} pp`
+        });
+
+        g.append(svgEl('rect', { x: 4, y: y - rowH / 2 + 1, width: W - 8, height: rowH - 2, rx: 4, class: 't3-row-bg' }));
+
+        g.append(svgEl('text', {
+          x: pad.l - 10,
+          y: y + 4,
+          'text-anchor': 'end',
+          class: 't3-sys-label'
+        }, `${item.system} · ${item.env}`));
+
+        // Harm bar (-H to 0)
+        if (item.harm > 0) {
+          const xHarm = xOf(-item.harm);
+          g.append(svgEl('rect', {
+            x: xHarm,
+            y: y - barH / 2,
+            width: Math.max(2, xZero - xHarm),
+            height: barH,
+            rx: 2,
+            class: 't3-bar-harm'
+          }));
+          g.append(svgEl('text', {
+            x: xHarm - 5,
+            y: y + 3.5,
+            'text-anchor': 'end',
+            class: 't3-cnt-harm'
+          }, `−${item.harm}`));
+        }
+
+        // Rescue bar (0 to +R)
+        if (item.rescue > 0) {
+          const xRes = xOf(item.rescue);
+          g.append(svgEl('rect', {
+            x: xZero,
+            y: y - barH / 2,
+            width: Math.max(2, xRes - xZero),
+            height: barH,
+            rx: 2,
+            class: 't3-bar-rescue'
+          }));
+          g.append(svgEl('text', {
+            x: xRes + 5,
+            y: y + 3.5,
+            'text-anchor': 'start',
+            class: 't3-cnt-rescue'
+          }, `+${item.rescue}`));
+        }
+
+        // Net (R - H) glowing diamond marker
+        const net = item.rescue - item.harm;
+        const xNet = xOf(net);
+        const stateCls = item.delta > 0 ? 'is-pos' : item.delta < 0 ? 'is-neg' : 'is-zero';
+        g.append(
+          svgEl('path', {
+            d: `M${xNet},${y - 8.5} L${xNet + 8.5},${y} L${xNet},${y + 8.5} L${xNet - 8.5},${y} Z`,
+            class: `t3-net-halo ${stateCls}`
+          }),
+          svgEl('path', {
+            d: `M${xNet},${y - 5.5} L${xNet + 5.5},${y} L${xNet},${y + 5.5} L${xNet - 5.5},${y} Z`,
+            class: `t3-net-diamond ${stateCls}`
+          })
+        );
+
+        // Right-column delta (pp)
+        g.append(svgEl('text', {
+          x: W - 12,
+          y: y + 4,
+          'text-anchor': 'end',
+          class: `t3-delta-txt ${stateCls}`
+        }, `${fmtSigned(item.delta, 1)} pp`));
+
+        const activate = () => setLinkedItem(key);
+        const clear = () => { if (activeKey === key) setLinkedItem(null); };
+        g.addEventListener('mouseenter', activate);
+        g.addEventListener('focus', activate);
+        g.addEventListener('mouseleave', clear);
+        g.addEventListener('blur', clear);
+        g.addEventListener('click', () => {
+          setLinkedItem(key);
+          const ref = rowRefs.get(key);
+          if (ref) {
+            if (ref.btn.getAttribute('aria-expanded') !== 'true') ref.btn.click();
+            ref.tr.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        });
+        g.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            g.dispatchEvent(new Event('click'));
+          }
+        });
+
+        barRefs.set(key, g);
+        svg.append(g);
+      });
+
+      const svgWrap = document.createElement('div');
+      svgWrap.className = 'lb-svg-wrap';
+      svgWrap.append(svg);
+
+      const readout = document.createElement('div');
+      readout.className = 'lb-chart-readout';
+      readout.setAttribute('data-t3-hover-readout', '');
+      readout.setAttribute('aria-live', 'polite');
+      readout.textContent = 'Hover or click any butterfly row or table entry to inspect paired Rescue (+R), Harm (−H), and net ΔSR.';
+
+      card.append(head, svgWrap, readout);
+      divergingMount.replaceChildren(card);
+    }
+
     function render() {
       const plat = platCtrl.value;
       buildSortableHeader(thead, cols, sortKey, sortDir, onSort);
@@ -836,10 +1349,15 @@
         const mult = sortDir === 'asc' ? 1 : -1;
         filtered = [...filtered].sort((a, b) => (a[sortKey] - b[sortKey]) * mult);
       }
+
+      renderDiverging(filtered);
+
       tbody.innerHTML = '';
+      rowRefs.clear();
       const colSpan = cols.length;
 
       filtered.forEach((item, idx) => {
+        const key = itemKey(item);
         const tr = document.createElement('tr');
         tr.append(
           makeTagCell(item.env, 'plat'),
@@ -847,22 +1365,30 @@
           makeRatioCell(item.offOn),
           makeCell(String(item.rescue), item.rescue > 0 ? 'cell-rescue' : 'cell-zero'),
           makeCell(String(item.harm), item.harm > 0 ? 'cell-harm' : 'cell-zero'),
-          makeDeltaBadgeCell(item.delta)
+          makeDeltaBadgeCell(item.delta, 1)
         );
         const detail = buildDetailBlock(
-          `${item.system} · ${item.env} paired online execution`,
+          `${item.system} · ${item.envLabel || item.env} paired online execution`,
           [
             ['Paired starts (N)', String(item.n)],
             ['OFF → ON', item.offOn],
             ['Rescue / Harm', `${item.rescue} rescued · ${item.harm} harmed`],
-            ['Net change Δ', `${fmtSigned(item.delta)} pp`]
+            ['Net change Δ', `${fmtSigned(item.delta, 1)} pp`]
           ],
           ['Summary', 'Detail'],
           [['Outcome', item.note]],
           item.note
         );
-        attachDetailToggle(tr, tbody, `det-t3-${idx}`, '', item.system, detail, colSpan);
+        const ref = attachDetailToggle(tr, tbody, `det-t3-${idx}`, '', item.system, detail, colSpan);
+        rowRefs.set(key, ref);
+
+        tr.addEventListener('mouseenter', () => setLinkedItem(key));
+        tr.addEventListener('mouseleave', () => {
+          if (activeKey === key) setLinkedItem(null);
+        });
       });
+
+      if (activeKey) setLinkedItem(activeKey);
     }
 
     render();

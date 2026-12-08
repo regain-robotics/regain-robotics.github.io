@@ -1,0 +1,262 @@
+/* REGAIN Design Tokens — Self-hosted Inter / Newsreader / JetBrains Mono + Warm Gallery Paper ↔ True Neutral Matte Carbon */
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("../fonts/inter-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: italic;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("../fonts/inter-latin-italic.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("../fonts/inter-greek.woff2") format("woff2");
+  unicode-range: U+0370-03FF, U+1F00-1FFF;
+}
+
+@font-face {
+  font-family: "Newsreader";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("../fonts/newsreader-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Newsreader";
+  font-style: italic;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("../fonts/newsreader-latin-italic.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../fonts/jetbrains-mono-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../fonts/jetbrains-mono-greek.woff2") format("woff2");
+  unicode-range: U+0370-03FF, U+1F00-1FFF;
+}
+
+:root {
+  color-scheme: light;
+
+  /* Typography */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Warm Gallery Paper Palette (Light) */
+  --bg: #f7f6f3;
+  --bg-alt: #efeee9;
+  --surface: #ffffff;
+  --surface-tint: #f1efe9;
+  --cinema-bg: #09090b;
+
+  /* Ink Hierarchy */
+  --ink: #111318;
+  --ink-body: #2a2e39;
+  --ink-muted: #5c6370;
+  --ink-subtle: #828996;
+
+  /* Hairlines & Rules */
+  --line: rgba(17, 19, 24, 0.09);
+  --line-strong: rgba(17, 19, 24, 0.22);
+  --rule-heavy: #111318;
+
+  /* True Neutral Matte Carbon Palette (Dark Theater) */
+  --theater-bg: #09090b;
+  --theater-surface: #111114;
+  --theater-elev: #18181c;
+  --theater-line: rgba(255, 255, 255, 0.09);
+  --theater-line-strong: rgba(255, 255, 255, 0.20);
+  --theater-ink: #f4f4f6;
+  --theater-body: rgba(244, 244, 246, 0.80);
+  --theater-muted: rgba(244, 244, 246, 0.56);
+
+  /* Editorial Monochrome UI Chrome Tokens */
+  --ui-active-bg: #141519;
+  --ui-active-ink: #ffffff;
+  --ui-active-dark-bg: #f4f4f6;
+  --ui-active-dark-ink: #09090b;
+
+  /* Precision Data Signals — Light & Dark Pairs (Cobalt reserved for Astra / data series) */
+  --accent: #2452d6;
+  --accent-hover: #1b41b0;
+  --accent-soft: rgba(36, 82, 214, 0.08);
+  --accent-dark: #5d8bff;
+
+  --sig-pre: #5c6370;
+  --sig-anchor: #c4760a;
+  --sig-anchor-bg: #fef4e4;
+  --sig-anchor-dark: #f5a623;
+  --sig-fail: #d13b34;
+  --sig-fail-bg: #fdeceb;
+  --sig-fail-dark: #ff5e57;
+  --sig-rec: #0a8268;
+  --sig-rec-bg: #e3f5f0;
+  --sig-rec-dark: #2ad4aa;
+
+  /* Categorical Series Palette (Cobalt / Amber / Emerald / Cerulean / Ochre / Vermilion) */
+  --ser-astra: #2452d6;
+  --ser-astra-dark: #5d8bff;
+  --ser-sft: #c4760a;
+  --ser-sft-dark: #f5a623;
+  --ser-failsafe: #0a8268;
+  --ser-failsafe-dark: #2ad4aa;
+  --ser-source: #5c6370;
+  --ser-source-dark: rgba(244, 246, 250, 0.56);
+  --ser-retract: #257a9c;
+  --ser-retract-dark: #52b7dc;
+  --ser-chord: #825d27;
+  --ser-chord-dark: #d4a45a;
+  --ser-phoenix: #d13b34;
+  --ser-phoenix-dark: #ff5e57;
+
+  /* RFM Family Tags */
+  --fam-vla: #2452d6;
+  --fam-vla-bg: #ebf0ff;
+  --fam-wam: #0a8268;
+  --fam-wam-bg: #e3f5f0;
+  --fam-rdt: #c4760a;
+  --fam-rdt-bg: #fef4e4;
+
+  /* Shared Semantic Aliases */
+  --text: var(--ink);
+  --body: var(--ink-body);
+  --muted: var(--ink-muted);
+
+  /* Diagram Token Aliases */
+  --diag-grid: rgba(17, 19, 24, 0.08);
+  --diag-accent: var(--accent);
+  --diag-mint: var(--sig-rec);
+  --diag-amber: var(--sig-anchor);
+  --diag-coral: var(--sig-fail);
+  --diag-neutral: var(--sig-pre);
+
+  /* Layout & Layering */
+  --gutter: clamp(18px, 5vw, 88px);
+  --container-max: 1220px;
+  --nav-clearance: 84px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --shadow-shell: 0 1px 0 rgba(17, 19, 24, 0.08), 0 8px 32px rgba(17, 19, 24, 0.09);
+  --z-morph: 20;
+  --z-hero-copy: 21;
+  --z-topbar: 30;
+  --z-skip: 40;
+}
+
+/* True Neutral Matte Carbon Theater Scope */
+.is-theater {
+  color-scheme: dark;
+  --bg: var(--theater-bg);
+  --bg-alt: var(--theater-surface);
+  --surface: var(--theater-surface);
+  --surface-tint: var(--theater-elev);
+  --ink: var(--theater-ink);
+  --ink-body: var(--theater-body);
+  --ink-muted: var(--theater-muted);
+  --ink-subtle: rgba(244, 244, 246, 0.44);
+  --line: var(--theater-line);
+  --line-strong: var(--theater-line-strong);
+  --rule-heavy: rgba(244, 244, 246, 0.72);
+  --ui-active-bg: var(--ui-active-dark-bg);
+  --ui-active-ink: var(--ui-active-dark-ink);
+  --accent: var(--accent-dark);
+  --accent-hover: #7ca4ff;
+  --accent-soft: rgba(93, 139, 255, 0.14);
+  --sig-anchor: var(--sig-anchor-dark);
+  --sig-anchor-bg: rgba(245, 166, 35, 0.14);
+  --sig-fail: var(--sig-fail-dark);
+  --sig-fail-bg: rgba(255, 94, 87, 0.14);
+  --sig-rec: var(--sig-rec-dark);
+  --sig-rec-bg: rgba(42, 212, 170, 0.14);
+  --sig-pre: var(--theater-muted);
+  --ser-astra: var(--ser-astra-dark);
+  --ser-sft: var(--ser-sft-dark);
+  --ser-failsafe: var(--ser-failsafe-dark);
+  --ser-source: var(--ser-source-dark);
+  --ser-retract: var(--ser-retract-dark);
+  --ser-chord: var(--ser-chord-dark);
+  --ser-phoenix: var(--ser-phoenix-dark);
+  --text: var(--theater-ink);
+  --body: var(--theater-body);
+  --muted: var(--theater-muted);
+  --diag-grid: rgba(255, 255, 255, 0.08);
+  --diag-accent: var(--accent-dark);
+  --diag-mint: var(--sig-rec-dark);
+  --diag-amber: var(--sig-anchor-dark);
+  --diag-coral: var(--sig-fail-dark);
+  --diag-neutral: var(--theater-muted);
+  background: var(--theater-bg);
+  color: var(--theater-ink);
+}
+
+/* Warm Gallery Paper Sheet inside a Theater Section (e.g. Table V) */
+.is-alabaster {
+  color-scheme: light;
+  --bg: #f7f6f3;
+  --bg-alt: #efeee9;
+  --surface: #ffffff;
+  --surface-tint: #f1efe9;
+  --ink: #111318;
+  --ink-body: #2a2e39;
+  --ink-muted: #5c6370;
+  --ink-subtle: #828996;
+  --line: rgba(17, 19, 24, 0.09);
+  --line-strong: rgba(17, 19, 24, 0.22);
+  --rule-heavy: #111318;
+  --ui-active-bg: #141519;
+  --ui-active-ink: #ffffff;
+  --accent: #2452d6;
+  --accent-hover: #1b41b0;
+  --accent-soft: rgba(36, 82, 214, 0.08);
+  --sig-anchor: #c4760a;
+  --sig-anchor-bg: #fef4e4;
+  --sig-fail: #d13b34;
+  --sig-fail-bg: #fdeceb;
+  --sig-rec: #0a8268;
+  --sig-rec-bg: #e3f5f0;
+  --sig-pre: #5c6370;
+  --ser-astra: #2452d6;
+  --ser-sft: #c4760a;
+  --ser-failsafe: #0a8268;
+  --ser-source: #5c6370;
+  --ser-retract: #257a9c;
+  --ser-chord: #825d27;
+  --ser-phoenix: #d13b34;
+  --text: var(--ink);
+  --body: var(--ink-body);
+  --muted: var(--ink-muted);
+  --diag-grid: rgba(17, 19, 24, 0.08);
+  --diag-accent: var(--accent);
+  --diag-mint: var(--sig-rec);
+  --diag-amber: var(--sig-anchor);
+  --diag-coral: var(--sig-fail);
+  --diag-neutral: var(--sig-pre);
+  background: var(--bg-alt);
+  color: var(--ink);
+}
