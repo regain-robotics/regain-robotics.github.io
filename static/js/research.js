@@ -883,7 +883,7 @@
       svg.appendChild(svgEl('text', { x: '205', y: '16', 'text-anchor': 'middle', class: 'qa3-zone-label' }, 'Recoverable physical window'));
       svg.appendChild(svgEl('line', { x1: '36', y1: '62', x2: '504', y2: '62', class: 'geo-axis' }));
       svg.appendChild(svgEl('line', { x1: '58', y1: '36', x2: '58', y2: '88', stroke: 'var(--sig-pre)', 'stroke-width': '1.2' }));
-      svg.appendChild(svgEl('text', { x: '58', y: '104', 'text-anchor': 'middle', class: 'svg-axis-label' }, 'π_src query'));
+      svg.appendChild(svgEl('text', { x: '58', y: '104', 'text-anchor': 'middle', class: 'svg-axis-label' }, 'Source query'));
       svg.appendChild(svgEl('line', { x1: '140', y1: '34', x2: '140', y2: '88', stroke: 'var(--sig-anchor)', 'stroke-width': '1.5', 'stroke-dasharray': '3 3' }));
       svg.appendChild(svgEl('text', { x: '140', y: '104', 'text-anchor': 'middle', fill: 'var(--sig-anchor)', class: 'twa-svg-tick' }, 'Onset t*'));
 
@@ -962,7 +962,7 @@
           postRect.setAttribute('stroke-width', '1.6');
           postText.setAttribute('x', '303');
           postText.setAttribute('fill', 'var(--sig-rec)');
-          postText.textContent = 'Re-query π_src ✓';
+          postText.textContent = 'Re-query source ✓';
 
           tailRect.setAttribute('x', '396');
           tailRect.setAttribute('width', '88');
@@ -973,7 +973,7 @@
           tailText.setAttribute('fill', 'var(--ink-muted)');
           tailText.setAttribute('class', 'svg-axis-label');
           tailText.textContent = 'Discarded';
-          note.textContent = `Truncate at alarm: across ${ct.matchedAlarms} matched ${ct.detector} alarms in ${ct.env}, ${ct.truncationRescued}/${ct.separateRecovererRescued} failures rescued by a separate recoverer also succeed simply by truncating the chunk and re-querying π_src.`;
+          note.textContent = `Truncate at alarm: across ${ct.matchedAlarms} matched ${ct.detector} alarms in ${ct.env}, ${ct.truncationRescued}/${ct.separateRecovererRescued} failures rescued by a separate recoverer also succeed simply by truncating the chunk and re-querying the source policy.`;
         }
 
         stopChunkAnim();
@@ -1111,13 +1111,13 @@
         d: ribbonPath(c2x + c2w, yRep2 + hFin, yRep2 + hRep, c3x, yHand3, yHand3 + hHand),
         stream: centerCurve(c2x + c2w, yRep2 + hFin, yRep2 + hRep, c3x, yHand3, yHand3 + hHand),
         fill: 'var(--ser-astra)', opacity: '0.24',
-        info: `${f.handedBack} Handed back to π_src (${f.handedBackPctOfTotal}% of 750)`
+        info: `${f.handedBack} Handed back to source policy (${f.handedBackPctOfTotal}% of 750)`
       },
       {
         d: ribbonPath(c3x + c3w, yHand3, yHand3 + hComp, c4x, yComp4, yComp4 + hComp),
         stream: centerCurve(c3x + c3w, yHand3, yHand3 + hComp, c4x, yComp4, yComp4 + hComp),
         fill: 'var(--sig-rec)', opacity: '0.36',
-        info: `${f.sourceCompletes} Completed by π_src (${f.sourceCompletesPctOfHandedBack}% of handed-back runs)`
+        info: `${f.sourceCompletes} Completed by source policy (${f.sourceCompletesPctOfHandedBack}% of handed-back runs)`
       },
       {
         d: ribbonPath(c3x + c3w, yHand3 + hComp, yHand3 + hHand, c4x, yFail4, yFail4 + hFail),
@@ -1161,7 +1161,7 @@
       { x: c1x, y: y0 - 9, anchor: 'start', parts: [monoSpan(f.totalCases), ' Cases'], cls: 'qa4-lbl-strong' },
       { x: c2x + c2w / 2, y: yRep2 - 9, anchor: 'middle', parts: [monoSpan(f.repaired), ' Repaired (', monoSpan(`${f.repairedPct}%`), ')'], cls: 'qa4-lbl-astra' },
       { x: c2x + c2w + 8, y: yUnrep2 + hUnrep / 2 + 4, anchor: 'start', parts: [monoSpan(f.unrepaired), ' Unrepaired (', monoSpan(`${f.unrepairedPct}%`), ')'], cls: 'qa4-lbl-muted' },
-      { x: c3x + c3w / 2, y: yHand3 - 10, anchor: 'middle', parts: [monoSpan(f.handedBack), ' Handed to π_src'], cls: 'qa4-lbl-astra' },
+      { x: c3x + c3w / 2, y: yHand3 - 10, anchor: 'middle', parts: [monoSpan(f.handedBack), ' Handed to source policy'], cls: 'qa4-lbl-astra' },
       { x: c4x + c4w + 8, y: yFin4 + hFin / 2 + 3.5, anchor: 'start', parts: [monoSpan(f.finishAtHandoff), ' Finish at handoff'], cls: 'qa4-lbl-rec' },
       { x: c4x + c4w + 8, y: yComp4 + hComp / 2 + 3.5, anchor: 'start', parts: [monoSpan(f.sourceCompletes), ' Complete (', monoSpan(`${f.sourceCompletesPctOfHandedBack}%`), ')'], cls: 'qa4-lbl-rec' },
       { x: c4x + c4w + 8, y: yFail4 + hFail / 2 + 3.5, anchor: 'start', parts: [monoSpan(f.postHandoffFail), ' Post-handoff fail'], cls: 'qa4-lbl-fail' }

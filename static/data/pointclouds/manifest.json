@@ -1,0 +1,26 @@
+[
+  {
+    "id": "robotwin_bread_skillet",
+    "title": "Place Bread in Skillet",
+    "platform": "RoboTwin",
+    "policy": "FastWAM",
+    "failure_type": "Contact instability",
+    "json": "static/data/pointclouds/robotwin_bread_skillet.json"
+  },
+  {
+    "id": "maniskill_peg_insertion",
+    "title": "Peg Insertion Side",
+    "platform": "ManiSkill",
+    "policy": "FastWAM",
+    "failure_type": "Spatial alignment",
+    "json": "static/data/pointclouds/maniskill_peg_insertion.json"
+  },
+  {
+    "id": "robolab_banana_cube",
+    "title": "Banana Then Rubik's Cube",
+    "platform": "RoboLab",
+    "policy": "Cosmos3-Edge",
+    "failure_type": "Stagnation",
+    "json": "static/data/pointclouds/robolab_banana_cube.json"
+  }
+]

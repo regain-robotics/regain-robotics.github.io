@@ -14,16 +14,20 @@
 <link rel="stylesheet" href="static/css/diagrams.css">
 <link rel="stylesheet" href="static/css/recovery.css">
 <link rel="stylesheet" href="static/css/leaderboard.css">
+<link rel="stylesheet" href="static/css/visualizers.css?v=20261209f">
 <script src="static/vendor/katex/katex.min.js" defer></script>
 <script src="static/vendor/katex/auto-render.min.js" defer></script>
-<script src="static/js/math.js" defer></script>
-<script src="static/js/data.js" defer></script>
-<script src="static/js/scroll.js" defer></script>
-<script src="static/js/navigation.js" defer></script>
-<script src="static/js/animations.js" defer></script>
-<script src="static/js/recovery.js" defer></script>
-<script src="static/js/leaderboard.js" defer></script>
-<script src="static/js/research.js" defer></script>
+<script src="static/js/math.js?v=20261209" defer></script>
+<script src="static/js/data.js?v=20261209" defer></script>
+<script src="static/js/scroll.js?v=20261209" defer></script>
+<script src="static/js/navigation.js?v=20261209" defer></script>
+<script src="static/js/animations.js?v=20261209" defer></script>
+<script src="static/js/recovery.js?v=20261209" defer></script>
+<script src="static/js/leaderboard.js?v=20261209" defer></script>
+<script src="static/js/research.js?v=20261209" defer></script>
+<script src="static/js/pointcloud.js?v=20261209" defer></script>
+<script src="static/js/visualizers.js?v=20261209f" defer></script>
+<script src="static/js/overview-anim.js?v=20261209c" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -131,7 +135,7 @@
       </div>
       <div class="video-slot is-ready">
         <video class="teaser-video" controls loop playsinline preload="metadata" poster="static/videos/teaser-poster.jpg?v=2" aria-label="REGAIN teaser overview video with narration and captions">
-          <source src="static/videos/teaser.mp4?v=2" type="video/mp4">
+          <source src="static/videos/teaser.mp4?v=3" type="video/mp4">
         </video>
       </div>
     </div>
@@ -150,13 +154,6 @@
         <p>Can a robot <em class="concern-em is-t1">recognize a failure on time</em>, <em class="concern-em is-t2">repair the affected task stage</em>, and <em class="concern-em is-t3">complete the original task</em>?</p>
       </div>
 
-      <div class="formal-strip" aria-label="Closed-loop problem formulation">
-        <span class="formal-strip-label">Formulation</span>
-        <span>Y-record <span class="math-pill">\((\ell, s_{t^*}, \tau_{\mathrm{pre}}, \tau_{\mathrm{fail}}, \tau_{\mathrm{rec}})\)</span></span>
-        <span>· Detector <span class="math-pill">\(D(o_{\le t}) \in \{0, 1\}\)</span> at stopping time <span class="math-pill">\(\hat{t}\)</span></span>
-        <span>· Recoverer <span class="math-pill">\(\pi_{\mathrm{rec}}\)</span> targets stage goal <span class="math-pill">\(g_{\mathrm{stage}}\)</span> and returns to <span class="math-pill">\(\pi_{\mathrm{src}}\)</span> for <span class="math-pill">\(G_{\mathrm{task}}\)</span></span>
-      </div>
-
       <div class="editorial-monuments" aria-label="Three headline empirical takeaways">
         <a class="monument-item is-detection" href="#research">
           <span class="monument-kicker">01 · Detection</span>
@@ -167,7 +164,6 @@
           </div>
           <span class="monument-unit">Total bACC vs. Total TWA (GPT 6.1 Sol Prefix)</span>
           <h3>Accurate ≠ on time</h3>
-          <p>Prefix GPT 6.1 Sol reaches 85.33% bACC yet only 60.08 TWA at 5.46 s/query; window queries push false alarms from 9.9% to 89.3%.</p>
           <span class="monument-link">Inspect Exhibit 01 →</span>
         </a>
         <a class="monument-item is-recovery" href="#recovery">
@@ -177,7 +173,6 @@
           </div>
           <span class="monument-unit">248 / 750 peak Stage SR (GPT-6 Astra)</span>
           <h3>Two-thirds remain unsolved</h3>
-          <p>Even the strongest recoverer, GPT-6 Astra, repairs only 33.1% of failures (248/750) and 0.0% on real-time time-sensitive cases.</p>
           <span class="monument-link">Explore Track 2 Workbench →</span>
         </a>
         <a class="monument-item is-rescue" href="#leaderboard">
@@ -185,9 +180,8 @@
           <div class="monument-figure">
             <span class="monument-num" data-count-to="37.8" data-count-decimals="1" data-count-suffix="%">37.8%</span>
           </div>
-          <span class="monument-unit">73 / 193 post-handoff completions by \(\pi_{\mathrm{src}}\)</span>
+          <span class="monument-unit">73 / 193 post-handoff completions by the source policy</span>
           <h3>Repair ≠ task completion</h3>
-          <p>After mid-task Astra repair, \(\pi_{\mathrm{src}}\) finishes only 37.8% (73/193) of handed-back runs, and false triggers can drop net SR by 22.0 pp.</p>
           <span class="monument-link">View Track 3 Leaderboard →</span>
         </a>
       </div>
@@ -200,286 +194,8 @@
       </div>
     </div>
 
-    <div class="proto-sticky-track is-theater" id="protocol-stage" aria-label="REGAIN three-track evaluation protocol">
-      <div class="proto-sticky-viewport">
-        <div class="wrap proto-stage-inner">
-          <div class="proto-spine" role="group" aria-label="Jump to evaluation track">
-            <div class="proto-spine-rail" aria-hidden="true"><span class="proto-spine-fill"></span></div>
-            <button type="button" class="proto-spine-step is-active" data-proto-step="0" data-spine-step="0" aria-label="Jump to Track 1: Streaming failure detection">01</button>
-            <button type="button" class="proto-spine-step" data-proto-step="1" data-spine-step="1" aria-label="Jump to Track 2: State-conditioned stage recovery">02</button>
-            <button type="button" class="proto-spine-step" data-proto-step="2" data-spine-step="2" aria-label="Jump to Track 3: Online task rescue">03</button>
-          </div>
-          <div class="proto-acts-stage">
-            <!-- Act 1: Streaming Failure Detection -->
-            <div class="proto-act-pair" data-act="0">
-              <article class="proto-act-copy">
-                <span class="proto-act-eyebrow">Track 1</span>
-                <h3>Streaming failure detection</h3>
-                <p>Evaluate causal detector \(D(o_{\le t}) \in \{0, 1\}\) using only observations available up to query time. Scores onset alignment and false alarms under symmetric Lorentzian timing weights \(w(\Delta t)\) with \(\tau = 15\text{ s}\) and \(\lambda = 0.25\).</p>
-                <p class="question">Can it detect on time?</p>
-              </article>
-              <div class="proto-act-visual">
-                <svg class="proto-act-svg" viewBox="0 0 640 420" role="img" aria-label="Track 1 aligned five-monitor alarm timeline and Lorentzian timing-weight curve">
-                  <defs>
-                    <clipPath id="t1-curve-clip"><rect data-t1-clip x="78" y="210" width="444" height="170"/></clipPath>
-                  </defs>
-                  <text class="svg-muted" x="78" y="34" font-size="13" font-weight="500">Monitor alarms</text>
-                  <text class="svg-muted" x="608" y="34" font-size="13" font-variant-numeric="tabular-nums" text-anchor="end" data-t1-readout data-t1-scan-readout>Δt = +7.5 s</text>
-
-                  <!-- Vertical drop-lines aligned to Δt = [-15, 0, +7.5, +30, +∞] -->
-                  <line data-t1-drop="gt" x1="243" y1="66" x2="243" y2="364" stroke="var(--diag-amber)" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.7"/>
-                  <line data-t1-drop="a" x1="133" y1="94" x2="133" y2="306" stroke="var(--diag-mint)" stroke-width="1.2" stroke-dasharray="3 4" opacity="0.65"/>
-                  <line data-t1-drop="b" x1="298" y1="122" x2="298" y2="271.2" stroke="var(--diag-accent)" stroke-width="1.2" stroke-dasharray="3 4" opacity="0.75"/>
-                  <line data-t1-drop="c" x1="463" y1="150" x2="463" y2="340.8" stroke="var(--diag-coral)" stroke-width="1.2" stroke-dasharray="3 4" opacity="0.65"/>
-                  <line data-t1-drop="d" x1="582" y1="178" x2="582" y2="364" stroke="var(--diag-neutral)" stroke-width="1.2" stroke-dasharray="3 4" opacity="0.55"/>
-
-                  <!-- Five monitor horizontal rails -->
-                  <text x="60" y="70" font-size="12.5" font-weight="600" text-anchor="end">GT</text>
-                  <line class="geo-axis" x1="78" y1="66" x2="528" y2="66"/>
-                  <line class="geo-axis" x1="556" y1="66" x2="608" y2="66" opacity="0.45"/>
-
-                  <text class="svg-mint" x="60" y="98" font-size="12.5" font-weight="600" text-anchor="end">A</text>
-                  <line class="geo-grid" x1="78" y1="94" x2="528" y2="94"/>
-                  <line class="geo-grid" x1="556" y1="94" x2="608" y2="94"/>
-
-                  <text class="svg-accent" x="60" y="126" font-size="12.5" font-weight="600" text-anchor="end">B</text>
-                  <line class="geo-grid" x1="78" y1="122" x2="528" y2="122"/>
-                  <line class="geo-grid" x1="556" y1="122" x2="608" y2="122"/>
-
-                  <text class="svg-coral" x="60" y="154" font-size="12.5" font-weight="600" text-anchor="end">C</text>
-                  <line class="geo-grid" x1="78" y1="150" x2="528" y2="150"/>
-                  <line class="geo-grid" x1="556" y1="150" x2="608" y2="150"/>
-
-                  <text class="svg-muted" x="60" y="182" font-size="12.5" font-weight="600" text-anchor="end">D</text>
-                  <line class="geo-grid" x1="78" y1="178" x2="528" y2="178"/>
-                  <line class="geo-grid" x1="556" y1="178" x2="608" y2="178"/>
-
-                  <!-- Alarm markers -->
-                  <g data-t1-mark="gt">
-                    <circle cx="243" cy="66" r="8" fill="none" stroke="var(--diag-amber)" stroke-width="1.4"/>
-                    <circle cx="243" cy="66" r="3.4" fill="var(--diag-amber)"/>
-                    <text class="svg-amber" x="256" y="59" font-size="11.5" font-weight="600">t*</text>
-                  </g>
-                  <rect data-t1-mark="a" x="-4.5" y="-4.5" width="9" height="9" transform="translate(133 94) rotate(45)" fill="var(--diag-mint)"/>
-                  <rect data-t1-mark="b" x="-4.5" y="-4.5" width="9" height="9" transform="translate(298 122) rotate(45)" fill="var(--diag-accent)"/>
-                  <rect data-t1-mark="c" x="-4.5" y="-4.5" width="9" height="9" transform="translate(463 150) rotate(45)" fill="var(--diag-coral)"/>
-                  <circle data-t1-mark="d" cx="582" cy="178" r="4.5" fill="var(--bg)" stroke="var(--diag-neutral)" stroke-width="1.8"/>
-
-                  <!-- Scroll-driven vertical scanline -->
-                  <line data-t1-scan data-t1-playhead x1="298" y1="48" x2="298" y2="190" stroke="var(--diag-accent)" stroke-width="1.4" opacity="0.75"/>
-
-                  <!-- Lower Lorentzian w(Δt) curve -->
-                  <foreignObject x="78" y="196" width="260" height="36">
-                    <div xmlns="http://www.w3.org/1999/xhtml" class="svg-math-fo svg-math-left">\(w(\Delta t) = \frac{1}{1 + (\Delta t / 15)^2}\)</div>
-                  </foreignObject>
-                  <foreignObject x="410" y="198" width="198" height="30">
-                    <div xmlns="http://www.w3.org/1999/xhtml" class="svg-math-fo svg-math-right">\(\tau = 15\text{ s} \cdot \lambda = 0.25\)</div>
-                  </foreignObject>
-
-                  <rect x="133" y="248" width="220" height="116" fill="color-mix(in srgb, var(--accent) 6%, transparent)"/>
-                  <text class="svg-muted" x="344" y="352" font-size="10.5" text-anchor="end" opacity="0.88">±τ (w ≥ 0.5)</text>
-
-                  <line class="geo-grid" x1="78" y1="248" x2="528" y2="248"/>
-                  <line class="geo-grid" x1="78" y1="306" x2="528" y2="306"/>
-                  <line class="geo-axis" x1="78" y1="364" x2="528" y2="364"/>
-                  <path stroke="var(--line)" stroke-width="1.4" fill="none" d="M 534 371 L 543 357 M 543 371 L 552 357"/>
-                  <line class="geo-axis" x1="556" y1="364" x2="608" y2="364"/>
-
-                  <text class="svg-muted" x="60" y="252" font-size="11.5" text-anchor="end">1.0</text>
-                  <text class="svg-muted" x="60" y="310" font-size="11.5" text-anchor="end">0.5</text>
-                  <text class="svg-muted" x="60" y="368" font-size="11.5" text-anchor="end">0.0</text>
-
-                  <path class="geo-rail" data-t1-curve-rail stroke="var(--diag-accent)" d="M 78 328 Q 180 292 243 248 Q 338 318 518 348"/>
-                  <g clip-path="url(#t1-curve-clip)">
-                    <path data-t1-curve-fill d="M 78 364 L 243 248 L 518 364 Z" fill="color-mix(in srgb, var(--accent) 12%, transparent)"/>
-                    <path data-t1-curve-stroke d="M 78 328 Q 180 292 243 248 Q 338 318 518 348" fill="none" stroke="var(--diag-accent)" stroke-width="2.2"/>
-                  </g>
-
-                  <g data-t1-val="a">
-                    <circle cx="133" cy="306" r="4" fill="var(--diag-mint)"/>
-                    <text class="svg-mint svg-text-halo" x="133" y="293" font-size="12" font-weight="600" text-anchor="middle">0.50</text>
-                  </g>
-                  <g data-t1-val="gt">
-                    <circle cx="243" cy="248" r="4.5" fill="var(--diag-amber)"/>
-                    <text class="svg-amber svg-text-halo" x="243" y="235" font-size="12" font-weight="600" text-anchor="middle">1.00</text>
-                  </g>
-                  <g data-t1-val="b">
-                    <circle cx="298" cy="271.2" r="4" fill="var(--diag-accent)"/>
-                    <text class="svg-accent svg-text-halo" x="298" y="258" font-size="12" font-weight="600" text-anchor="middle">0.80</text>
-                  </g>
-                  <g data-t1-val="c">
-                    <circle cx="463" cy="340.8" r="4" fill="var(--diag-coral)"/>
-                    <text class="svg-coral svg-text-halo" x="463" y="328" font-size="12" font-weight="600" text-anchor="middle">0.20</text>
-                  </g>
-                  <g data-t1-val="d">
-                    <circle cx="582" cy="364" r="4.5" fill="var(--bg)" stroke="var(--diag-neutral)" stroke-width="1.8"/>
-                    <text class="svg-muted svg-text-halo" x="582" y="350" font-size="12" font-weight="600" text-anchor="middle">0.00</text>
-                  </g>
-
-                  <text class="svg-mint" x="133" y="388" font-size="12" font-weight="550" text-anchor="middle">−15</text>
-                  <text class="svg-amber" x="243" y="388" font-size="12" font-weight="550" text-anchor="middle">0</text>
-                  <text class="svg-accent" x="298" y="388" font-size="12" font-weight="550" text-anchor="middle">+7.5</text>
-                  <text class="svg-coral" x="463" y="388" font-size="12" font-weight="550" text-anchor="middle">+30</text>
-                  <text class="svg-muted" x="582" y="388" font-size="12.5" font-weight="550" text-anchor="middle">+∞</text>
-                  <text class="svg-muted" x="298" y="412" font-size="12" text-anchor="middle">Alarm offset Δt (s)</text>
-                </svg>
-              </div>
-            </div>
-
-            <!-- Act 2: State-Conditioned Stage Recovery -->
-            <div class="proto-act-pair" data-act="1">
-              <article class="proto-act-copy">
-                <span class="proto-act-eyebrow">Track 2</span>
-                <h3>State-conditioned stage recovery</h3>
-                <p>Intervene from a shared reconstructed failure state \(s^*\) under common local stage goals \(g_{\mathrm{stage}}\) and physical budgets. Isolates local repair skill independently of downstream source continuation.</p>
-                <p class="question">Can the robot repair this stage?</p>
-              </article>
-              <div class="proto-act-visual">
-                <svg class="proto-act-svg" viewBox="0 0 640 420" role="img" aria-label="Track 2 state-space phase diagram showing recovery trajectories branching from s*">
-                  <line class="geo-grid" x1="54" y1="120" x2="586" y2="120"/>
-                  <line class="geo-grid" x1="54" y1="210" x2="586" y2="210"/>
-                  <line class="geo-grid" x1="54" y1="300" x2="586" y2="300"/>
-                  <line class="geo-grid" x1="186" y1="68" x2="186" y2="364"/>
-                  <line class="geo-grid" x1="355" y1="68" x2="355" y2="364"/>
-                  <line class="geo-axis" x1="524" y1="68" x2="524" y2="364"/>
-
-                  <text class="svg-muted" x="54" y="34" font-size="13" font-weight="500">State-space trajectories from s*</text>
-                  <text class="svg-mint" x="524" y="56" font-size="12.5" font-weight="550" text-anchor="end">Goal: stage cond. g<tspan baseline-shift="sub" font-size="9">stage</tspan></text>
-
-                  <line x1="186" y1="258" x2="524" y2="258" stroke="var(--line)" stroke-width="1.1" stroke-dasharray="3 4" opacity="0.7"/>
-                  <rect x="508" y="78" width="32" height="162" rx="6" fill="color-mix(in srgb, var(--sig-rec) 8%, transparent)" stroke="var(--diag-mint)" stroke-width="1.2" stroke-dasharray="4 4"/>
-
-                  <path class="geo-rail" stroke="var(--diag-neutral)" d="M 54 210 H 186"/>
-                  <path class="geo-trace" data-t2-prefix stroke="var(--diag-neutral)" d="M 54 210 H 186"/>
-                  <line x1="54" y1="204" x2="54" y2="216" stroke="var(--diag-neutral)" stroke-width="1.4"/>
-                  <text class="svg-muted" x="54" y="194" font-size="11.5">t₀</text>
-                  <text class="svg-muted" x="120" y="194" font-size="11.5" text-anchor="middle">Prefix</text>
-
-                  <path class="geo-rail" stroke="var(--diag-mint)" d="M 186 210 C 276 210, 324 120, 524 120"/>
-                  <path class="geo-rail" stroke="var(--diag-accent)" d="M 186 210 C 280 210, 320 256, 384 234 C 432 218, 464 196, 524 196"/>
-                  <path class="geo-rail" stroke="var(--diag-coral)" d="M 186 210 C 282 210, 336 322, 524 322"/>
-
-                  <path class="geo-trace" data-t2-trace="r1" stroke="var(--diag-mint)" d="M 186 210 C 276 210, 324 120, 524 120"/>
-                  <path class="geo-trace" data-t2-trace="r2" stroke="var(--diag-accent)" d="M 186 210 C 280 210, 320 256, 384 234 C 432 218, 464 196, 524 196"/>
-                  <path class="geo-trace" data-t2-trace="r3" stroke="var(--diag-coral)" d="M 186 210 C 282 210, 336 322, 524 322"/>
-
-                  <rect data-t2-cursor="r1" x="183" y="207" width="6" height="6" fill="var(--diag-mint)"/>
-                  <rect data-t2-cursor="r2" x="183" y="207" width="6" height="6" fill="var(--diag-accent)"/>
-                  <rect data-t2-cursor="r3" x="183" y="207" width="6" height="6" fill="var(--diag-coral)"/>
-
-                  <circle cx="384" cy="234" r="3.5" fill="var(--bg)" stroke="var(--diag-accent)" stroke-width="1.4"/>
-                  <circle data-t2-end="r1" cx="524" cy="120" r="4" fill="var(--diag-mint)"/>
-                  <circle data-t2-end="r2" cx="524" cy="196" r="4" fill="var(--diag-accent)"/>
-                  <circle data-t2-end="r3" cx="524" cy="322" r="4" fill="var(--diag-coral)"/>
-
-                  <g data-t2-ann="r1">
-                    <text class="svg-mint svg-text-halo" x="348" y="106" font-size="11.5" font-weight="550" text-anchor="middle">Direct repair</text>
-                    <text class="svg-mint" x="554" y="125" font-size="13.5" font-weight="600">R₁ ✓</text>
-                  </g>
-                  <g data-t2-ann="r2">
-                    <text class="svg-accent svg-text-halo" x="384" y="254" font-size="11.5" font-weight="550" text-anchor="middle">Re-align detour</text>
-                    <text class="svg-accent" x="554" y="201" font-size="13.5" font-weight="600">R₂ ✓</text>
-                  </g>
-                  <g data-t2-ann="r3">
-                    <text class="svg-coral svg-text-halo" x="364" y="308" font-size="11.5" font-weight="550" text-anchor="middle">Out-of-gate</text>
-                    <text class="svg-coral" x="554" y="327" font-size="13.5" font-weight="600">R₃ ×</text>
-                  </g>
-
-                  <circle cx="186" cy="210" r="10" fill="none" stroke="var(--diag-amber)" stroke-width="1.3" opacity="0.7"/>
-                  <circle cx="186" cy="210" r="4.2" fill="var(--diag-amber)"/>
-                  <text class="svg-amber svg-text-halo" x="186" y="236" font-size="13" font-weight="600" text-anchor="middle">s* (t*)</text>
-
-                  <line class="geo-axis" x1="186" y1="364" x2="524" y2="364"/>
-                  <text class="svg-muted" x="186" y="388" font-size="12" text-anchor="middle">0</text>
-                  <text class="svg-muted" x="355" y="388" font-size="12" text-anchor="middle">Stage budget</text>
-                  <text class="svg-muted" x="524" y="388" font-size="12" text-anchor="middle">T<tspan baseline-shift="sub" font-size="9">stage</tspan></text>
-                  <text class="svg-muted" x="355" y="412" font-size="12" text-anchor="middle">Fixed-anchor evaluation</text>
-                </svg>
-              </div>
-            </div>
-
-            <!-- Act 3: Online Task Rescue -->
-            <div class="proto-act-pair" data-act="2">
-              <article class="proto-act-copy">
-                <span class="proto-act-eyebrow">Track 3</span>
-                <h3>Online task rescue</h3>
-                <p>Run matched initializations with failure handling disabled (OFF) or enabled (ON) under a shared total budget. Quantifies both rescued failures (\(R\)) and disrupted baseline successes (\(H\)).</p>
-                <p class="question">Does intervention help finish the task?</p>
-              </article>
-              <div class="proto-act-visual">
-                <svg class="proto-act-svg" viewBox="0 0 640 420" role="img" aria-label="Track 3 simultaneous Rescue and Harm matched counterfactual trajectories">
-                  <text class="svg-muted" x="88" y="34" font-size="13" font-weight="500">Matched counterfactual</text>
-                  <foreignObject x="408" y="16" width="180" height="28">
-                    <div xmlns="http://www.w3.org/1999/xhtml" class="svg-math-fo svg-math-right">\(\Delta\mathrm{SR} = (R - H) / N\)</div>
-                  </foreignObject>
-
-                  <line class="geo-axis" x1="88" y1="64" x2="88" y2="348"/>
-                  <line class="geo-axis" x1="526" y1="64" x2="526" y2="348"/>
-                  <line x1="256" y1="64" x2="256" y2="348" stroke="var(--diag-amber)" stroke-width="1.2" stroke-dasharray="4 4"/>
-                  <line x1="360" y1="64" x2="360" y2="348" stroke="var(--line)" stroke-width="1.1" stroke-dasharray="3 4" opacity="0.75"/>
-
-                  <text class="svg-muted" x="88" y="54" font-size="11.5" text-anchor="middle">s₀</text>
-                  <text class="svg-amber" x="256" y="54" font-size="11.5" font-weight="600" text-anchor="middle">Trigger</text>
-                  <text class="svg-muted" x="360" y="54" font-size="11.5" text-anchor="middle">Handoff</text>
-                  <text class="svg-muted" x="526" y="54" font-size="11.5" text-anchor="middle">T<tspan baseline-shift="sub" font-size="9">max</tspan></text>
-
-                  <text class="svg-mint" x="102" y="76" font-size="12" font-weight="600">Rescue (R)</text>
-                  <rect x="256" y="130" width="104" height="44" fill="color-mix(in srgb, var(--sig-rec) 7%, transparent)"/>
-                  <line class="geo-grid" x1="88" y1="98" x2="526" y2="98"/>
-                  <line class="geo-grid" x1="88" y1="154" x2="526" y2="154"/>
-                  <text class="svg-muted" x="68" y="102" font-size="12" font-weight="550" text-anchor="end">OFF</text>
-                  <text class="svg-mint" x="68" y="158" font-size="12" font-weight="550" text-anchor="end">ON</text>
-
-                  <path class="geo-rail" stroke="var(--diag-coral)" d="M 88 98 H 256 C 318 98, 376 134, 526 134"/>
-                  <path class="geo-rail" stroke="var(--diag-mint)" d="M 88 154 H 248 L 256 134 L 264 154 H 526"/>
-                  <path class="geo-trace" data-t3-trace="r-off" stroke="var(--diag-coral)" d="M 88 98 H 256 C 318 98, 376 134, 526 134"/>
-                  <path class="geo-trace" data-t3-trace="r-on" stroke="var(--diag-mint)" d="M 88 154 H 248 L 256 134 L 264 154 H 526"/>
-                  <rect data-t3-cursor="r-off" x="85" y="95" width="6" height="6" fill="var(--diag-coral)"/>
-                  <rect data-t3-cursor="r-on" x="85" y="151" width="6" height="6" fill="var(--diag-mint)"/>
-                  <text class="svg-coral" x="544" y="138" font-size="12.5" font-weight="600" data-t3-out="r-off">× Fail</text>
-                  <text class="svg-mint" x="544" y="158" font-size="12.5" font-weight="600" data-t3-out="r-on">✓ Pass</text>
-
-                  <line class="geo-axis" x1="48" y1="194" x2="594" y2="194"/>
-
-                  <text class="svg-coral" x="102" y="216" font-size="12" font-weight="600">Harm (H)</text>
-                  <rect x="256" y="270" width="104" height="44" fill="color-mix(in srgb, var(--sig-fail) 7%, transparent)"/>
-                  <line class="geo-grid" x1="88" y1="238" x2="526" y2="238"/>
-                  <line class="geo-grid" x1="88" y1="294" x2="526" y2="294"/>
-                  <text class="svg-muted" x="68" y="242" font-size="12" font-weight="550" text-anchor="end">OFF</text>
-                  <text class="svg-coral" x="68" y="298" font-size="12" font-weight="550" text-anchor="end">ON</text>
-
-                  <path class="geo-rail" stroke="var(--diag-mint)" d="M 88 238 H 526"/>
-                  <path class="geo-rail" stroke="var(--diag-coral)" d="M 88 294 H 248 L 256 274 L 264 298 C 330 314, 396 334, 526 334"/>
-                  <path class="geo-trace" data-t3-trace="h-off" stroke="var(--diag-mint)" d="M 88 238 H 526"/>
-                  <path class="geo-trace" data-t3-trace="h-on" stroke="var(--diag-coral)" d="M 88 294 H 248 L 256 274 L 264 298 C 330 314, 396 334, 526 334"/>
-                  <rect data-t3-cursor="h-off" x="85" y="235" width="6" height="6" fill="var(--diag-mint)"/>
-                  <rect data-t3-cursor="h-on" x="85" y="291" width="6" height="6" fill="var(--diag-coral)"/>
-                  <text class="svg-mint" x="544" y="242" font-size="12.5" font-weight="600" data-t3-out="h-off">✓ Pass</text>
-                  <text class="svg-coral" x="544" y="338" font-size="12.5" font-weight="600" data-t3-out="h-on">× Fail</text>
-
-                  <line data-t3-playhead x1="88" y1="66" x2="88" y2="348" stroke="var(--diag-accent)" stroke-width="1.2" opacity="0.35"/>
-
-                  <line class="geo-axis" x1="88" y1="364" x2="526" y2="364"/>
-                  <text class="svg-coral" x="88" y="392" font-size="12" font-weight="600">×</text>
-                  <text class="svg-mint" x="102" y="392" font-size="12" font-weight="600">✓</text>
-                  <text x="118" y="392" font-size="12" font-weight="550">Rescue (R)</text>
-
-                  <text class="svg-mint" x="220" y="392" font-size="12" font-weight="600">✓</text>
-                  <text class="svg-coral" x="234" y="392" font-size="12" font-weight="600">×</text>
-                  <text x="250" y="392" font-size="12" font-weight="550">Harm (H)</text>
-
-                  <g opacity="0.65">
-                    <text class="svg-mint" x="344" y="392" font-size="12">✓ ✓</text>
-                    <text class="svg-muted" x="372" y="392" font-size="12">Preserved</text>
-                    <text class="svg-coral" x="464" y="392" font-size="12">× ×</text>
-                    <text class="svg-muted" x="492" y="392" font-size="12">Unresolved</text>
-                  </g>
-                </svg>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+    <div class="wrap ov-section-wrap">
+      <div id="overview-anim-mount" aria-label="Animated REGAIN paper overview diagram"></div>
     </div>
   </section>
 
@@ -488,165 +204,7 @@
     <div class="wrap">
       <div class="section-heading">
         <h2 id="data-title">Data generation</h2>
-        <p>12,368 Y-shaped failure–recovery records (3,368 original + 9,000 visual and embodiment variants) pairing each unresolved continuation with a verified corrective branch from the same failure state.</p>
-      </div>
-
-      <div class="data-sticky-track" id="data-sticky-stage" aria-label="REGAIN Y-shaped data construction pipeline">
-        <div class="data-sticky-viewport">
-          <div class="pipe-header">
-            <div class="pipe-header-row">
-              <h3>Y-shaped data construction pipeline</h3>
-              <span class="pipe-counter" data-pipe-counter>01 / 05</span>
-            </div>
-            <div class="pipe-progress-rail" aria-hidden="true"><span class="pipe-progress-fill"></span></div>
-          </div>
-          <div class="pipe-svg-wrap">
-            <svg class="pipe-svg" viewBox="0 0 1120 236" role="img" aria-label="Y-shaped data construction pipeline diagram">
-              <!-- Stage 1: Source Rollout -->
-              <g transform="translate(4,20)">
-                <rect class="pipe-node is-active-stage" data-pipe-box="0" x="0" y="0" width="176" height="192" rx="10"/>
-                <text class="svg-accent" x="16" y="26" font-size="11.5" font-weight="550">01</text>
-                <text x="16" y="46" font-size="14.5" font-weight="550">Source Rollout</text>
-
-                <text class="svg-muted" x="16" y="70" font-size="10.5">RoboTwin</text>
-                <text class="svg-accent" x="160" y="70" font-size="10.5" text-anchor="end">19 tasks</text>
-                <line class="geo-grid" x1="16" y1="76" x2="160" y2="76"/>
-                <line data-pipe-bar="0" x1="16" y1="76" x2="88" y2="76" stroke="var(--diag-accent)" stroke-width="2.2" stroke-linecap="round"/>
-
-                <text class="svg-muted" x="16" y="94" font-size="10.5">ManiSkill</text>
-                <text class="svg-accent" x="160" y="94" font-size="10.5" text-anchor="end">9 tasks</text>
-                <line class="geo-grid" x1="16" y1="100" x2="160" y2="100"/>
-                <line data-pipe-bar="1" x1="16" y1="100" x2="50" y2="100" stroke="var(--diag-accent)" stroke-width="2.2" stroke-linecap="round" opacity="0.82"/>
-
-                <text class="svg-muted" x="16" y="118" font-size="10.5">RoboLab</text>
-                <text class="svg-accent" x="160" y="118" font-size="10.5" text-anchor="end">5 tasks</text>
-                <line class="geo-grid" x1="16" y1="124" x2="160" y2="124"/>
-                <line data-pipe-bar="2" x1="16" y1="124" x2="35" y2="124" stroke="var(--diag-accent)" stroke-width="2.2" stroke-linecap="round" opacity="0.66"/>
-
-                <text class="svg-muted" x="16" y="142" font-size="10.5">RoboDojo</text>
-                <text class="svg-accent" x="160" y="142" font-size="10.5" text-anchor="end">5 tasks</text>
-                <line class="geo-grid" x1="16" y1="148" x2="160" y2="148"/>
-                <line data-pipe-bar="3" x1="16" y1="148" x2="35" y2="148" stroke="var(--diag-accent)" stroke-width="2.2" stroke-linecap="round" opacity="0.54"/>
-
-                <text class="svg-muted" x="16" y="174" font-size="11.5">38 tasks · 9 source RFMs</text>
-              </g>
-
-              <!-- Stage 2: Onset Review (scanner y=78..110 clear of t0 at y=126) -->
-              <g transform="translate(212,20)">
-                <rect class="pipe-node" data-pipe-box="1" x="0" y="0" width="176" height="192" rx="10"/>
-                <text class="svg-amber" x="16" y="26" font-size="11.5" font-weight="550">02</text>
-                <text x="16" y="46" font-size="14.5" font-weight="550">Onset Review</text>
-                <line class="geo-axis" x1="16" y1="96" x2="160" y2="96"/>
-                <line x1="28" y1="90" x2="28" y2="102" stroke="var(--diag-mint)" stroke-width="1.6"/>
-                <line x1="62" y1="90" x2="62" y2="102" stroke="var(--diag-mint)" stroke-width="1.6"/>
-                <line x1="102" y1="84" x2="102" y2="108" stroke="var(--diag-amber)" stroke-width="2"/>
-                <line x1="148" y1="90" x2="148" y2="102" stroke="var(--line-strong)" stroke-width="1.4"/>
-                <text class="svg-muted" x="28" y="126" font-size="9.5" text-anchor="middle">t₀</text>
-                <text class="svg-amber" x="102" y="75" font-size="11" font-weight="600" text-anchor="middle">t*</text>
-                <text class="svg-muted" x="148" y="126" font-size="9.5" text-anchor="middle">T</text>
-                <line data-pipe-scanner x1="42" y1="78" x2="42" y2="110" stroke="var(--diag-amber)" stroke-width="1.6"/>
-                <text class="svg-muted" x="16" y="154" font-size="11.5">11 failure types</text>
-                <text class="svg-muted" x="16" y="172" font-size="11.5">2-pass lead review</text>
-              </g>
-
-              <!-- Y-shaped Data bracket -->
-              <rect x="412" y="8" width="484" height="218" rx="12" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="4 4"/>
-              <text class="svg-accent" x="426" y="25" font-size="11" font-weight="550">Y-shaped records</text>
-
-              <!-- Stage 3: Replay Anchor -->
-              <g transform="translate(422,35)">
-                <rect class="pipe-node" data-pipe-box="2" x="0" y="0" width="168" height="176" rx="10"/>
-                <text class="svg-amber" x="16" y="25" font-size="11.5" font-weight="550">03</text>
-                <text x="16" y="45" font-size="14.5" font-weight="550">Replay Anchor</text>
-                <line class="geo-axis" x1="16" y1="86" x2="152" y2="86"/>
-                <path class="geo-rail" stroke="var(--diag-amber)" d="M 136 82 C 132 58, 98 58, 94 78"/>
-                <path id="pipe-trace-rewind" class="geo-trace" stroke="var(--diag-amber)" d="M 136 82 C 132 58, 98 58, 94 78"/>
-                <circle cx="94" cy="86" r="7.5" fill="none" stroke="var(--diag-amber)" stroke-width="1.3"/>
-                <circle cx="94" cy="86" r="3" fill="var(--diag-amber)"/>
-                <text class="svg-amber" x="94" y="112" font-size="11.5" font-weight="600" text-anchor="middle">s*</text>
-                <text class="svg-muted" x="16" y="144" font-size="11.5">Deterministic state</text>
-                <text class="svg-muted" x="16" y="160" font-size="11.5">reconstruction</text>
-              </g>
-
-              <!-- Stage 4: Y-Fork Branches -->
-              <g transform="translate(658,35)">
-                <rect class="pipe-node" data-pipe-box="3" x="0" y="0" width="224" height="79" rx="10"/>
-                <text class="svg-coral" x="16" y="25" font-size="12.5" font-weight="600">04a · Source continuation</text>
-                <text class="svg-muted" x="16" y="46" font-size="11.5">Original policy τ<tspan baseline-shift="sub" font-size="9">fail</tspan></text>
-                <text class="svg-coral" x="16" y="64" font-size="11">× unresolved failure</text>
-
-                <rect class="pipe-node" data-pipe-box="3b" x="0" y="97" width="224" height="79" rx="10"/>
-                <text class="svg-mint" x="16" y="122" font-size="12.5" font-weight="600">04b · Corrective branch</text>
-                <text class="svg-muted" x="16" y="143" font-size="11.5">State machine &amp; teleop τ<tspan baseline-shift="sub" font-size="9">rec</tspan></text>
-                <text class="svg-mint" x="16" y="161" font-size="11">✓ stage · ✓ task check</text>
-              </g>
-
-              <!-- Stage 5: Augmentation -->
-              <g transform="translate(920,20)">
-                <rect class="pipe-node" data-pipe-box="4" x="0" y="0" width="194" height="192" rx="10"/>
-                <text class="svg-accent" x="18" y="26" font-size="11.5" font-weight="550">05</text>
-                <text x="18" y="46" font-size="14.5" font-weight="550">Augmentation</text>
-                <text class="svg-accent" x="18" y="102" font-size="11.5" font-weight="550">Clean</text>
-                <text class="svg-muted" x="18" y="118" font-size="11">3,368</text>
-                <path class="geo-rail" stroke="var(--diag-accent)" d="M 56 99 C 78 99, 82 72, 108 72"/>
-                <path class="geo-rail" stroke="var(--diag-amber)" d="M 56 99 H 108"/>
-                <path class="geo-rail" stroke="var(--diag-mint)" d="M 56 99 C 78 99, 82 126, 108 126"/>
-                <path id="pipe-trace-aug1" class="geo-trace" stroke="var(--diag-accent)" d="M 56 99 C 78 99, 82 72, 108 72"/>
-                <path id="pipe-trace-aug2" class="geo-trace" stroke="var(--diag-amber)" d="M 56 99 H 108"/>
-                <path id="pipe-trace-aug3" class="geo-trace" stroke="var(--diag-mint)" d="M 56 99 C 78 99, 82 126, 108 126"/>
-                <text class="svg-accent" x="114" y="76" font-size="11" font-weight="550">Bg · 6,000</text>
-                <text class="svg-amber" x="114" y="103" font-size="11" font-weight="550">Emb · 1,000</text>
-                <text class="svg-mint" x="114" y="130" font-size="11" font-weight="550">Mix · 2,000</text>
-                <text class="svg-muted" x="18" y="172" font-size="11.5">12,368 total records</text>
-              </g>
-
-              <!-- Inter-stage connectors -->
-              <path class="geo-rail" stroke="var(--diag-accent)" d="M 180 116 H 212"/>
-              <path class="geo-rail" stroke="var(--diag-accent)" d="M 388 116 H 422"/>
-              <path class="geo-rail" stroke="var(--diag-amber)" d="M 590 121 H 604"/>
-              <path class="geo-rail" stroke="var(--diag-coral)" d="M 604 121 C 630 121, 632 74, 658 74"/>
-              <path class="geo-rail" stroke="var(--diag-mint)" d="M 604 121 C 630 121, 632 171, 658 171"/>
-              <path class="geo-rail" stroke="var(--diag-accent)" d="M 882 121 H 920"/>
-
-              <path id="pipe-trace-12" class="geo-trace" stroke="var(--diag-accent)" d="M 180 116 H 212"/>
-              <path id="pipe-trace-23" class="geo-trace" stroke="var(--diag-accent)" d="M 388 116 H 422"/>
-              <path id="pipe-trace-3y" class="geo-trace" stroke="var(--diag-amber)" d="M 590 121 H 604"/>
-              <path id="pipe-trace-orig" class="geo-trace" stroke="var(--diag-coral)" d="M 604 121 C 630 121, 632 74, 658 74"/>
-              <path id="pipe-trace-corr" class="geo-trace" stroke="var(--diag-mint)" d="M 604 121 C 630 121, 632 171, 658 171"/>
-              <path id="pipe-trace-out" class="geo-trace" stroke="var(--diag-accent)" d="M 882 121 H 920"/>
-
-              <circle cx="604" cy="121" r="7" fill="none" stroke="var(--diag-amber)" stroke-width="1.3"/>
-              <circle cx="604" cy="121" r="2.8" fill="var(--diag-amber)"/>
-            </svg>
-          </div>
-          <div class="pipe-stage-strip" role="group" aria-label="Jump to pipeline stage">
-            <button type="button" class="pipe-step is-active" data-pipe-step="0">
-              <span class="pipe-step-num">01</span>
-              <strong>Source rollout</strong>
-              <span>Collect failures across 38 sim tasks &amp; 9 source RFMs.</span>
-            </button>
-            <button type="button" class="pipe-step" data-pipe-step="1">
-              <span class="pipe-step-num">02</span>
-              <strong>Onset review</strong>
-              <span>Annotate failure onset <em>t</em>* &amp; 11 failure types with lead review.</span>
-            </button>
-            <button type="button" class="pipe-step" data-pipe-step="2">
-              <span class="pipe-step-num">03</span>
-              <strong>Replay anchor</strong>
-              <span>Rewind and deterministically reconstruct physical state <em>s</em>*.</span>
-            </button>
-            <button type="button" class="pipe-step" data-pipe-step="3">
-              <span class="pipe-step-num">04</span>
-              <strong>Y-shaped fork</strong>
-              <span>Pair unresolved continuation with verified stage &amp; task recovery.</span>
-            </button>
-            <button type="button" class="pipe-step" data-pipe-step="4">
-              <span class="pipe-step-num">05</span>
-              <strong>Augmentation</strong>
-              <span>Expand clean pairs with 9,000 visual &amp; embodiment variants.</span>
-            </button>
-          </div>
-        </div>
+        <p>12,368 Y-shaped failure–recovery records (3,368 original + 9,000 visual and embodiment variants) across four simulation platforms and nine source RFMs.</p>
       </div>
 
       <div class="variant-showcase sim-showcase" aria-label="Four simulation platforms in REGAIN">
@@ -672,7 +230,9 @@
           </figure>
           <figure class="sim-card">
             <div class="sim-media-slot">
-              <img class="sim-thumb" src="static/images/variants/original.jpg" alt="ManiSkill StackCube-v1 Franka Panda scene" width="640" height="360" loading="lazy">
+              <video class="sim-video" autoplay muted loop playsinline preload="metadata" title="Click to pause / play" aria-label="ManiSkill simulation platform rollout">
+                <source src="static/videos/simulators/maniskill-demo.mp4" type="video/mp4">
+              </video>
               <span class="sim-badge-overlay">9 tasks · S</span>
             </div>
             <figcaption>
@@ -680,7 +240,7 @@
                 <strong>ManiSkill</strong>
                 <span class="sim-scope-tag">Orig + Variants</span>
               </div>
-              <span class="sim-card-meta">Single-arm Franka · StackCube-v1</span>
+              <span class="sim-card-meta">Single-arm Franka · PegInsertionSide-v1</span>
             </figcaption>
           </figure>
           <figure class="sim-card">
@@ -716,95 +276,93 @@
         </div>
       </div>
 
-      <div class="variant-showcase" id="variant-wipe-mount" aria-label="Interactive Before and After Variant Split-Wipe Comparator">
+      <!-- Interactive 3D Colored Point Cloud + Multi-View + Y-Branch Explorer -->
+      <div class="viz-block" id="pc-explorer-mount" aria-label="Interactive 3D colored point cloud and multi-view Y-branch explorer"></div>
+
+      <div class="variant-showcase" id="variant-wipe-mount" aria-label="Visual and embodiment variants comparator">
         <div class="comp-head">
           <div>
-            <h3>Visual &amp; embodiment variants</h3>
-            <span>Same episode &amp; frame · ManiSkill StackCube-v1 (frame 74)</span>
+            <h3>Visual &amp; embodiment variants (9,000 augmented records)</h3>
+            <span>6,000 background · 1,000 embodiment · 2,000 combined across ManiSkill, RoboTwin &amp; RoboLab</span>
           </div>
-          <div class="variant-pills" role="tablist" aria-label="Select augmentation variant to compare against Original">
+          <div class="viz-pill-group" role="tablist" aria-label="Switch between live video and static 4-way variant view" data-var-mode-tabs>
+            <button type="button" class="viz-pill is-active" role="tab" aria-selected="true" data-var-mode="video">Live Video</button>
+            <button type="button" class="viz-pill" role="tab" aria-selected="false" data-var-mode="static">Static 4-Way</button>
+          </div>
+        </div>
+
+        <!-- Tab 1 (Default): Synchronized Live Video Split-Wipe & Cross-Embodiment Rollouts -->
+        <div id="variant-video-mount" data-var-panel="video" aria-label="Synchronized live video variant split-wipe and embodiment rollouts"></div>
+
+        <!-- Tab 2: Static 4-Way Same-Frame Comparator -->
+        <div data-var-panel="static" hidden>
+          <div class="variant-pills" role="tablist" aria-label="Select augmentation variant to compare against Original" style="margin-bottom:12px;">
             <button type="button" class="variant-pill is-active" role="tab" aria-selected="true" data-variant="background">Background (6,000)</button>
             <button type="button" class="variant-pill" role="tab" aria-selected="false" data-variant="embodiment">Embodiment (1,000)</button>
             <button type="button" class="variant-pill" role="tab" aria-selected="false" data-variant="combined">Combined (2,000)</button>
           </div>
-        </div>
-
-        <div class="variant-wipe-layout">
-          <div class="variant-wipe-main">
-            <div class="variant-wipe-stage" style="--wipe: 36%;" data-wipe-stage>
-              <img class="variant-wipe-after" data-wipe-after-img src="static/images/variants/background.jpg" alt="Background-randomized StackCube-v1 scene with pink table and green backdrop" width="640" height="360">
-              <div class="variant-wipe-before">
-                <img src="static/images/variants/original.jpg" alt="Original clean StackCube-v1 scene with Franka Panda arm" width="640" height="360">
+          <div class="variant-wipe-layout">
+            <div class="variant-wipe-main">
+              <div class="variant-wipe-stage" style="--wipe: 36%;" data-wipe-stage>
+                <img class="variant-wipe-after" data-wipe-after-img src="static/images/variants/background.jpg" alt="Background-randomized StackCube-v1 scene with pink table and green backdrop" width="640" height="360">
+                <div class="variant-wipe-before">
+                  <img src="static/images/variants/original.jpg" alt="Original clean StackCube-v1 scene with Franka Panda arm" width="640" height="360">
+                </div>
+                <span class="variant-wipe-badge is-left">Original · 3,368</span>
+                <span class="variant-wipe-badge is-right" data-wipe-after-badge>Background · 6,000</span>
+                <div class="variant-wipe-divider" role="slider" tabindex="0" aria-label="Drag to compare Original and Variant scenes" aria-valuemin="0" aria-valuemax="100" aria-valuenow="36" data-wipe-handle>
+                  <span class="variant-wipe-knob" aria-hidden="true">↔</span>
+                </div>
               </div>
-              <span class="variant-wipe-badge is-left">Original · 3,368</span>
-              <span class="variant-wipe-badge is-right" data-wipe-after-badge>Background · 6,000</span>
-              <div class="variant-wipe-divider" role="slider" tabindex="0" aria-label="Drag to compare Original and Variant scenes" aria-valuemin="0" aria-valuemax="100" aria-valuenow="36" data-wipe-handle>
-                <span class="variant-wipe-knob" aria-hidden="true">↔</span>
+
+              <div class="variant-thumb-strip" role="group" aria-label="Variant thumbnails">
+                <button type="button" class="variant-thumb" data-thumb-variant="original">
+                  <img src="static/images/variants/original.jpg" alt="Original clean StackCube-v1 thumbnail" width="320" height="180" loading="lazy">
+                  <span><strong>Original</strong><em>3,368 · Franka</em></span>
+                </button>
+                <button type="button" class="variant-thumb is-active" data-thumb-variant="background">
+                  <img src="static/images/variants/background.jpg" alt="Background variant thumbnail" width="320" height="180" loading="lazy">
+                  <span><strong>Background</strong><em>6,000 · Surface</em></span>
+                </button>
+                <button type="button" class="variant-thumb" data-thumb-variant="embodiment">
+                  <img src="static/images/variants/embodiment.jpg" alt="Embodiment variant thumbnail" width="320" height="180" loading="lazy">
+                  <span><strong>Embodiment</strong><em>1,000 · UR10e</em></span>
+                </button>
+                <button type="button" class="variant-thumb" data-thumb-variant="combined">
+                  <img src="static/images/variants/combined.jpg" alt="Combined variant thumbnail" width="320" height="180" loading="lazy">
+                  <span><strong>Combined</strong><em>2,000 · xArm6 + Bg</em></span>
+                </button>
               </div>
             </div>
 
-            <div class="variant-thumb-strip" role="group" aria-label="Variant thumbnails">
-              <button type="button" class="variant-thumb" data-thumb-variant="original">
-                <img src="static/images/variants/original.jpg" alt="Original clean StackCube-v1 thumbnail" width="320" height="180" loading="lazy">
-                <span><strong>Original</strong><em>3,368 · Franka</em></span>
-              </button>
-              <button type="button" class="variant-thumb is-active" data-thumb-variant="background">
-                <img src="static/images/variants/background.jpg" alt="Background variant thumbnail" width="320" height="180" loading="lazy">
-                <span><strong>Background</strong><em>6,000 · Surface</em></span>
-              </button>
-              <button type="button" class="variant-thumb" data-thumb-variant="embodiment">
-                <img src="static/images/variants/embodiment.jpg" alt="Embodiment variant thumbnail" width="320" height="180" loading="lazy">
-                <span><strong>Embodiment</strong><em>1,000 · UR10e</em></span>
-              </button>
-              <button type="button" class="variant-thumb" data-thumb-variant="combined">
-                <img src="static/images/variants/combined.jpg" alt="Combined variant thumbnail" width="320" height="180" loading="lazy">
-                <span><strong>Combined</strong><em>2,000 · xArm6 + Bg</em></span>
-              </button>
-            </div>
+            <aside class="variant-meta-panel">
+              <div class="variant-meta-active">
+                <span class="variant-meta-kicker">Active comparison</span>
+                <strong data-wipe-title>Original vs. Background (6,000)</strong>
+                <p data-wipe-desc>Franka Panda clean frame compared against randomized table texture and green studio backdrop.</p>
+                <span class="variant-meta-hint">Drag curtain or use ← / → arrow keys</span>
+              </div>
+              <p class="corpus-caveat">
+                <strong>9 source policies:</strong> <strong>VLA</strong> (π<sub>0</sub>-FAST, π<sub>0.5</sub>, X-VLA · 6,207), <strong>WAM</strong> (FastWAM, LingBot-VA, Cosmos3-Edge, OpenWAM · 3,334), and <strong>RDT</strong> (RDT, H-RDT · 2,827).
+              </p>
+            </aside>
           </div>
-
-          <aside class="variant-meta-panel">
-            <div class="variant-meta-active">
-              <span class="variant-meta-kicker">Active comparison</span>
-              <strong data-wipe-title>Original vs. Background (6,000)</strong>
-              <p data-wipe-desc>Franka Panda clean frame compared against randomized table texture and green studio backdrop.</p>
-              <span class="variant-meta-hint">Drag curtain or use ← / → arrow keys</span>
-            </div>
-            <p class="corpus-caveat">
-              <strong>Corpus scope &amp; 9 source policies:</strong> The 9,000 augmentation variants (6,000 background, 1,000 embodiment, 2,000 combined) are generated across the first three simulation platforms (ManiSkill, RoboTwin, RoboLab; excluding RoboDojo). Across all 12,368 records, source rollouts span 9 RFMs in 3 families: <strong>VLA</strong> (\(\pi_0\)-FAST, \(\pi_{0.5}\), X-VLA · 6,207), <strong>WAM</strong> (FastWAM, LingBot-VA, Cosmos3-Edge, OpenWAM · 3,334), and <strong>RDT</strong> (RDT, H-RDT · 2,827).
-            </p>
-          </aside>
         </div>
       </div>
 
-      <div class="variant-showcase" aria-label="Representative keyframes for top 4 real-RFM failure types">
+      <div class="variant-showcase" aria-label="Interactive video gallery for all 11 real-RFM failure types">
         <div class="comp-head">
-          <h3>Real-RFM failure taxonomy (top 4 of 11 types)</h3>
-          <span>Reviewed onset keyframes · 80.3% of all 12,368 records</span>
+          <h3>Real-RFM failure taxonomy (all 11 failure types · live Y-branches)</h3>
+          <span>Switch any card between Failure onset and Recovery demonstration · 12,368 records</span>
         </div>
-        <div class="variant-grid">
-          <figure class="variant-item">
-            <img src="static/images/failures/spatial_misalignment.jpg" alt="Spatial misalignment failure frame on place shoe" width="480" height="270" loading="lazy">
-            <figcaption><strong>Spatial misalignment · 33.3%</strong><span>\(\pi_{0.5}\) · place shoe</span></figcaption>
-          </figure>
-          <figure class="variant-item">
-            <img src="static/images/failures/repeated_stage.jpg" alt="Stalled progress failure frame on stack blocks three" width="480" height="270" loading="lazy">
-            <figcaption><strong>Stalled progress · 24.8%</strong><span>\(\pi_{0.5}\) · stack blocks three</span></figcaption>
-          </figure>
-          <figure class="variant-item">
-            <img src="static/images/failures/unstable_grasp.jpg" alt="Grasp slippage failure frame on beat block hammer" width="480" height="270" loading="lazy">
-            <figcaption><strong>Grasp slippage · 14.6%</strong><span>\(\pi_{0.5}\) · beat block hammer</span></figcaption>
-          </figure>
-          <figure class="variant-item">
-            <img src="static/images/failures/gripper_timing.jpg" alt="Mistimed gripper failure frame on hanging mug" width="480" height="270" loading="lazy">
-            <figcaption><strong>Mistimed gripper · 7.6%</strong><span>RDT · hanging mug</span></figcaption>
-          </figure>
-        </div>
-      </div>
+        <div id="fail11-gallery-mount"></div>
 
-      <!-- Always-visible Fig. 2 Corpus & 11-Failure-Type Interactive Explorer -->
-      <div class="corpus-mount-wrap">
-        <div id="fig2-corpus-mount" aria-label="Fig. 2 11-failure-type distribution and corpus composition"></div>
+        <details class="viz-details">
+          <summary>View corpus composition &amp; 11-failure distribution charts</summary>
+          <div class="corpus-mount-wrap">
+            <div id="fig2-corpus-mount" aria-label="Fig. 2 11-failure-type distribution and corpus composition"></div>
+          </div>
+        </details>
       </div>
 
       <!-- Table I Benchmark Comparison -->
@@ -969,6 +527,9 @@
           <a href="#real-robot">Physical Franka validation →</a>
         </span>
       </div>
+
+      <!-- Track 2 Multi-Method Side-by-Side Arena -->
+      <div id="t2-arena-mount" aria-label="Track 2 multi-method side-by-side comparison arena"></div>
     </div>
   </section>
 
@@ -1189,7 +750,10 @@
               </div>
             </div>
           </div>
-          <div id="twa-explorer-mount" aria-label="Interactive TWA decay kernel explorer"></div>
+          <details class="viz-details">
+            <summary>Explore interactive TWA timing-weight curve</summary>
+            <div id="twa-explorer-mount" aria-label="Interactive TWA decay kernel explorer"></div>
+          </details>
         </div>
       </article>
 
@@ -1212,7 +776,7 @@
           <span class="qa-number" aria-hidden="true">03</span>
           <h3>How does takeover timing affect local repair — and why does chunking matter?</h3>
           <p class="qa-takeaway">Both early and late interventions underperform onset, and stale action chunks waste the recoverable window.</p>
-          <p>Varying takeover offset relative to onset (Table III), <strong>Recovery-SFT</strong> (300 trials/offset) peaks at onset with <strong>16.0%</strong> (<strong>37</strong> completions vs. <strong>31</strong> / 13.3% at −2 s), and <strong>Astra</strong> (150 trials/offset) peaks at <strong>13.3%</strong> at onset and drops on both sides. Moreover, across <strong>40 matched BGR alarms</strong> in RoboTwin, of <strong>4</strong> failures rescued by a separate recoverer, <strong>2</strong> also succeed simply by <strong>truncating the active action chunk at the alarm</strong> and re-querying π<sub>src</sub>.</p>
+          <p>Varying takeover offset relative to onset (Table III), <strong>Recovery-SFT</strong> (300 trials/offset) peaks at onset with <strong>16.0%</strong> (<strong>37</strong> completions vs. <strong>31</strong> / 13.3% at −2 s), and <strong>Astra</strong> (150 trials/offset) peaks at <strong>13.3%</strong> at onset and drops on both sides. Moreover, across <strong>40 matched BGR alarms</strong> in RoboTwin, of <strong>4</strong> failures rescued by a separate recoverer, <strong>2</strong> also succeed simply by <strong>truncating the active action chunk at the alarm</strong> and re-querying the source policy.</p>
         </div>
         <div class="qa-media">
           <div id="qa3-offset-mount" aria-label="Table III takeover offset curve for Recovery-SFT and Astra"></div>
@@ -1226,7 +790,7 @@
           <span class="qa-number" aria-hidden="true">04</span>
           <h3>When does local repair translate into final task completion?</h3>
           <p class="qa-takeaway">Local stage repair does not guarantee net online rescue.</p>
-          <p>Of <strong>248</strong> successful Astra repairs (33.1% of 750), <strong>55</strong> finish at handoff and π<sub>src</sub> completes <strong>73 of the remaining 193 (37.8%)</strong> — <strong>128/750 (17.1%)</strong> overall while <strong>120</strong> fail post-handoff. Online, false triggers can disrupt succeeding runs (<strong>BGR −22.0 pp</strong> on MS vs. <strong>Spotter + Astra +2.3 pp</strong> on RT).</p>
+          <p>Of <strong>248</strong> successful Astra repairs (33.1% of 750), <strong>55</strong> finish at handoff and the source policy completes <strong>73 of the remaining 193 (37.8%)</strong> — <strong>128/750 (17.1%)</strong> overall while <strong>120</strong> fail post-handoff. Online, false triggers can disrupt succeeding runs (<strong>BGR −22.0 pp</strong> on MS vs. <strong>Spotter + Astra +2.3 pp</strong> on RT).</p>
           <div id="qa4-funnel-mount" aria-label="Proportional handoff bottleneck funnel from 750 cases to final task completion"></div>
         </div>
         <div class="qa-media">
@@ -1264,6 +828,19 @@
                     <figcaption class="is-fail" data-t3-cap="harm-on">ON · × Fail</figcaption>
                   </figure>
                 </div>
+              </div>
+            </div>
+            <div class="t3-phase-strip" aria-label="Closed-loop online rescue execution stages">
+              <div style="font-size:0.74rem;color:var(--ink-muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                <span><strong>Closed-loop ON pipeline</strong> · Every online intervention traverses 5 handoff stages</span>
+                <span style="font-family:var(--font-mono);font-size:0.68rem;">Net gain = Rescue (R) − Harm (H)</span>
+              </div>
+              <div class="t3-phase-bar">
+                <div class="t3-phase-seg">1. Source Policy</div>
+                <div class="t3-phase-seg is-alarm">2. Alarm</div>
+                <div class="t3-phase-seg is-rec">3. Recovery Takeover</div>
+                <div class="t3-phase-seg is-handoff">4. Handoff</div>
+                <div class="t3-phase-seg">5. Source Resume</div>
               </div>
             </div>
           </div>

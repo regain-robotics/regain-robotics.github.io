@@ -233,7 +233,7 @@
       id: 'baseline', name: 'Source cont.', displayName: 'Source cont.', colorVar: '--ser-source',
       overall: 13.3, ratio: '100/750',
       reorient: 15.3, precise: 9.4, large: 8.2, displaced: 19.7, reasoning: 7.6, bimanual: 8.2, timely: 0.0,
-      note: 'Original source policy π_src continued directly from the reviewed failure state (100/750).'
+      note: 'Original source policy continued directly from the reviewed failure state (100/750).'
     },
     {
       id: 'retract', name: 'Retract & retry', displayName: 'Retract-and-Retry', colorVar: '--ser-retract',
@@ -345,7 +345,7 @@
       detector: 'BGR',
       separateRecovererRescued: 4,
       truncationRescued: 2,
-      summary: 'Across 40 matched BGR alarms in RoboTwin, 2 of 4 failures rescued by a separate recoverer also succeed simply by truncating the current action chunk and re-querying π_src.'
+      summary: 'Across 40 matched BGR alarms in RoboTwin, 2 of 4 failures rescued by a separate recoverer also succeed simply by truncating the current action chunk and re-querying the source policy.'
     }
   };
 

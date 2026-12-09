@@ -349,7 +349,7 @@
     if (!panel.querySelector('.board-protocol')) {
       const protocol = document.createElement('details');
       protocol.className = 'board-protocol';
-      protocol.innerHTML = `<summary>Evaluation details &amp; footnotes</summary><p>TWA evaluates causal onset alignment at \\(\\tau = 15\\text{ s}\\) and \\(\\lambda = 0.25\\) across 1,000 clean sequences and 500 background-randomized replays (1,500 total). FS denotes FailSafe; † marks Qwen adaptations. Hover or click any scatter point or table row to inspect crosshairs and cross-highlight.</p>`;
+      protocol.innerHTML = `<summary>Evaluation details &amp; footnotes</summary><p>TWA evaluates causal onset alignment (15 s half-width, 0.25 false-alarm weight) across 1,000 clean sequences and 500 background-randomized replays (1,500 total). FS denotes FailSafe; † marks Qwen adaptations. Hover or click any scatter point or table row to inspect crosshairs and cross-highlight.</p>`;
       panel.append(protocol);
       window.REGAIN_RENDER_MATH?.(protocol);
     }
@@ -499,7 +499,7 @@
       const regimeLabel = view === 'clean' ? 'Clean (1,000)' : view === 'random' ? 'Random (500)' : 'Total (1,500)';
       head.innerHTML = `
         <div>
-          <h4 class="lb-chart-title">Query latency (\\(\\log_{10}\\text{ ms}\\)) vs. ${regimeLabel} TWA (%)</h4>
+          <h4 class="lb-chart-title">Query latency (log ms) vs. ${regimeLabel} TWA (%)</h4>
           <p class="lb-chart-sub">Real-Time Sweet Spot (&lt; 500 ms, &gt; 65% TWA) separates deployable local visual monitors from multi-second API models.</p>
         </div>
         <div class="lb-legend" aria-label="Monitor family symbols">
@@ -1128,7 +1128,7 @@
     if (!panel.querySelector('.board-protocol')) {
       const protocol = document.createElement('details');
       protocol.className = 'board-protocol';
-      protocol.innerHTML = `<summary>Evaluation details &amp; footnotes</summary><p>Each system uses its own matched OFF baseline. OFF → ON counts task completions out of \\(N\\) paired starts; Rescue (\\(+R\\)) and Harm (\\(-H\\)) count pairs that flip in either direction; \\(\\Delta = (R - H) / N\\) in percentage points. Click any bar or column header to inspect.</p>`;
+      protocol.innerHTML = `<summary>Evaluation details &amp; footnotes</summary><p>Each system uses its own matched OFF baseline. OFF → ON counts task completions across paired starts; Rescue and Harm count pairs that flip in either direction; Net Gain is the percentage-point difference between Rescue and Harm. Click any bar or column header to inspect.</p>`;
       panel.append(protocol);
       window.REGAIN_RENDER_MATH?.(protocol);
     }
@@ -1164,7 +1164,7 @@
       const readout = divergingMount.querySelector('[data-t3-hover-readout]');
       if (!readout) return;
       if (!key) {
-        readout.textContent = 'Hover or click any butterfly row or table entry to inspect paired Rescue (\\(+R\\)), Harm (\\(-H\\)), and net \\(\\Delta\\mathrm{SR}\\).';
+        readout.textContent = 'Hover or click any butterfly row or table entry to inspect paired Rescue, Harm, and net success gain.';
         window.REGAIN_RENDER_MATH?.(readout);
         return;
       }
@@ -1181,13 +1181,13 @@
       head.className = 'lb-chart-head';
       head.innerHTML = `
         <div>
-          <h4 class="lb-chart-title">Online rescue (\\(+R\\)) vs. harm (\\(-H\\)) across paired starts</h4>
-          <p class="lb-chart-sub">Center 0-axis splits rescued failures (right) from disrupted baseline successes (left); net \\(\\Delta\\mathrm{SR} = (R - H) / N\\).</p>
+          <h4 class="lb-chart-title">Online rescue vs. harm across paired starts</h4>
+          <p class="lb-chart-sub">Center 0-axis splits rescued failures (right) from disrupted baseline successes (left).</p>
         </div>
         <div class="lb-legend">
-          <span class="lb-leg-item"><i class="leg-bar is-harm"></i>Harm (\\(-H\\))</span>
-          <span class="lb-leg-item"><i class="leg-bar is-rescue"></i>Rescue (\\(+R\\))</span>
-          <span class="lb-leg-item"><i class="leg-diamond is-net"></i>Net (\\(R - H\\))</span>
+          <span class="lb-leg-item"><i class="leg-bar is-harm"></i>Harm</span>
+          <span class="lb-leg-item"><i class="leg-bar is-rescue"></i>Rescue</span>
+          <span class="lb-leg-item"><i class="leg-diamond is-net"></i>Net gain</span>
         </div>
       `;
 
