@@ -46,8 +46,10 @@
 
   // --- 1. Data Generation: Fig. 2 11-Failure-Type Distribution + Corpus Breakdown ---
   function mountFig2Corpus() {
-    const mount = document.getElementById('fig2-corpus-mount');
-    if (!mount || !Array.isArray(DATA.FAILURE_TAXONOMY)) return;
+    const legacyMount = document.getElementById('fig2-corpus-mount');
+    const chartSlot = document.getElementById('fail11-chart-slot');
+    const compMount = document.getElementById('corpus-composition-mount');
+    if ((!legacyMount && !chartSlot && !compMount) || !Array.isArray(DATA.FAILURE_TAXONOMY)) return;
 
     const taxonomy = DATA.FAILURE_TAXONOMY;
     const platforms = DATA.PLATFORMS || [];
@@ -65,13 +67,12 @@
     const head = el('div', { className: 'fig2-head' });
     const titleWrap = el('div', { className: 'fig2-title-wrap' });
     titleWrap.append(
-      el('h3', {}, 'Failure-type distribution'),
-      el('span', { className: 'fig2-sub' }, `${fmtNum(meta.totalRecords)} records · Top-4 = ${meta.top4Pct}% · Long-tail = ${meta.longTailPct}%`)
+      el('h3', {}, 'Failure-type distribution')
     );
 
     const toggle = el('div', { className: 'fig2-scale-toggle', role: 'group', 'aria-label': 'Failure count scale' });
-    const btnFull = el('button', { type: 'button', className: 'fig2-seg-btn is-active', 'aria-pressed': 'true' }, 'Full Scale');
-    const btnZoom = el('button', { type: 'button', className: 'fig2-seg-btn', 'aria-pressed': 'false' }, 'Zoom Rarest 3 (0–100)');
+    const btnFull = el('button', { type: 'button', className: 'fig2-seg-btn is-active', 'aria-pressed': 'true' }, 'Full');
+    const btnZoom = el('button', { type: 'button', className: 'fig2-seg-btn', 'aria-pressed': 'false' }, 'Zoom 0–100');
     toggle.append(btnFull, btnZoom);
     head.append(titleWrap, toggle);
 
@@ -115,15 +116,26 @@
       track.append(fill, clipTag);
 
       row.append(metaRow, track);
-      const selectItem = () => {
+      const selectItem = (fromClick = false) => {
         updateDetail(item);
         rowRefs.forEach(r => r.row.classList.toggle('is-selected', r.item === item));
+        if (fromClick) {
+          window.dispatchEvent(new CustomEvent('regain:fail11-select', { detail: { index: idx } }));
+        }
       };
-      row.addEventListener('mouseenter', selectItem);
-      row.addEventListener('focus', selectItem);
-      row.addEventListener('click', selectItem);
+      row.addEventListener('mouseenter', () => selectItem(false));
+      row.addEventListener('focus', () => selectItem(false));
+      row.addEventListener('click', () => selectItem(true));
       barsWrap.appendChild(row);
       return { item, row, valEl, fill, clipTag };
+    });
+
+    window.addEventListener('regain:fail11-changed', (e) => {
+      const idx = Number(e.detail && e.detail.index);
+      if (Number.isInteger(idx) && rowRefs[idx]) {
+        updateDetail(rowRefs[idx].item);
+        rowRefs.forEach((r, i) => r.row.classList.toggle('is-selected', i === idx));
+      }
     });
 
     function renderBars() {
@@ -177,90 +189,113 @@
     );
     rHead.appendChild(rTitle);
 
-    // 4-Simulator breakdown
-    const simBlock = el('div', { className: 'fig2-subblock' });
-    simBlock.appendChild(el('h4', {}, '4 simulation platforms (38 tasks)'));
-    const simList = el('ul', { className: 'fig2-sim-list' });
-    const maxTasks = Math.max(...platforms.map(p => p.tasks), 19);
-    platforms.forEach(p => {
-      const li = el('li', { className: 'fig2-sim-row' });
-      const top = el('div', { className: 'fig2-sim-top' });
-      top.append(
-        el('span', { className: 'fig2-sim-name' }, p.name),
-        el('span', { className: 'fig2-sim-badge' }, p.hasVariants ? 'Orig + Variants' : 'Original only'),
-        el('span', { className: 'fig2-sim-val' }, `${p.tasks} tasks`)
-      );
-      const track = el('div', { className: 'fig2-track is-thin' });
-      track.appendChild(el('span', {
-        className: `fig2-fill ${p.hasVariants ? 'is-cobalt' : 'is-slate'}`,
-        style: `transform: scaleX(${(p.tasks / maxTasks).toFixed(4)})`
-      }));
-      li.append(top, track);
-      simList.appendChild(li);
-    });
-    simBlock.appendChild(simList);
-    simBlock.appendChild(el('p', { className: 'fig2-aug-note' },
-      'Augmentation scope: all 9,000 variants (6,000 background, 1,000 embodiment, 2,000 combined) are generated across the first 3 platforms (RoboTwin, ManiSkill, RoboLab); RoboDojo provides original failures only.'
-    ));
+    // Granular statistical panels (zero prose fluff, paper-exact counts)
+    const platformStats = [
+      { name: 'RoboTwin',  tasks: 19, count: 7236, pct: 58.5, color: 'var(--accent)' },
+      { name: 'ManiSkill', tasks: 9,  count: 3579, pct: 28.9, color: '#3b82f6' },
+      { name: 'RoboLab',   tasks: 5,  count: 1185, pct: 9.6,  color: 'var(--sig-anchor)' },
+      { name: 'RoboDojo',  tasks: 5,  count: 368,  pct: 3.0,  color: 'var(--sig-pre)' }
+    ];
 
-    // Augmentation split bar
-    const augBlock = el('div', { className: 'fig2-subblock' });
-    augBlock.appendChild(el('h4', {}, 'Variant composition (12,368 records)'));
-    const augBar = el('div', { className: 'fig2-split-bar', role: 'img', 'aria-label': 'Original 3,368, Background 6,000, Combined 2,000, Embodiment 1,000' });
-    const augLegend = el('div', { className: 'fig2-split-legend' });
-    const augColors = {
-      original: 'var(--ink)',
-      background: 'var(--ser-astra)',
-      combined: 'var(--sig-rec)',
-      embodiment: 'var(--sig-anchor)'
-    };
-    const orderedAug = ['background', 'original', 'combined', 'embodiment']
-      .map(id => augmentations.find(a => a.id === id))
-      .filter(Boolean);
-    orderedAug.forEach(a => {
-      const seg = el('span', {
-        className: 'fig2-split-seg',
-        style: `width:${a.pct.toFixed(2)}%;background:${augColors[a.id] || 'var(--accent)'}`,
-        title: `${a.label}: ${fmtNum(a.count)} (${a.pct.toFixed(1)}%)`
-      }, a.pct >= 24 ? `${a.label} ${a.pct.toFixed(1)}%` : a.pct >= 14 ? `${a.pct.toFixed(1)}%` : '');
-      augBar.appendChild(seg);
+    const policyStats = [
+      { name: 'π0-FAST',      fam: 'VLA', count: 2583, pct: 21.5, color: 'var(--fam-vla)' },
+      { name: 'π0.5',         fam: 'VLA', count: 2106, pct: 17.6, color: 'var(--fam-vla)' },
+      { name: 'RDT',          fam: 'RDT', count: 2061, pct: 17.2, color: 'var(--fam-rdt)' },
+      { name: 'FastWAM',      fam: 'WAM', count: 1470, pct: 12.3, color: 'var(--fam-wam)' },
+      { name: 'X-VLA',        fam: 'VLA', count: 1362, pct: 11.4, color: 'var(--fam-vla)' },
+      { name: 'LingBot-VA',   fam: 'WAM', count: 1350, pct: 11.3, color: 'var(--fam-wam)' },
+      { name: 'H-RDT',        fam: 'RDT', count: 726,  pct: 6.1,  color: 'var(--fam-rdt)' },
+      { name: 'Cosmos3-Edge', fam: 'WAM', count: 342,  pct: 2.9,  color: 'var(--fam-wam)' },
+      { name: 'RoboDojo (+OpenWAM)', fam: 'Mix', count: 368, pct: 3.0, color: 'var(--sig-pre)' }
+    ];
 
-      const leg = el('div', { className: 'fig2-leg-item' });
-      leg.append(
-        el('i', { style: `background:${augColors[a.id] || 'var(--accent)'}` }),
-        el('span', {}, a.label),
-        el('b', {}, fmtNum(a.count))
-      );
-      augLegend.appendChild(leg);
-    });
-    augBlock.append(augBar, augLegend);
+    const variantStats = [
+      { name: 'Background', count: 6000, pct: 48.5, color: 'var(--ser-astra)' },
+      { name: 'Original',   count: 3368, pct: 27.2, color: 'var(--ink)' },
+      { name: 'Combined',   count: 2000, pct: 16.2, color: 'var(--sig-rec)' },
+      { name: 'Embodiment', count: 1000, pct: 8.1,  color: 'var(--sig-anchor)' }
+    ];
 
-    // 3-Family / 9-Source-RFM breakdown (Cobalt / Teal / Ochre)
-    const rfmBlock = el('div', { className: 'fig2-subblock' });
-    rfmBlock.appendChild(el('h4', {}, '3 RFM families · 9 source policies'));
-    const rfmBar = el('div', { className: 'fig2-split-bar', role: 'img', 'aria-label': 'VLA 6,207 (50.2%), WAM 3,334 (27.0%), RDT 2,827 (22.9%)' });
-    const rfmCards = el('div', { className: 'fig2-rfm-cards' });
-    families.forEach(f => {
-      const color = `var(${f.colorVar || '--accent'})`;
-      rfmBar.appendChild(el('span', {
-        className: 'fig2-split-seg',
-        style: `width:${f.pct.toFixed(2)}%;background:${color}`
-      }, `${f.label} ${f.pct.toFixed(1)}%`));
+    const capStats = [
+      { name: 'Reorientation', count: 457 },
+      { name: 'Large-range',   count: 207 },
+      { name: 'Displaced obj', count: 157 },
+      { name: 'Precision',     count: 128 },
+      { name: 'Reasoning',     count: 118 },
+      { name: 'Bimanual',      count: 61 },
+      { name: 'Timely',        count: 21 }
+    ];
 
-      const card = el('div', { className: 'fig2-rfm-card', style: `border-top-color:${color}` });
-      card.append(
-        el('span', { className: 'fig2-rfm-label', style: `color:${color}` }, f.label),
-        el('strong', { className: 'fig2-rfm-count' }, fmtNum(f.count)),
-        el('span', { className: 'fig2-rfm-pct' }, `${f.pct.toFixed(1)}% · ${f.fullLabel}`)
-      );
-      rfmCards.appendChild(card);
-    });
-    rfmBlock.append(rfmBar, rfmCards);
+    function buildBarList(items, maxVal, opts = {}) {
+      const ul = el('ul', { className: 'stat-bars' });
+      items.forEach(it => {
+        const li = el('li', { className: 'stat-bar-row' });
+        const top = el('div', { className: 'stat-bar-top' });
+        const nameSpan = el('span', { className: 'stat-bar-name' }, it.name);
+        if (it.fam) {
+          nameSpan.appendChild(el('em', { className: `stat-fam-tag is-${it.fam.toLowerCase()}` }, it.fam));
+        } else if (it.tasks) {
+          nameSpan.appendChild(el('em', { className: 'stat-sub-tag' }, `${it.tasks}t`));
+        }
+        const valText = opts.pctOnly === false
+          ? fmtNum(it.count)
+          : `${fmtNum(it.count)} (${it.pct.toFixed(1)}%)`;
+        top.append(nameSpan, el('span', { className: 'stat-bar-val' }, valText));
+        const track = el('div', { className: 'stat-bar-track' });
+        track.appendChild(el('span', {
+          className: 'stat-bar-fill',
+          style: `width:${Math.max(2, (it.count / maxVal) * 100).toFixed(1)}%;background:${it.color || 'var(--accent)'}`
+        }));
+        li.append(top, track);
+        ul.appendChild(li);
+      });
+      return ul;
+    }
 
-    rightCard.append(rHead, simBlock, augBlock, rfmBlock);
-    grid.append(leftCard, rightCard);
-    mount.innerHTML = '';
-    mount.appendChild(grid);
+    // Col 1: Simulators + Variants
+    const col1 = el('div', { className: 'fig2-subblock' });
+    col1.append(
+      el('h4', {}, 'By Platform (12,368)'),
+      buildBarList(platformStats, 7236),
+      el('h4', { className: 'stat-subhead' }, 'By Variant (12,368)'),
+      buildBarList(variantStats, 6000)
+    );
+
+    // Col 2: Individual Source Policies (9 models)
+    const col2 = el('div', { className: 'fig2-subblock' });
+    const pHead = el('div', { className: 'stat-head-row' });
+    pHead.append(
+      el('h4', {}, 'By Source RFM (9 Models)'),
+      el('span', { className: 'stat-fam-legend' }, 'VLA 50.2% · WAM 27.0% · RDT 22.9%')
+    );
+    col2.append(pHead, buildBarList(policyStats, 2583));
+
+    // Col 3: Recovery Capabilities (750-case cohort)
+    const col3 = el('div', { className: 'fig2-subblock' });
+    const cHead = el('div', { className: 'stat-head-row' });
+    cHead.append(
+      el('h4', {}, 'By Capability (750 Eval Cases)'),
+      el('span', { className: 'stat-fam-legend' }, 'Multi-label')
+    );
+    col3.append(cHead, buildBarList(capStats, 457, { pctOnly: false }));
+
+    if (chartSlot || compMount) {
+      if (chartSlot) {
+        chartSlot.innerHTML = '';
+        chartSlot.appendChild(leftCard);
+      }
+      if (compMount) {
+        const compGrid = el('div', { className: 'corpus-comp-3col' });
+        compGrid.append(col1, col2, col3);
+        compMount.innerHTML = '';
+        compMount.appendChild(compGrid);
+      }
+    } else if (legacyMount) {
+      rightCard.append(rHead, col1, col2, col3);
+      grid.append(leftCard, rightCard);
+      legacyMount.innerHTML = '';
+      legacyMount.appendChild(grid);
+    }
   }
 
   // --- 2. Research Q&A 01: Interactive TWA Decay Kernel Explorer ---
@@ -821,9 +856,6 @@
       });
 
       const readout = el('div', { className: 'qa3-readout', 'aria-live': 'polite' });
-      const callout = el('div', { className: 'qa3-callout' },
-        `Table III completions: Recovery-SFT achieves ${sft.completionsAtOnset} completions at Onset (0 s, 16.0%) vs. ${sft.completionsAtNeg2} at −2 s (13.3%) across ${sft.trialsPerOffset} trials/offset.`
-      );
 
       function updateOffsetReadout() {
         activeGuide.setAttribute('x1', xOf(selectedOffset).toFixed(1));
@@ -846,7 +878,7 @@
       }
 
       updateOffsetReadout();
-      wrap.append(head, svg, readout, callout);
+      wrap.append(head, svg, readout);
       offsetMount.innerHTML = '';
       offsetMount.appendChild(wrap);
     }
@@ -1038,7 +1070,7 @@
     if (!mount || !f) return;
 
     const wrap = el('div', { className: 'qa4-funnel' });
-    wrap.appendChild(el('div', { className: 'qa-vis-title' }, `Handoff bottleneck flow (${f.totalCases} Track 2 cases · GPT-6 Astra)`));
+    wrap.appendChild(el('div', { className: 'qa-vis-title' }, 'Handoff bottleneck flow by Astra'));
 
     const W = 600, H = 228;
     const svg = svgEl('svg', { className: 'qa4-sankey-svg', viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Proportional Sankey flow of 750 cases through Astra stage repair and handoff back to source policy' });
@@ -1083,9 +1115,7 @@
       return `M ${x1},${yc1.toFixed(1)} C ${mx},${yc1.toFixed(1)} ${mx},${yc2.toFixed(1)} ${x2},${yc2.toFixed(1)}`;
     };
 
-    const summary = el('div', { className: 'qa4-funnel-summary', 'aria-live': 'polite' },
-      `Overall completion: ${f.totalCompletions}/${f.totalCases} (${f.totalCompletionsPctOfTotal}%) = ${f.finishAtHandoff} at handoff + ${f.sourceCompletes} post-handoff (${f.sourceCompletesPctOfHandedBack}% of ${f.handedBack} handed back).`
-    );
+    const summary = el('div', { className: 'qa4-funnel-summary', 'aria-live': 'polite' }, '');
 
     const flows = [
       {
@@ -1458,9 +1488,8 @@
       head.append(
         el('div', {}, [
           el('h3', {}, 'Sim-vs-real Astra capability profile'),
-          el('span', { className: 'rr-fig6-sub' }, 'Normalized profile shape (Sim 0–40% vs. Franka 0–80%) · Hover any task to spotlight')
-        ].reduce((f, c) => (f.appendChild(c), f), document.createDocumentFragment())),
-        el('span', { className: 'rr-rho-pill' }, `ρ = ${rr.meta.capabilityRho.toFixed(3)}`)
+          el('span', { className: 'rr-fig6-sub' }, 'Sim 0–40% vs. Franka 0–80%')
+        ].reduce((f, c) => (f.appendChild(c), f), document.createDocumentFragment()))
       );
 
       const W = 420, H = 290, cx = 210, cy = 148, R = 96;
@@ -1617,8 +1646,7 @@
       const head = el('div', { className: 'rr-fig6-head' });
       head.append(
         el('div', {}, [
-          el('h3', {}, '8-task Franka Stage SR matrix (15 trials/method)'),
-          el('span', { className: 'rr-fig6-sub' }, `π₀.₅ source policy vs. Astra across all 4 single-arm and 4 dual-arm tasks`)
+          el('h3', {}, '8-task Franka Stage SR matrix, 15 trials for each method')
         ].reduce((f, c) => (f.appendChild(c), f), document.createDocumentFragment())),
         el('div', { className: 'rr-fig6-legend' }, [
           el('span', { className: 'qa2-leg' }, [el('i', { style: 'background:var(--ser-source-dark, rgba(244, 244, 246, 0.56))' }), document.createTextNode('Source π₀.₅')].reduce((f, c) => (f.appendChild(c), f), document.createDocumentFragment())),

@@ -481,7 +481,7 @@
 
       if (!readout) return;
       if (!item) {
-        readout.textContent = 'Hover or click any scatter point or table row to inspect crosshairs, Clean/Random/Total TWA & bACC, and latency.';
+        readout.textContent = '';
         return;
       }
       const regime = viewCtrl.value;
@@ -498,10 +498,6 @@
       head.className = 'lb-chart-head';
       const regimeLabel = view === 'clean' ? 'Clean (1,000)' : view === 'random' ? 'Random (500)' : 'Total (1,500)';
       head.innerHTML = `
-        <div>
-          <h4 class="lb-chart-title">Query latency (log ms) vs. ${regimeLabel} TWA (%)</h4>
-          <p class="lb-chart-sub">Real-Time Sweet Spot (&lt; 500 ms, &gt; 65% TWA) separates deployable local visual monitors from multi-second API models.</p>
-        </div>
         <div class="lb-legend" aria-label="Monitor family symbols">
           <span class="lb-leg-item"><i class="leg-dot is-signal"></i>Policy-Signal (9)</span>
           <span class="lb-leg-item"><i class="leg-diamond is-vlm"></i>Local Visual (8)</span>
@@ -716,7 +712,7 @@
       readout.className = 'lb-chart-readout';
       readout.setAttribute('data-t1-hover-readout', '');
       readout.setAttribute('aria-live', 'polite');
-      readout.textContent = 'Hover or click any scatter point or table row to inspect crosshairs, Clean/Random/Total TWA & bACC, and latency.';
+      readout.textContent = '';
 
       svgWrap.append(svg);
       chartStage.append(svgWrap, telCard);
@@ -890,10 +886,6 @@
       const head = document.createElement('div');
       head.className = 'lb-chart-head';
       head.innerHTML = `
-        <div>
-          <h4 class="lb-chart-title">Capability profile comparison (Stage SR %, 0–40%)</h4>
-          <p class="lb-chart-sub">Astra leads 6 of 7 capabilities, while Recovery-SFT leads Timely (21) under physical clock (14.3% vs. 0.0%).</p>
-        </div>
         <div class="lb-legend" aria-label="Compared recovery methods">
           <span class="lb-leg-item"><i class="leg-dot is-astra"></i>Astra (33.1%)</span>
           <span class="lb-leg-item"><i class="leg-diamond is-sft"></i>SFT (15.2%)</span>
@@ -944,7 +936,7 @@
       readout.className = 'lb-chart-readout';
       readout.setAttribute('data-t2-hover-readout', '');
       readout.setAttribute('aria-live', 'polite');
-      readout.textContent = 'Hover any capability row to compare Astra, SFT, FailSafe, and Source continuation Stage SR.';
+      readout.textContent = '';
 
       const t2RowEls = [];
 
@@ -1013,13 +1005,13 @@
           }
         });
 
-        // Right-side leader label
-        const leaderText = row.isTimely ? 'SFT 14.3% · Astra 0.0%' : `${fmt(methodMap.astra[row.key], 1)}%`;
+        // Right-side peak value label
+        const peakVal = row.isTimely ? methodMap.sft[row.key] : methodMap.astra[row.key];
         g.append(svgEl('text', {
           x: W - pad.r + 12,
           y: y + 4,
           class: `t2-val-label${row.isTimely ? ' is-timely' : ''}`
-        }, leaderText));
+        }, `${fmt(peakVal, 1)}%`));
 
         const showRow = () => {
           t2RowEls.forEach(el => el.classList.toggle('is-active', el === g));
@@ -1028,7 +1020,7 @@
         };
         const clearRow = () => {
           g.classList.remove('is-active');
-          readout.textContent = 'Hover any capability row to compare Astra, SFT, FailSafe, and Source continuation Stage SR.';
+          readout.textContent = '';
         };
         g.addEventListener('mouseenter', showRow);
         g.addEventListener('focus', showRow);
@@ -1164,7 +1156,7 @@
       const readout = divergingMount.querySelector('[data-t3-hover-readout]');
       if (!readout) return;
       if (!key) {
-        readout.textContent = 'Hover or click any butterfly row or table entry to inspect paired Rescue, Harm, and net success gain.';
+        readout.textContent = '';
         window.REGAIN_RENDER_MATH?.(readout);
         return;
       }
@@ -1180,10 +1172,6 @@
       const head = document.createElement('div');
       head.className = 'lb-chart-head';
       head.innerHTML = `
-        <div>
-          <h4 class="lb-chart-title">Online rescue vs. harm across paired starts</h4>
-          <p class="lb-chart-sub">Center 0-axis splits rescued failures (right) from disrupted baseline successes (left).</p>
-        </div>
         <div class="lb-legend">
           <span class="lb-leg-item"><i class="leg-bar is-harm"></i>Harm</span>
           <span class="lb-leg-item"><i class="leg-bar is-rescue"></i>Rescue</span>
@@ -1339,7 +1327,7 @@
       readout.className = 'lb-chart-readout';
       readout.setAttribute('data-t3-hover-readout', '');
       readout.setAttribute('aria-live', 'polite');
-      readout.textContent = 'Hover or click any row to inspect paired Rescue (+R), Harm (−H), and net success-rate change.';
+      readout.textContent = '';
 
       card.append(head, svgWrap, readout);
       divergingMount.replaceChildren(card);

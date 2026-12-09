@@ -12,6 +12,8 @@
       policy: "FastWAM",
       failureType: "Contact instability",
       cams: ["Head", "Front", "Left", "Right"],
+      mvCols: 2,
+      mvRows: 2,
       jsonUrl: "static/data/pointclouds/robotwin_bread_skillet.json",
       mvFail: "static/videos/multiview/robotwin_bread_skillet_fail.mp4",
       mvRec: "static/videos/multiview/robotwin_bread_skillet_rec.mp4",
@@ -26,6 +28,8 @@
       policy: "FastWAM",
       failureType: "Spatial alignment",
       cams: ["Base", "Overview", "Hand"],
+      mvCols: 3,
+      mvRows: 1,
       jsonUrl: "static/data/pointclouds/maniskill_peg_insertion.json",
       mvFail: "static/videos/multiview/maniskill_peg_insertion_fail.mp4",
       mvRec: "static/videos/multiview/maniskill_peg_insertion_rec.mp4",
@@ -40,6 +44,8 @@
       policy: "Cosmos3-Edge",
       failureType: "Stagnation",
       cams: ["Scene", "Shoulder", "Wrist"],
+      mvCols: 3,
+      mvRows: 1,
       jsonUrl: "static/data/pointclouds/robolab_banana_cube.json",
       mvFail: "static/videos/multiview/robolab_banana_cube_fail.mp4",
       mvRec: "static/videos/multiview/robolab_banana_cube_rec.mp4",
@@ -132,7 +138,6 @@
       <div class="pc-explorer">
         <div class="pc-topbar">
           <div class="pc-title-group">
-            <span class="pc-kicker">Interactive 3D Point Cloud · Y-Branch Explorer</span>
             <h4 class="pc-title" data-pc-title>Place Bread in Skillet</h4>
             <span class="pc-prompt" data-pc-prompt>Loading 3D scene…</span>
           </div>
@@ -145,17 +150,12 @@
           <div class="pc-viewport-wrap">
             <canvas class="pc-canvas" data-pc-canvas aria-label="Interactive 3D colored point cloud viewport"></canvas>
             <div class="pc-hud-top">
-              <div class="pc-badge-row">
-                <span class="pc-badge is-fail" data-pc-branch-badge>Failure branch</span>
-                <span class="pc-badge is-anchor" data-pc-onset-badge>Onset</span>
-              </div>
               <div class="pc-hud-tools">
                 <button type="button" class="pc-tool-btn is-active" data-pc-ee-toggle title="Toggle 3D end-effector trajectories">EE Paths</button>
                 <button type="button" class="pc-tool-btn" data-pc-orbit-toggle title="Toggle gentle auto-orbit">Auto-Orbit</button>
                 <button type="button" class="pc-tool-btn" data-pc-reset title="Reset 3D camera">Reset</button>
               </div>
             </div>
-            <div class="pc-hud-hint">Drag to orbit · Scroll to zoom</div>
             <div class="pc-loading" data-pc-loading>Loading 3D point cloud…</div>
           </div>
 
@@ -165,20 +165,18 @@
                 <span>Multi-View Cameras</span>
                 <span data-pc-mv-label>4 views</span>
               </div>
-              <video class="pc-mv-video" data-pc-video muted loop playsinline preload="metadata"></video>
-              <div class="pc-mv-cams" data-pc-cams></div>
-            </div>
-            <div class="pc-qpos-wrap">
-              <div class="pc-subhead">
-                <span>Joint Trajectory Divergence</span>
+              <video class="pc-mv-source" data-pc-video muted loop playsinline preload="auto" aria-hidden="true"></video>
+              <div class="pc-mv-main-wrap">
+                <canvas class="pc-mv-main" data-pc-mv-main width="480" height="270"></canvas>
+                <span class="pc-mv-main-badge" data-pc-mv-active-label>Head</span>
               </div>
-              <svg class="pc-qpos-svg" data-pc-qpos viewBox="0 0 360 112" preserveAspectRatio="none" aria-label="Joint state divergence between failure and recovery branches"></svg>
+              <div class="pc-mv-grid" data-pc-mv-grid></div>
             </div>
           </div>
         </div>
 
         <div class="pc-controls">
-          <button type="button" class="pc-play-btn" data-pc-play>Pause</button>
+          <button type="button" class="pc-play-btn" data-pc-play aria-label="Play or pause">⏸</button>
           <div class="pc-branch-toggle" role="group" aria-label="Switch Y-shaped branch">
             <button type="button" class="pc-branch-btn is-fail is-active" data-pc-branch="fail">Failure branch</button>
             <button type="button" class="pc-branch-btn is-rec" data-pc-branch="rec">Recovery branch</button>
@@ -200,8 +198,13 @@
     const onsetBadge = mount.querySelector("[data-pc-onset-badge]");
     const videoEl = mount.querySelector("[data-pc-video]");
     const mvLabelEl = mount.querySelector("[data-pc-mv-label]");
-    const camsEl = mount.querySelector("[data-pc-cams]");
+    const mvMainCanvas = mount.querySelector("[data-pc-mv-main]");
+    const mvMainCtx = mvMainCanvas ? mvMainCanvas.getContext("2d") : null;
+    const mvActiveLabel = mount.querySelector("[data-pc-mv-active-label]");
+    const mvGridEl = mount.querySelector("[data-pc-mv-grid]");
     const qposSvg = mount.querySelector("[data-pc-qpos]");
+    let mvTileCanvases = [];
+    let activeCamIdx = 0;
     const chunkBadge = mount.querySelector("[data-pc-chunk-badge]");
     const playBtn = mount.querySelector("[data-pc-play]");
     const scrubEl = mount.querySelector("[data-pc-scrub]");
@@ -320,7 +323,32 @@
 
       titleEl.textContent = spec.label.split("·")[1]?.trim() || spec.label;
       mvLabelEl.textContent = `${spec.cams.length} views`;
-      camsEl.innerHTML = spec.cams.map((c) => `<span class="pc-cam-chip">${c}</span>`).join("");
+      activeCamIdx = 0;
+      if (mvActiveLabel) mvActiveLabel.textContent = spec.cams[0] || "";
+      if (mvGridEl) {
+        mvGridEl.style.setProperty("--mv-cols", String(spec.cams.length));
+        mvGridEl.innerHTML = spec.cams.map((c, idx) => `
+          <button type="button" class="pc-mv-tile${idx === 0 ? " is-active" : ""}" data-mv-cam="${idx}" aria-pressed="${idx === 0}">
+            <canvas width="240" height="150"></canvas>
+            <span>${c}</span>
+          </button>
+        `).join("");
+        mvTileCanvases = [...mvGridEl.querySelectorAll("canvas")].map((cv) => ({
+          canvas: cv,
+          ctx: cv.getContext("2d")
+        }));
+        mvGridEl.querySelectorAll("[data-mv-cam]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeCamIdx = Number(btn.dataset.mvCam);
+            if (mvActiveLabel) mvActiveLabel.textContent = spec.cams[activeCamIdx] || "";
+            mvGridEl.querySelectorAll("[data-mv-cam]").forEach((b, i) => {
+              const on = i === activeCamIdx;
+              b.classList.toggle("is-active", on);
+              b.setAttribute("aria-pressed", String(on));
+            });
+          });
+        });
+      }
 
       loadingEl.hidden = false;
       loadingEl.textContent = `Loading ${spec.platform} 3D point cloud…`;
@@ -403,7 +431,7 @@
       const m = entry.meta;
       promptEl.textContent = `${m.policy} · ${m.failure_type}`;
       if (ptsBadge) ptsBadge.textContent = `${m.n_pts.toLocaleString()} pts`;
-      onsetBadge.textContent = `Onset ${m.branch_time.toFixed(1)} s`;
+      if (onsetBadge) onsetBadge.textContent = `Onset ${m.branch_time.toFixed(1)} s`;
       if (chunkBadge) {
         chunkBadge.textContent = "";
       }
@@ -425,9 +453,11 @@
       mount.querySelectorAll("[data-pc-branch]").forEach((b) => {
         b.classList.toggle("is-active", b.dataset.pcBranch === branch);
       });
-      branchBadge.textContent = branch === "fail" ? "Failure branch" : "Recovery branch ✓";
-      branchBadge.classList.toggle("is-fail", branch === "fail");
-      branchBadge.classList.toggle("is-rec", branch === "rec");
+      if (branchBadge) {
+        branchBadge.textContent = branch === "fail" ? "Failure branch" : "Recovery branch ✓";
+        branchBadge.classList.toggle("is-fail", branch === "fail");
+        branchBadge.classList.toggle("is-rec", branch === "rec");
+      }
 
       const targetSrc = branch === "fail" ? spec.mvFail : spec.mvRec;
       if (videoEl.getAttribute("src") !== targetSrc) {
@@ -459,7 +489,7 @@
       timeEl.textContent = `${tVal.toFixed(2)} s`;
 
       // Update playhead marker in qpos SVG
-      const needle = qposSvg.querySelector("[data-qpos-needle]");
+      const needle = qposSvg && qposSvg.querySelector("[data-qpos-needle]");
       if (needle) {
         const frac = maxIdx > 0 ? fi / maxIdx : 0;
         const x = state.branch === "fail"
@@ -471,7 +501,7 @@
     }
 
     function renderQposChart() {
-      if (!state.data) return;
+      if (!qposSvg || !state.data) return;
       const m = state.data.meta;
       const qf = m.qpos_fail || [];
       const qr = m.qpos_rec || [];
@@ -511,9 +541,34 @@
       qposSvg.innerHTML = svg;
     }
 
+    function drawMultiView() {
+      if (!videoEl || videoEl.readyState < 2 || !videoEl.videoWidth) return;
+      const spec = CASES[state.caseIdx];
+      const cols = spec.mvCols || spec.cams.length;
+      const rows = spec.mvRows || 1;
+      const tileW = videoEl.videoWidth / cols;
+      const tileH = videoEl.videoHeight / rows;
+
+      if (mvMainCtx && mvMainCanvas) {
+        const ac = Math.min(activeCamIdx, spec.cams.length - 1);
+        const sx = (ac % cols) * tileW;
+        const sy = Math.floor(ac / cols) * tileH;
+        mvMainCtx.drawImage(videoEl, sx, sy, tileW, tileH, 0, 0, mvMainCanvas.width, mvMainCanvas.height);
+      }
+
+      for (let i = 0; i < mvTileCanvases.length; i++) {
+        const t = mvTileCanvases[i];
+        if (!t || !t.ctx) continue;
+        const sx = (i % cols) * tileW;
+        const sy = Math.floor(i / cols) * tileH;
+        t.ctx.drawImage(videoEl, sx, sy, tileW, tileH, 0, 0, t.canvas.width, t.canvas.height);
+      }
+    }
+
     function renderGL(ts) {
       requestAnimationFrame(renderGL);
       if (!state.data || !state.inView) return;
+      drawMultiView();
 
       resizeCanvas();
       if (state.autoOrbit && !state.dragging) {
@@ -633,13 +688,13 @@
     });
     playBtn.addEventListener("click", () => {
       state.playing = !state.playing;
-      playBtn.textContent = state.playing ? "Pause" : "Play";
+      playBtn.textContent = state.playing ? "⏸" : "▶";
       if (state.playing) videoEl.play().catch(() => {});
       else videoEl.pause();
     });
     scrubEl.addEventListener("input", () => {
       state.playing = false;
-      playBtn.textContent = "Play";
+      playBtn.textContent = "▶";
       videoEl.pause();
       state.frameIdx = Number(scrubEl.value);
       uploadCurrentFrame();

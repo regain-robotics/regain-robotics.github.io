@@ -182,7 +182,7 @@
     playToggle.className = 'rrw-play-btn';
     playToggle.setAttribute('data-play-toggle', '');
     playToggle.setAttribute('aria-pressed', 'false');
-    playToggle.textContent = 'Pause';
+    playToggle.textContent = '⏸';
     autoplayToggle.parentNode.insertBefore(actionsWrap, autoplayToggle);
     actionsWrap.append(playToggle, autoplayToggle);
   }
@@ -339,7 +339,7 @@
     if (!playToggle) return;
     playToggle.setAttribute('aria-pressed', String(userPaused));
     playToggle.setAttribute('aria-label', userPaused ? 'Play rollout' : 'Pause rollout');
-    playToggle.textContent = userPaused ? 'Play' : 'Pause';
+    playToggle.textContent = userPaused ? '▶' : '⏸';
   }
 
   function availablePlatformsForAxis(axisIdx) {
@@ -419,7 +419,7 @@
 
   function formatTaskTiming(info) {
     if (!info || !info.task) return '';
-    return `${info.task} · onset ${info.onsetTime.toFixed(1)} s`;
+    return info.task;
   }
 
   function updateCarouselMeta() {
@@ -865,51 +865,12 @@
   }
 
   function setupViewToggle() {
-    let toggleBtns = [...chartMount.querySelectorAll('[data-rrw-view]')];
-    if (!toggleBtns.length) {
-      const heading = chartMount.querySelector('.rrw-panel-heading');
-      const bar = document.createElement('div');
-      bar.className = 'rrw-view-toggle';
-      bar.setAttribute('role', 'group');
-      bar.setAttribute('aria-label', 'Capability chart view mode');
-      bar.innerHTML = `
-        <button type="button" data-rrw-view="radar" aria-pressed="true">Constellation</button>
-        <button type="button" data-rrw-view="heatmap" aria-pressed="false">Matrix</button>
-      `;
-      if (heading) heading.append(bar);
-      else chartMount.prepend(bar);
-      toggleBtns = [...bar.querySelectorAll('[data-rrw-view]')];
-    } else {
-      toggleBtns.forEach(btn => {
-        const v = btn.dataset.rrwView;
-        if (v === 'radar') btn.textContent = 'Constellation';
-        else if (v === 'heatmap' || v === 'matrix') btn.textContent = 'Matrix';
-      });
-    }
-
-    const applyView = view => {
-      const normalized = view === 'matrix' || view === 'heatmap' ? 'heatmap' : 'radar';
-      activeView = normalized;
-      toggleBtns.forEach(b => {
-        const target = b.dataset.rrwView === 'matrix' ? 'heatmap' : b.dataset.rrwView;
-        const isCurrent = target === normalized;
-        b.setAttribute('aria-pressed', String(isCurrent));
-        b.classList.toggle('is-active', isCurrent);
-      });
-      if (methodsBar) methodsBar.hidden = normalized !== 'radar';
-      if (radarBox) radarBox.hidden = normalized !== 'radar';
-      if (heatmapPanel) {
-        heatmapPanel.hidden = normalized !== 'heatmap';
-        if (normalized === 'heatmap') renderHeatmap();
-      }
-      if (normalized === 'radar') drawRadar();
-    };
-
-    toggleBtns.forEach(btn => {
-      btn.addEventListener('click', () => applyView(btn.dataset.rrwView));
-    });
-
-    applyView('radar');
+    activeView = 'radar';
+    chartMount.querySelectorAll('.rrw-view-toggle, [data-rrw-view]').forEach(el => el.remove());
+    if (heatmapPanel) heatmapPanel.remove();
+    if (methodsBar) methodsBar.hidden = false;
+    if (radarBox) radarBox.hidden = false;
+    drawRadar();
   }
 
   function renderSummaryStrip() {

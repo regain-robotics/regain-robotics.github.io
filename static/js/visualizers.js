@@ -7,20 +7,20 @@
   "use strict";
 
   /* =========================================================================
-   * 1. ALL-11 FAILURE TAXONOMY — SINGLE-FOCUS SPOTLIGHT + RANKED SELECTOR
+   * 1. ALL-11 FAILURE TAXONOMY — UNIFIED VIDEO SPOTLIGHT + DISTRIBUTION CHART
    * ========================================================================= */
   const FAIL11_ITEMS = [
-    { key: "spatial_alignment",     label: "Spatial misalignment",  pct: 33.3, platform: "RoboTwin",  policy: "RDT" },
-    { key: "stagnation",            label: "Stalled progress",      pct: 24.8, platform: "ManiSkill", policy: "π0-FAST" },
-    { key: "contact_instability",   label: "Grasp slippage",        pct: 14.6, platform: "RoboTwin",  policy: "FastWAM" },
-    { key: "gripper_control",       label: "Mistimed gripper",      pct: 7.6,  platform: "ManiSkill", policy: "π0.5" },
-    { key: "motion_path",           label: "Motion path error",     pct: 5.9,  platform: "ManiSkill", policy: "π0-FAST" },
-    { key: "grasp_miss",            label: "Grasp miss",            pct: 5.2,  platform: "RoboTwin",  policy: "H-RDT" },
-    { key: "orientation",           label: "Orientation error",     pct: 3.8,  platform: "ManiSkill", policy: "RDT" },
-    { key: "target_selection",      label: "Wrong target",          pct: 2.8,  platform: "ManiSkill", policy: "LingBot-VA" },
-    { key: "overshoot",             label: "Overshoot / collision", pct: 1.2,  platform: "ManiSkill", policy: "π0.5" },
-    { key: "bimanual_coordination", label: "Bimanual coordination", pct: 1.0,  platform: "RoboTwin",  policy: "H-RDT" },
-    { key: "task_sequence",         label: "Task sequence error",   pct: 0.4,  platform: "RoboLab",   policy: "π0.5" }
+    { key: "spatial_alignment",     label: "Spatial misalignment",  count: 4120, pct: 33.3, platform: "RoboTwin",  policy: "RDT" },
+    { key: "stagnation",            label: "Stalled progress",      count: 3068, pct: 24.8, platform: "ManiSkill", policy: "π0-FAST" },
+    { key: "contact_instability",   label: "Grasp slippage",        count: 1804, pct: 14.6, platform: "RoboTwin",  policy: "FastWAM" },
+    { key: "gripper_control",       label: "Mistimed gripper",      count: 934,  pct: 7.6,  platform: "ManiSkill", policy: "π0.5" },
+    { key: "grasp_miss",            label: "Insufficient motion",   count: 817,  pct: 6.6,  platform: "RoboTwin",  policy: "H-RDT" },
+    { key: "target_selection",      label: "Wrong target",          count: 511,  pct: 4.1,  platform: "ManiSkill", policy: "LingBot-VA" },
+    { key: "motion_path",           label: "Path collision",        count: 506,  pct: 4.1,  platform: "ManiSkill", policy: "π0-FAST" },
+    { key: "orientation",           label: "Orientation error",     count: 386,  pct: 3.1,  platform: "ManiSkill", policy: "RDT" },
+    { key: "overshoot",             label: "Excessive motion",      count: 99,   pct: 0.8,  platform: "ManiSkill", policy: "π0.5" },
+    { key: "bimanual_coordination", label: "Bimanual coordination", count: 78,   pct: 0.6,  platform: "RoboTwin",  policy: "H-RDT" },
+    { key: "task_sequence",         label: "Subtask misordering",   count: 45,   pct: 0.4,  platform: "RoboLab",   policy: "π0.5" }
   ];
 
   function initFail11Gallery() {
@@ -31,7 +31,7 @@
     let activeBranch = "fail"; // 'fail' | 'rec'
 
     mount.innerHTML = `
-      <div class="f11-spot-layout">
+      <div class="f11-spot-layout f11-unified-layout">
         <div class="f11-spot-stage">
           <div class="f11-spot-media">
             <video data-f11-video autoplay muted loop playsinline preload="metadata" title="Click to pause / play"></video>
@@ -54,18 +54,7 @@
           </div>
         </div>
 
-        <div class="f11-spot-list" role="listbox" aria-label="Select one of the 11 failure types" data-f11-list>
-          ${FAIL11_ITEMS.map((it, idx) => `
-            <button type="button" class="f11-list-row ${idx === 0 ? "is-active" : ""}" role="option" aria-selected="${idx === 0}" data-f11-idx="${idx}">
-              <span class="f11-row-rank">${String(idx + 1).padStart(2, "0")}</span>
-              <span class="f11-row-main">
-                <span class="f11-row-label">${it.label}</span>
-                <span class="f11-row-track"><i style="width:${Math.max(3, (it.pct / 33.3) * 100).toFixed(1)}%"></i></span>
-              </span>
-              <span class="f11-row-pct">${it.pct.toFixed(1)}%</span>
-            </button>
-          `).join("")}
-        </div>
+        <div id="fail11-chart-slot" class="f11-chart-slot" aria-label="Interactive 11-failure-type distribution chart"></div>
       </div>
     `;
 
@@ -75,12 +64,11 @@
     const metaEl = mount.querySelector("[data-f11-meta]");
     const countEl = mount.querySelector("[data-f11-count]");
     const branchBtns = [...mount.querySelectorAll("[data-f11-branch]")];
-    const rowBtns = [...mount.querySelectorAll("[data-f11-idx]")];
 
-    function renderActive() {
+    function renderActive(broadcast = true) {
       const it = FAIL11_ITEMS[activeIdx];
       const isRec = activeBranch === "rec";
-      const src = `static/videos/failures/${it.key}_${activeBranch}.mp4`;
+      const src = `static/videos/failures/${it.key}_${activeBranch}.mp4?v=hd2`;
       if (video.getAttribute("src") !== src) {
         video.setAttribute("src", src);
         video.load();
@@ -91,38 +79,37 @@
       pill.textContent = isRec ? "Recovery ✓" : "Failure";
       pill.classList.toggle("is-rec", isRec);
       titleEl.textContent = it.label;
-      metaEl.textContent = `${it.pct.toFixed(1)}% of corpus · ${it.platform} · ${it.policy}`;
+      metaEl.textContent = `${it.count.toLocaleString("en-US")} records (${it.pct.toFixed(1)}%) · ${it.platform} · ${it.policy}`;
       countEl.textContent = `${activeIdx + 1} / ${FAIL11_ITEMS.length}`;
 
       branchBtns.forEach((b) => b.classList.toggle("is-active", b.dataset.f11Branch === activeBranch));
-      rowBtns.forEach((b, i) => {
-        const active = i === activeIdx;
-        b.classList.toggle("is-active", active);
-        b.setAttribute("aria-selected", String(active));
-      });
+      if (broadcast) {
+        window.dispatchEvent(new CustomEvent("regain:fail11-changed", { detail: { index: activeIdx } }));
+      }
     }
 
-    rowBtns.forEach((b) => {
-      b.addEventListener("click", () => {
-        activeIdx = Number(b.dataset.f11Idx);
-        renderActive();
-      });
+    window.addEventListener("regain:fail11-select", (e) => {
+      const idx = Number(e.detail && e.detail.index);
+      if (Number.isInteger(idx) && idx >= 0 && idx < FAIL11_ITEMS.length && idx !== activeIdx) {
+        activeIdx = idx;
+        renderActive(false);
+      }
     });
 
     branchBtns.forEach((b) => {
       b.addEventListener("click", () => {
         activeBranch = b.dataset.f11Branch;
-        renderActive();
+        renderActive(false);
       });
     });
 
     mount.querySelector("[data-f11-prev]").addEventListener("click", () => {
       activeIdx = (activeIdx - 1 + FAIL11_ITEMS.length) % FAIL11_ITEMS.length;
-      renderActive();
+      renderActive(true);
     });
     mount.querySelector("[data-f11-next]").addEventListener("click", () => {
       activeIdx = (activeIdx + 1) % FAIL11_ITEMS.length;
-      renderActive();
+      renderActive(true);
     });
 
     video.addEventListener("click", () => {
@@ -130,7 +117,7 @@
       else video.pause();
     });
 
-    renderActive();
+    renderActive(false);
   }
 
   /* =========================================================================
@@ -190,10 +177,6 @@
 
     mount.innerHTML = `
       <div class="viz-header">
-        <div>
-          <h3>Synchronized variant comparison</h3>
-          <p class="viz-sub">Drag the divider to compare Original vs. Background randomization, alongside cross-embodiment rollouts.</p>
-        </div>
         <div class="viz-pill-group" role="tablist" aria-label="Select synchronized video variant pair" data-vwipe-tabs>
           ${VWIPE_PAIRS.map((p, i) => `<button type="button" class="viz-pill ${i === 0 ? "is-active" : ""}" data-vw-idx="${i}">${p.label}</button>`).join("")}
         </div>
@@ -524,7 +507,6 @@
             <button type="button" class="viz-pill is-active" role="tab" aria-selected="true" data-rr-group="single">Single-arm Franka (4)</button>
             <button type="button" class="viz-pill" role="tab" aria-selected="false" data-rr-group="dual">Dual-arm Franka (4)</button>
           </div>
-          <span class="rr-stage-mean" data-rr-mean></span>
         </div>
 
         <div class="rr-stage-grid">
@@ -532,7 +514,7 @@
             <div class="rr-stage-media">
               <video data-rr-video autoplay muted loop playsinline preload="metadata" title="Click to pause / play"></video>
               <span class="rr-stage-pill" data-rr-pill>Single-arm Franka</span>
-              <button type="button" class="rr-stage-pause" data-rr-pause aria-label="Pause or play video">Pause</button>
+              <button type="button" class="rr-stage-pause" data-rr-pause aria-label="Pause or play video">⏸</button>
             </div>
             <div class="rr-task-strip" role="tablist" aria-label="Select Franka task" data-rr-thumbs></div>
           </div>
@@ -582,7 +564,7 @@
 
     function renderGroup() {
       const grp = RR_GROUPS[activeGroup];
-      meanEl.textContent = `Mean Stage SR: ${grp.meanSummary}`;
+      if (meanEl) meanEl.textContent = '';
       pill.textContent = grp.label;
       groupBtns.forEach((b) => {
         const active = b.dataset.rrGroup === activeGroup;
@@ -618,7 +600,7 @@
       }
       video.play().catch(() => {});
       video.setAttribute("aria-label", `${grp.label} ${t.title} recovery rollout`);
-      pauseBtn.textContent = "Pause";
+      pauseBtn.textContent = "⏸";
 
       capEl.textContent = t.capability;
       titleEl.textContent = t.title;
@@ -654,10 +636,10 @@
     const togglePause = () => {
       if (video.paused) {
         video.play().catch(() => {});
-        pauseBtn.textContent = "Pause";
+        pauseBtn.textContent = "⏸";
       } else {
         video.pause();
-        pauseBtn.textContent = "Play";
+        pauseBtn.textContent = "▶";
       }
     };
     pauseBtn.addEventListener("click", togglePause);

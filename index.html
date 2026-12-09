@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="REGAIN evaluates streaming failure detection, state-conditioned stage recovery, and online task rescue across 12,368 Y-shaped records, four simulators, nine source RFMs, and physical Franka robots.">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#f7f6f3">
+<meta name="theme-color" content="#faf9f6">
 <title>REGAIN: Understanding Failure Handling in Robot Foundation Models</title>
 <link rel="icon" type="image/svg+xml" href="static/images/favicon.svg">
 <link rel="stylesheet" href="static/vendor/katex/katex.min.css">
-<link rel="stylesheet" href="static/css/tokens.css?v=20261209n">
-<link rel="stylesheet" href="static/css/base.css?v=20261209p">
+<link rel="stylesheet" href="static/css/tokens.css?v=20261210b">
+<link rel="stylesheet" href="static/css/base.css?v=20261210x">
+<link rel="stylesheet" href="static/css/overview-fig.css?v=20261210c">
 <link rel="stylesheet" href="static/css/diagrams.css?v=20261209n">
 <link rel="stylesheet" href="static/css/recovery.css?v=20261209n">
 <link rel="stylesheet" href="static/css/leaderboard.css">
@@ -19,22 +20,22 @@
 <script src="static/vendor/katex/auto-render.min.js" defer></script>
 <script src="static/js/math.js?v=20261209" defer></script>
 <script src="static/js/data.js?v=20261209" defer></script>
-<script src="static/js/scroll.js?v=20261209p" defer></script>
+<script src="static/js/scroll.js?v=20261210f" defer></script>
 <script src="static/js/navigation.js?v=20261209" defer></script>
 <script src="static/js/animations.js?v=20261209" defer></script>
-<script src="static/js/recovery.js?v=20261209j" defer></script>
-<script src="static/js/leaderboard.js?v=20261209j" defer></script>
-<script src="static/js/research.js?v=20261209n" defer></script>
-<script src="static/js/pointcloud.js?v=20261209n" defer></script>
-<script src="static/js/visualizers.js?v=20261209n" defer></script>
-<script src="static/js/overview-anim.js?v=20261209g" defer></script>
+<script src="static/js/recovery.js?v=20261210d" defer></script>
+<script src="static/js/leaderboard.js?v=20261210e" defer></script>
+<script src="static/js/visualizers.js?v=20261210d" defer></script>
+<script src="static/js/research.js?v=20261210j" defer></script>
+<script src="static/js/pointcloud.js?v=20261210d" defer></script>
+<script src="static/js/taskwall.js?v=20261210e" defer></script>
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:fixed;left:-9999px;top:-9999px;pointer-events:none;">
   <defs>
-    <filter id="liquid-glass-lens" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+    <filter id="liquid-glass-lens" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
       <feImage id="lg-disp-img" result="dispMap" preserveAspectRatio="none" x="0" y="0" width="100%" height="100%"/>
-      <feDisplacementMap in="SourceGraphic" in2="dispMap" scale="22" xChannelSelector="R" yChannelSelector="G" result="refracted"/>
+      <feDisplacementMap in="SourceGraphic" in2="dispMap" scale="10" xChannelSelector="R" yChannelSelector="G" result="refracted"/>
     </filter>
   </defs>
 </svg>
@@ -65,17 +66,17 @@
   <nav aria-label="Page sections">
     <span class="nav-indicator" aria-hidden="true"></span>
     <a href="#overview">Overview</a>
-    <a href="#data">Data</a>
-    <a href="#recovery">Recovery</a>
+    <a href="#dataset">Dataset</a>
+    <a href="#insights">Insights</a>
     <a href="#leaderboard">Leaderboard</a>
-    <a href="#research">Research</a>
-    <a href="#real-robot">Real robot</a>
+    <a href="#real-robot">Real Robot</a>
+    <a href="#citation">Citation</a>
   </nav>
   <span class="topbar-progress" aria-hidden="true"></span>
 </header>
 
 <main id="main">
-  <!-- 0. Hero -->
+  <!-- 1. Hero (Original Y-Fork Cinema Frame) -->
   <header class="hero" id="top">
     <div class="hero-shell">
       <div class="hero-background">
@@ -122,10 +123,9 @@
         <h1>REGAIN</h1>
         <p class="hero-title"><span>Understanding <em>Failure Handling</em></span><span>in Robot Foundation Models</span></p>
         <div class="hero-bottom">
-          <p class="brief">REGAIN connects streaming failure detection, state-conditioned stage recovery, and online task rescue across 12,368 Y-shaped records, four simulation platforms, nine source RFMs, and physical Franka evaluations.</p>
           <nav class="links" aria-label="Project resources">
-            <a class="button primary" href="#teaser" data-magnetic>Video <span aria-hidden="true">↗</span></a>
-            <a class="button" href="#leaderboard" data-magnetic>Leaderboard <span aria-hidden="true">↓</span></a>
+            <a class="button primary" href="#teaser">Video <span aria-hidden="true">↗</span></a>
+            <a class="button" href="#leaderboard">Leaderboard <span aria-hidden="true">↓</span></a>
             <span class="button button-muted" aria-disabled="true">Paper · Code · Dataset · Coming soon</span>
           </nav>
         </div>
@@ -134,13 +134,13 @@
     </div>
   </header>
 
-  <!-- 1. Standalone Teaser -->
-  <section class="teaser wrap" id="teaser" aria-labelledby="teaser-title">
-    <div class="teaser-frame cinema-deck">
-      <div class="teaser-heading">
-        <h2 id="teaser-title">Watch our teaser</h2>
+  <!-- 2. Teaser Video -->
+  <section class="teaser-section" id="teaser" aria-labelledby="teaser-title">
+    <div class="wrap">
+      <div class="teaser-head">
+        <h2 id="teaser-title">Teaser</h2>
       </div>
-      <div class="video-slot is-ready">
+      <div class="teaser-player">
         <video class="teaser-video" controls loop playsinline preload="metadata" poster="static/videos/teaser-poster.jpg?v=2" aria-label="REGAIN teaser overview video with narration and captions">
           <source src="static/videos/teaser.mp4?v=3" type="video/mp4">
         </video>
@@ -148,254 +148,266 @@
     </div>
   </section>
 
-  <!-- 2. Overview -->
-  <section class="section" id="overview" aria-labelledby="overview-title">
+  <!-- 3. Overview (Unified Pure-Vector Y-Trajectory Scientific Plate) -->
+  <section class="section is-alt" id="overview" aria-labelledby="overview-title">
     <div class="wrap">
-      <div class="section-heading">
-        <div class="section-title-group">
-          <span class="section-kicker">Key Insight</span>
-          <h2 id="overview-title">Overview</h2>
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">01 · Overview</span>
+          <h2 id="overview-title">Closed-Loop Failure Handling</h2>
         </div>
-        <p>From isolated detection or repair scores to closed-loop failure handling in robot foundation models.</p>
       </div>
 
-      <div class="concern">
-        <h3 class="small-heading">Our key concern</h3>
-        <p>Can a robot <em class="concern-em is-t1">recognize a failure on time</em>, <em class="concern-em is-t2">repair the affected task stage</em>, and <em class="concern-em is-t3">complete the original task</em>?</p>
-      </div>
+      <div class="ov-plate">
+        <svg class="ov-svg" viewBox="0 0 1120 436" role="img" aria-label="Y-shaped failure and recovery trajectory connecting streaming detection, stage recovery, and online rescue">
+          <defs>
+            <!-- Ultra-fine editorial dot grid -->
+            <pattern id="ovDotGrid" width="22" height="22" patternUnits="userSpaceOnUse">
+              <circle cx="11" cy="11" r="0.85" fill="#d9d5cb" opacity="0.6"/>
+            </pattern>
 
-      <div class="editorial-monuments" aria-label="Three headline empirical takeaways">
-        <a class="monument-item is-detection" href="#research">
-          <span class="monument-kicker">01 · Detection</span>
-          <div class="monument-figure" aria-label="85.3 percent bACC versus 60.1 TWA">
-            <span class="monument-num" data-count-to="85.3" data-count-decimals="1" data-count-suffix="%">85.3%</span>
-            <span class="monument-arrow" aria-hidden="true">→</span>
-            <span class="monument-num is-accent" data-count-to="60.1" data-count-decimals="1">60.1</span>
-          </div>
-          <span class="monument-unit">Total bACC vs. Total TWA (GPT 6.1 Sol Prefix)</span>
-          <h3>Accurate ≠ on time</h3>
-          <span class="monument-link">Inspect Exhibit 01 →</span>
-        </a>
-        <a class="monument-item is-recovery" href="#recovery">
-          <span class="monument-kicker">02 · Recovery</span>
-          <div class="monument-figure">
-            <span class="monument-num" data-count-to="33.1" data-count-decimals="1" data-count-suffix="%">33.1%</span>
-          </div>
-          <span class="monument-unit">248 / 750 peak Stage SR (GPT-6 Astra)</span>
-          <h3>Two-thirds remain unsolved</h3>
-          <span class="monument-link">Explore Track 2 Workbench →</span>
-        </a>
-        <a class="monument-item is-rescue" href="#leaderboard">
-          <span class="monument-kicker">03 · Online Rescue</span>
-          <div class="monument-figure">
-            <span class="monument-num" data-count-to="37.8" data-count-decimals="1" data-count-suffix="%">37.8%</span>
-          </div>
-          <span class="monument-unit">73 / 193 post-handoff completions by the source policy</span>
-          <h3>Repair ≠ task completion</h3>
-          <span class="monument-link">View Track 3 Leaderboard →</span>
-        </a>
-      </div>
+            <!-- Soft TWA early / late bell curve washes -->
+            <linearGradient id="ovBellEarly" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#5b4bd6" stop-opacity="0.16"/>
+              <stop offset="100%" stop-color="#5b4bd6" stop-opacity="0.01"/>
+            </linearGradient>
+            <linearGradient id="ovBellLate" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#2f6f4e" stop-opacity="0.12"/>
+              <stop offset="100%" stop-color="#2f6f4e" stop-opacity="0.01"/>
+            </linearGradient>
 
-      <div class="overview-stats" aria-label="Benchmark scale summary">
-        <div class="stat-card"><span class="stat-value" data-count-to="12368" data-count-decimals="0" data-count-comma="true">12,368</span><span class="stat-label">Y-shaped records</span><span class="stat-note">3,368 original + 9,000 variants</span></div>
-        <div class="stat-card"><span class="stat-value">4 + 2</span><span class="stat-label">Sim &amp; real setups</span><span class="stat-note">ManiSkill, RoboTwin, RoboLab, RoboDojo + 1/2-arm Franka</span></div>
-        <div class="stat-card"><span class="stat-value">38 + 8</span><span class="stat-label">Manipulation tasks</span><span class="stat-note">38 simulation + 8 physical tasks</span></div>
-        <div class="stat-card"><span class="stat-value">9</span><span class="stat-label">Source RFMs</span><span class="stat-note">VLA · WAM · RDT families</span></div>
-      </div>
-    </div>
+            <!-- Subtle causal scanline trail -->
+            <linearGradient id="ovScanTrail" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#5b4bd6" stop-opacity="0"/>
+              <stop offset="100%" stop-color="#5b4bd6" stop-opacity="0.09"/>
+            </linearGradient>
+            <linearGradient id="ovScanLine" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#5b4bd6" stop-opacity="0"/>
+              <stop offset="18%" stop-color="#5b4bd6" stop-opacity="0.45"/>
+              <stop offset="100%" stop-color="#5b4bd6" stop-opacity="0.45"/>
+            </linearGradient>
 
-    <div class="wrap ov-section-wrap">
-      <div id="overview-anim-mount" aria-label="Animated REGAIN paper overview diagram"></div>
+            <!-- Soft glow filter for anchor nodes -->
+            <filter id="ovSoftShadow" x="-30%" y="-30%" width="160%" height="160%">
+              <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#111318" flood-opacity="0.08"/>
+            </filter>
+          </defs>
+
+          <!-- Background dot grid -->
+          <rect x="8" y="8" width="1104" height="420" rx="10" fill="url(#ovDotGrid)"/>
+
+          <!-- Top editorial phase ruler (no boxes) -->
+          <g aria-hidden="true">
+            <line x1="176" y1="44" x2="466" y2="44" stroke="#cbd5e1" stroke-width="1"/>
+            <line x1="176" y1="40" x2="176" y2="48" stroke="#cbd5e1" stroke-width="1"/>
+            <line x1="466" y1="40" x2="466" y2="48" stroke="#cbd5e1" stroke-width="1"/>
+            <rect x="268" y="34" width="106" height="20" fill="#ffffff" opacity="0.92"/>
+            <text x="321" y="47.5" text-anchor="middle" class="ov-phase-lbl">01 · Detection</text>
+
+            <line x1="490" y1="44" x2="758" y2="44" stroke="#cbd5e1" stroke-width="1"/>
+            <line x1="490" y1="40" x2="490" y2="48" stroke="#cbd5e1" stroke-width="1"/>
+            <line x1="758" y1="40" x2="758" y2="48" stroke="#cbd5e1" stroke-width="1"/>
+            <rect x="554" y="34" width="140" height="20" fill="#ffffff" opacity="0.92"/>
+            <text x="624" y="47.5" text-anchor="middle" class="ov-phase-lbl">02 · Stage Recovery</text>
+
+            <line x1="782" y1="44" x2="1044" y2="44" stroke="#cbd5e1" stroke-width="1"/>
+            <line x1="782" y1="40" x2="782" y2="48" stroke="#cbd5e1" stroke-width="1"/>
+            <line x1="1044" y1="40" x2="1044" y2="48" stroke="#cbd5e1" stroke-width="1"/>
+            <rect x="848" y="34" width="130" height="20" fill="#ffffff" opacity="0.92"/>
+            <text x="913" y="47.5" text-anchor="middle" class="ov-phase-lbl">03 · Online Rescue</text>
+
+            <!-- Subtle vertical architectural zone hairlines -->
+            <line x1="478" y1="62" x2="478" y2="392" stroke="#e4e0d6" stroke-width="1" stroke-dasharray="2 5"/>
+            <line x1="770" y1="62" x2="770" y2="392" stroke="#e4e0d6" stroke-width="1" stroke-dasharray="2 5"/>
+          </g>
+
+          <!-- TWA Bell Curve hovering cleanly above the onset region -->
+          <g>
+            <path d="M 304 232 C 344 230, 368 186, 394 150 C 412 126, 426 114, 444 114 L 444 232 Z" fill="url(#ovBellEarly)"/>
+            <path d="M 444 114 C 462 114, 476 126, 494 150 C 520 186, 544 230, 584 232 L 444 232 Z" fill="url(#ovBellLate)"/>
+            <path d="M 304 232 C 344 230, 368 186, 394 150 C 412 126, 426 114, 444 114 C 462 114, 476 126, 494 150 C 520 186, 544 230, 584 232" fill="none" stroke="#64748b" stroke-width="1.35" stroke-linecap="round" opacity="0.58"/>
+            <line x1="300" y1="232" x2="588" y2="232" stroke="#cbd5e1" stroke-width="0.9" stroke-dasharray="2 3"/>
+          </g>
+
+          <!-- Quiet sweeping causal scanline -->
+          <g class="ov-scan-beam" aria-hidden="true">
+            <rect x="102" y="108" width="18" height="142" fill="url(#ovScanTrail)"/>
+            <line x1="120" y1="108" x2="120" y2="250" stroke="url(#ovScanLine)" stroke-width="1.25"/>
+          </g>
+
+          <!-- Vertical guide lines for Alarm t-hat and Onset t* -->
+          <line x1="376" y1="175" x2="376" y2="250" stroke="#5b4bd6" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.8"/>
+          <line x1="444" y1="102" x2="444" y2="250" stroke="#c87414" stroke-width="1.35" stroke-dasharray="3 3" opacity="0.85"/>
+
+          <!-- Secondary whisper-fine online trigger arc from Alarm t-hat into Recovery branch -->
+          <path d="M 376 250 C 398 308, 456 340, 536 346" fill="none" stroke="#5b4bd6" stroke-width="1.2" stroke-opacity="0.28" stroke-dasharray="3 4"/>
+          <path d="M 376 250 C 398 308, 456 340, 536 346" fill="none" stroke="#5b4bd6" stroke-width="1.4" stroke-opacity="0.55" class="ov-flow-trigger"/>
+
+          <!-- ============================================================
+               MAIN Y-SHAPED TRAJECTORY
+               ============================================================ -->
+
+          <!-- Left Stem: Source Rollout -->
+          <line x1="104" y1="250" x2="444" y2="250" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+          <line x1="104" y1="250" x2="444" y2="250" stroke="#1f242d" stroke-width="2.6" stroke-linecap="round" opacity="0.88"/>
+          <line x1="104" y1="250" x2="444" y2="250" stroke="#3b63a3" stroke-width="2.6" stroke-linecap="round" class="ov-flow-stem"/>
+
+          <!-- Upper Branch: Failure (OFF) -->
+          <path d="M 444 250 C 516 250, 534 146, 616 146 L 948 146" fill="none" stroke="#e4b8b2" stroke-width="2.2" stroke-dasharray="5 5" stroke-linecap="round"/>
+          <path d="M 444 250 C 516 250, 534 146, 616 146 L 948 146" fill="none" stroke="#b84437" stroke-width="2.4" stroke-linecap="round" class="ov-flow-fail"/>
+
+          <!-- Lower Branch: Recovery (ON) -->
+          <path d="M 444 250 C 516 250, 534 354, 616 354 L 948 354" fill="none" stroke="#b5d4c2" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M 444 250 C 516 250, 534 354, 616 354 L 948 354" fill="none" stroke="#2f6f4e" stroke-width="2.6" stroke-linecap="round" class="ov-flow-rec"/>
+
+          <!-- ============================================================
+               NODES & LABELS
+               ============================================================ -->
+
+          <!-- Start Policy Node: pi_src -->
+          <g filter="url(#ovSoftShadow)">
+            <rect x="52" y="236" width="52" height="28" rx="14" fill="#181b22"/>
+            <text x="78" y="254" text-anchor="middle" class="ov-pill-txt">π<tspan dy="2.5" font-size="8.5">src</tspan></text>
+          </g>
+          <text x="242" y="279" text-anchor="middle" class="ov-lbl ov-lbl-src">Source rollout</text>
+
+          <!-- Alarm t-hat Node -->
+          <circle cx="376" cy="250" r="9" fill="#5b4bd6" class="ov-breathe-alarm"/>
+          <circle cx="376" cy="175" r="4.2" fill="#ffffff" stroke="#5b4bd6" stroke-width="2"/>
+          <circle cx="376" cy="250" r="4.8" fill="#5b4bd6" stroke="#ffffff" stroke-width="2"/>
+          <text x="364" y="171" text-anchor="end" class="ov-lbl ov-lbl-alarm">Alarm <tspan class="ov-sym">t̂</tspan></text>
+
+          <!-- Onset t* Peak & s_t* Anchor Node -->
+          <circle cx="444" cy="114" r="3.8" fill="#c87414" stroke="#ffffff" stroke-width="1.8"/>
+          <text x="444" y="96" text-anchor="middle" class="ov-sym ov-lbl-onset">t*</text>
+
+          <circle cx="444" cy="250" r="12" fill="#c87414" class="ov-breathe-onset"/>
+          <circle cx="444" cy="250" r="6.8" fill="#c87414" stroke="#ffffff" stroke-width="2.4" filter="url(#ovSoftShadow)"/>
+          <text x="444" y="281" text-anchor="middle" class="ov-lbl ov-lbl-onset">Onset <tspan class="ov-sym">s<tspan dy="2.5" font-size="8.5">t*</tspan></tspan></text>
+
+          <!-- Recovery Policy Node: pi_rec -->
+          <g filter="url(#ovSoftShadow)">
+            <rect x="524" y="330" width="52" height="26" rx="13" fill="#2f6f4e"/>
+            <text x="550" y="346.5" text-anchor="middle" class="ov-pill-txt">π<tspan dy="2.5" font-size="8.5">rec</tspan></text>
+          </g>
+
+          <!-- Stage Recovery Checkpoint -->
+          <circle cx="694" cy="354" r="5" fill="#ffffff" stroke="#2f6f4e" stroke-width="2.4"/>
+          <text x="694" y="381" text-anchor="middle" class="ov-lbl-sub" style="fill:#256143;">Stage recovery</text>
+
+          <!-- Branch Labels -->
+          <text x="844" y="128" text-anchor="middle" class="ov-lbl ov-lbl-fail">Failure (OFF)</text>
+          <text x="844" y="336" text-anchor="middle" class="ov-lbl ov-lbl-rec">Recovery (ON)</text>
+
+          <!-- Terminal Failure Node (X) -->
+          <g filter="url(#ovSoftShadow)">
+            <circle cx="962" cy="146" r="12.5" fill="#ffffff" stroke="#b84437" stroke-width="2"/>
+            <path d="M 957.5 141.5 L 966.5 150.5 M 966.5 141.5 L 957.5 150.5" stroke="#b84437" stroke-width="2" stroke-linecap="round"/>
+          </g>
+
+          <!-- Terminal Recovery Node (Check) -->
+          <g filter="url(#ovSoftShadow)">
+            <circle cx="962" cy="354" r="12.5" fill="#2f6f4e"/>
+            <path d="M 956.5 354.3 L 960.3 358.1 L 968 349.8" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+
+          <!-- Right Outcome Bracket: Net Delta SR -->
+          <g>
+            <path d="M 990 146 H 1002 V 354 H 990" fill="none" stroke="#94a3b8" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="1002" y1="250" x2="1012" y2="250" stroke="#94a3b8" stroke-width="1.3"/>
+            <text x="1020" y="254.5" text-anchor="start" class="ov-lbl-net">Net ΔSR</text>
+          </g>
+
+          <!-- Subtle Bottom Time Axis -->
+          <g aria-hidden="true">
+            <line x1="78" y1="406" x2="962" y2="406" stroke="#d8d5cc" stroke-width="1.1"/>
+            <polygon points="960,403 967,406 960,409" fill="#94a3b8"/>
+            <text x="976" y="409.5" class="ov-lbl-sub">t</text>
+          </g>
+        </svg>
+      </div>
     </div>
   </section>
 
-  <!-- 3. Data Generation -->
-  <section class="section data" id="data" aria-labelledby="data-title">
+  <!-- 4. Dataset Construction -->
+  <section class="section" id="dataset" aria-labelledby="dataset-title">
     <div class="wrap">
-      <div class="section-heading">
-        <div class="section-title-group">
-          <span class="section-kicker">Dataset</span>
-          <h2 id="data-title">Data generation</h2>
-        </div>
-        <p>12,368 Y-shaped failure–recovery records (3,368 original + 9,000 visual and embodiment variants) across four simulation platforms and nine source RFMs.</p>
-      </div>
-
-      <div class="variant-showcase sim-showcase" aria-label="Four simulation platforms in REGAIN">
-        <div class="comp-head">
-          <h3>Four simulation platforms</h3>
-          <span>38 manipulation tasks across single-arm and dual-arm setups</span>
-        </div>
-        <div class="sim-grid">
-          <figure class="sim-card">
-            <div class="sim-media-slot">
-              <video class="sim-video" autoplay muted loop playsinline preload="metadata" title="Click to pause / play" aria-label="RoboTwin simulation platform rollout">
-                <source src="static/videos/recovery/ax0_robotwin_prefix.mp4" type="video/mp4">
-              </video>
-              <span class="sim-badge-overlay">19 tasks</span>
-            </div>
-            <figcaption>
-              <div class="sim-card-head">
-                <strong>RoboTwin</strong>
-                <span class="sim-scope-tag">Orig + Variants</span>
-              </div>
-              <span class="sim-card-meta">Single &amp; dual-arm tabletop</span>
-            </figcaption>
-          </figure>
-          <figure class="sim-card">
-            <div class="sim-media-slot">
-              <video class="sim-video" autoplay muted loop playsinline preload="metadata" title="Click to pause / play" aria-label="ManiSkill simulation platform rollout">
-                <source src="static/videos/simulators/maniskill-demo.mp4" type="video/mp4">
-              </video>
-              <span class="sim-badge-overlay">9 tasks</span>
-            </div>
-            <figcaption>
-              <div class="sim-card-head">
-                <strong>ManiSkill</strong>
-                <span class="sim-scope-tag">Orig + Variants</span>
-              </div>
-              <span class="sim-card-meta">Single-arm Franka</span>
-            </figcaption>
-          </figure>
-          <figure class="sim-card">
-            <div class="sim-media-slot">
-              <video class="sim-video" autoplay muted loop playsinline preload="metadata" title="Click to pause / play" aria-label="RoboLab simulation platform rollout">
-                <source src="static/videos/recovery/ax0_robolab_prefix.mp4" type="video/mp4">
-              </video>
-              <span class="sim-badge-overlay">5 tasks</span>
-            </div>
-            <figcaption>
-              <div class="sim-card-head">
-                <strong>RoboLab</strong>
-                <span class="sim-scope-tag">Orig + Variants</span>
-              </div>
-              <span class="sim-card-meta">Dual-arm tabletop</span>
-            </figcaption>
-          </figure>
-          <figure class="sim-card">
-            <div class="sim-media-slot">
-              <video class="sim-video" autoplay muted loop playsinline preload="metadata" title="Click to pause / play" aria-label="RoboDojo ARX-X5 stack bowls rollout">
-                <source src="static/videos/simulators/robodojo-demo.mp4" type="video/mp4">
-              </video>
-              <span class="sim-badge-overlay">5 tasks</span>
-            </div>
-            <figcaption>
-              <div class="sim-card-head">
-                <strong>RoboDojo</strong>
-                <span class="sim-scope-tag">Original only</span>
-              </div>
-              <span class="sim-card-meta">Dual-arm ARX-X5</span>
-            </figcaption>
-          </figure>
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">02 · Dataset Construction</span>
+          <h2 id="dataset-title">12,368 Y-Shaped Failure–Recovery Records</h2>
         </div>
       </div>
 
-      <!-- Unified Single-Focus Interactive Dataset Explorer -->
-      <div class="data-explorer-shell" id="data-explorer-shell">
-        <div class="data-explorer-bar">
-          <div class="viz-pill-group data-explorer-tabs" role="tablist" aria-label="Explore REGAIN dataset views" data-dx-tabs>
-            <button type="button" class="viz-pill is-active" role="tab" aria-selected="true" data-dx-tab="failures">11 Failure Types</button>
-            <button type="button" class="viz-pill" role="tab" aria-selected="false" data-dx-tab="pointcloud">3D Point Cloud &amp; Multi-View</button>
-            <button type="button" class="viz-pill" role="tab" aria-selected="false" data-dx-tab="variants">Visual &amp; Embodiment Variants</button>
+      <div class="subsection-head">
+        <h3>Task Suite</h3>
+      </div>
+      <div id="task-wall-mount" aria-label="Interactive 46-task visual gallery across four simulators and physical Franka"></div>
+
+      <!-- Stacked Dataset Blocks (no hidden tabs or hidden charts) -->
+      <div class="dataset-stack">
+        <div class="dataset-block">
+          <div class="subsection-head">
+            <h3>Corpus Composition</h3>
           </div>
-          <span class="data-explorer-hint">One focused view at a time · switch tabs to inspect</span>
+          <div id="corpus-composition-mount" aria-label="Simulators, variants, and source RFM families breakdown"></div>
         </div>
 
-        <!-- Tab 1 (Default): Single-Focus 11 Failure Taxonomy Spotlight -->
-        <div class="data-explorer-panel" data-dx-panel="failures">
+        <div class="dataset-block">
+          <div class="subsection-head">
+            <h3>11 Failure Types</h3>
+          </div>
           <div id="fail11-gallery-mount"></div>
-          <details class="viz-details">
-            <summary>View corpus composition &amp; failure distribution charts</summary>
-            <div class="corpus-mount-wrap">
-              <div id="fig2-corpus-mount" aria-label="11-failure-type distribution and corpus composition"></div>
-            </div>
-          </details>
         </div>
 
-        <!-- Tab 2: Interactive 3D Colored Point Cloud + Multi-View + Y-Branch Explorer -->
-        <div class="data-explorer-panel" data-dx-panel="pointcloud" hidden>
+        <div class="dataset-block">
+          <div class="subsection-head">
+            <h3>3D Point Cloud &amp; Multi-View</h3>
+          </div>
           <div id="pc-explorer-mount" aria-label="Interactive 3D colored point cloud and multi-view Y-branch explorer"></div>
         </div>
 
-        <!-- Tab 3: Visual & Embodiment Variants Comparator -->
-        <div class="data-explorer-panel" data-dx-panel="variants" hidden>
-          <div class="variant-showcase is-embedded" id="variant-wipe-mount" aria-label="Visual and embodiment variants comparator">
-            <div class="comp-head">
-              <div>
-                <h3>Visual &amp; embodiment variants (9,000 augmented records)</h3>
-                <span>6,000 background · 1,000 embodiment · 2,000 combined across ManiSkill, RoboTwin &amp; RoboLab</span>
+        <div class="dataset-block">
+          <div class="subsection-head">
+            <h3>Visual &amp; Embodiment Variants</h3>
+          </div>
+          <div class="var4-grid" aria-label="Same-scene Original, Background, and Embodiment variants">
+            <figure class="var4-card">
+              <div class="var4-media">
+                <img src="static/images/variants/original.jpg" alt="Original clean StackCube scene with Franka arm" loading="lazy" width="640" height="360">
+                <span class="var4-badge">Original</span>
               </div>
-              <div class="viz-pill-group" role="tablist" aria-label="Switch between live video and static 4-way variant view" data-var-mode-tabs>
-                <button type="button" class="viz-pill is-active" role="tab" aria-selected="true" data-var-mode="video">Live Video</button>
-                <button type="button" class="viz-pill" role="tab" aria-selected="false" data-var-mode="static">Static 4-Way</button>
+              <figcaption><strong>Franka Panda</strong><span>3,368</span></figcaption>
+            </figure>
+            <figure class="var4-card">
+              <div class="var4-media">
+                <img src="static/images/variants/background.jpg" alt="Background randomized StackCube scene with pink table and green backdrop" loading="lazy" width="640" height="360">
+                <span class="var4-badge is-bg">Background</span>
               </div>
-            </div>
-
-            <!-- Sub-tab 1 (Default): Synchronized Live Video Split-Wipe & Cross-Embodiment Rollouts -->
-            <div id="variant-video-mount" data-var-panel="video" aria-label="Synchronized live video variant split-wipe and embodiment rollouts"></div>
-
-            <!-- Sub-tab 2: Static 4-Way Same-Frame Comparator -->
-            <div data-var-panel="static" hidden>
-              <div class="variant-pills" role="tablist" aria-label="Select augmentation variant to compare against Original" style="margin-bottom:12px;">
-                <button type="button" class="variant-pill is-active" role="tab" aria-selected="true" data-variant="background">Background (6,000)</button>
-                <button type="button" class="variant-pill" role="tab" aria-selected="false" data-variant="embodiment">Embodiment (1,000)</button>
-                <button type="button" class="variant-pill" role="tab" aria-selected="false" data-variant="combined">Combined (2,000)</button>
+              <figcaption><strong>Surface + Backdrop</strong><span>6,000</span></figcaption>
+            </figure>
+            <figure class="var4-card">
+              <div class="var4-media">
+                <img src="static/images/variants/embodiment.jpg" alt="Embodiment variant with UR10e arm on identical scene" loading="lazy" width="640" height="360">
+                <span class="var4-badge is-emb">Embodiment</span>
               </div>
-              <div class="variant-wipe-layout">
-                <div class="variant-wipe-main">
-                  <div class="variant-wipe-stage" style="--wipe: 36%;" data-wipe-stage>
-                    <img class="variant-wipe-after" data-wipe-after-img src="static/images/variants/background.jpg" alt="Background-randomized StackCube-v1 scene with pink table and green backdrop" width="640" height="360">
-                    <div class="variant-wipe-before">
-                      <img src="static/images/variants/original.jpg" alt="Original clean StackCube-v1 scene with Franka Panda arm" width="640" height="360">
-                    </div>
-                    <span class="variant-wipe-badge is-left">Original · 3,368</span>
-                    <span class="variant-wipe-badge is-right" data-wipe-after-badge>Background · 6,000</span>
-                    <div class="variant-wipe-divider" role="slider" tabindex="0" aria-label="Drag to compare Original and Variant scenes" aria-valuemin="0" aria-valuemax="100" aria-valuenow="36" data-wipe-handle>
-                      <span class="variant-wipe-knob" aria-hidden="true">↔</span>
-                    </div>
-                  </div>
-
-                  <div class="variant-thumb-strip" role="group" aria-label="Variant thumbnails">
-                    <button type="button" class="variant-thumb" data-thumb-variant="original">
-                      <img src="static/images/variants/original.jpg" alt="Original clean StackCube-v1 thumbnail" width="320" height="180" loading="lazy">
-                      <span><strong>Original</strong><em>3,368 · Franka</em></span>
-                    </button>
-                    <button type="button" class="variant-thumb is-active" data-thumb-variant="background">
-                      <img src="static/images/variants/background.jpg" alt="Background variant thumbnail" width="320" height="180" loading="lazy">
-                      <span><strong>Background</strong><em>6,000 · Surface</em></span>
-                    </button>
-                    <button type="button" class="variant-thumb" data-thumb-variant="embodiment">
-                      <img src="static/images/variants/embodiment.jpg" alt="Embodiment variant thumbnail" width="320" height="180" loading="lazy">
-                      <span><strong>Embodiment</strong><em>1,000 · UR10e</em></span>
-                    </button>
-                    <button type="button" class="variant-thumb" data-thumb-variant="combined">
-                      <img src="static/images/variants/combined.jpg" alt="Combined variant thumbnail" width="320" height="180" loading="lazy">
-                      <span><strong>Combined</strong><em>2,000 · xArm6 + Bg</em></span>
-                    </button>
-                  </div>
-                </div>
-
-                <aside class="variant-meta-panel">
-                  <div class="variant-meta-active">
-                    <span class="variant-meta-kicker">Active comparison</span>
-                    <strong data-wipe-title>Original vs. Background (6,000)</strong>
-                    <p data-wipe-desc>Franka Panda clean frame compared against randomized table texture and green studio backdrop.</p>
-                    <span class="variant-meta-hint">Drag curtain or use ← / → arrow keys</span>
-                  </div>
-                  <p class="corpus-caveat">
-                    <strong>9 source policies:</strong> <strong>VLA</strong> (π<sub>0</sub>-FAST, π<sub>0.5</sub>, X-VLA · 6,207), <strong>WAM</strong> (FastWAM, LingBot-VA, Cosmos3-Edge, OpenWAM · 3,334), and <strong>RDT</strong> (RDT, H-RDT · 2,827).
-                  </p>
-                </aside>
+              <figcaption><strong>UR10e</strong><span>1,000</span></figcaption>
+            </figure>
+            <figure class="var4-card">
+              <div class="var4-media">
+                <img src="static/images/variants/combined.jpg" alt="Cross-embodiment xArm6 on identical scene" loading="lazy" width="640" height="360">
+                <span class="var4-badge is-comb">Embodiment</span>
               </div>
-            </div>
+              <figcaption><strong>xArm6</strong><span>2,000 combined</span></figcaption>
+            </figure>
           </div>
         </div>
       </div>
 
       <!-- Benchmark Comparison -->
       <div class="benchmark-compare">
-        <div class="comp-head">
-          <h3>Comparison of failure-handling benchmarks</h3>
-          <span>Public data and evaluation protocols</span>
+        <div class="subsection-head">
+          <h3>Benchmark Comparison</h3>
         </div>
         <div class="table-wrap">
           <table>
@@ -427,306 +439,43 @@
             </tbody>
           </table>
         </div>
-        <p class="comp-footnote">S/B: single-arm/bimanual; —: no verified public count. Multi RFMs: multiple source RFMs; Policy fail.: policy-rollout failures; Onset: first task-relevant deviation. § Evaluation uses injected failures.</p>
+        <details class="notes-toggle">
+          <summary><span class="notes-closed">+ Notes</span><span class="notes-open">− Notes</span></summary>
+          <p class="comp-footnote">S/B: single-arm/bimanual; —: no verified public count. Multi RFMs: multiple source RFMs; Policy fail.: policy-rollout failures; Onset: first task-relevant deviation. § Evaluation uses injected failures.</p>
+        </details>
       </div>
     </div>
   </section>
 
-  <!-- 4. Recovery in Practice -->
-  <section class="section is-theater" id="recovery" aria-labelledby="recovery-title">
+  <!-- 5. Evaluation Insight -->
+  <section class="section is-alt" id="insights" aria-labelledby="insights-title">
     <div class="wrap">
-      <div class="section-heading">
-        <div class="section-title-group">
-          <span class="section-kicker">Stage Recovery</span>
-          <h2 id="recovery-title">Recovery in practice</h2>
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">03 · Evaluation Insight</span>
+          <h2 id="insights-title">Four Empirical Findings Across the Closed Loop</h2>
         </div>
-        <p>Average Stage SR conceals complementary strengths across recovery paradigms and failure demands.</p>
       </div>
 
-      <div class="rrw-layout">
-        <figure class="rrw-chart" aria-labelledby="rrw-chart-title">
-          <div class="rrw-panel-heading">
-            <h3 id="rrw-chart-title">Recovery by required capability</h3>
-            <p>Stage SR (%) · 750 common cases (500 clean + 250 random) · Scale 0–40%</p>
-          </div>
-          <div id="rrw-chart-mount">
-            <div class="rrw-view-toggle" role="group" aria-label="Capability view mode">
-              <button type="button" data-rrw-view="radar" aria-pressed="true">Radar</button>
-              <button type="button" data-rrw-view="heatmap" aria-pressed="false">Matrix</button>
-            </div>
-            <div class="rrw-methods" role="group" aria-label="Compare recovery methods across seven capabilities">
-              <span class="rrw-fixed rrw-baseline"><span class="rrw-swatch" aria-hidden="true"></span>Source cont.</span>
-              <button type="button" class="rrw-method-astra" data-method="astra" aria-pressed="true"><span class="rrw-swatch" aria-hidden="true"></span>Astra</button>
-              <button type="button" class="rrw-method-failsafe" data-method="failsafe" aria-pressed="true"><span class="rrw-swatch" aria-hidden="true"></span>FailSafe</button>
-              <button type="button" class="rrw-method-sft" data-method="sft" aria-pressed="false"><span class="rrw-swatch" aria-hidden="true"></span>Recovery-SFT</button>
-              <button type="button" class="rrw-method-retract" data-method="retract" aria-pressed="false"><span class="rrw-swatch" aria-hidden="true"></span>Retract-and-Retry</button>
-              <button type="button" class="rrw-method-agentchord" data-method="agentchord" aria-pressed="false"><span class="rrw-swatch" aria-hidden="true"></span>AgentChord</button>
-              <button type="button" class="rrw-method-phoenix" data-method="phoenix" aria-pressed="false"><span class="rrw-swatch" aria-hidden="true"></span>Phoenix</button>
-            </div>
-            <div class="rrw-radar" data-rrw-radar-panel>
-              <svg id="rrw-radar-svg" class="rrw-svg" role="img" aria-labelledby="rrw-svg-title rrw-svg-desc">
-                <title id="rrw-svg-title">Stage recovery by annotated capability requirement</title>
-                <desc id="rrw-svg-desc">A seven-axis radar chart plotting case-level Stage SR across 750 common cases from 0 to 40 percent across seven overlapping capability requirements. Select an axis to inspect values.</desc>
-                <g class="rrw-sweep" aria-hidden="true"></g>
-                <g class="rrw-geometry" aria-hidden="true"></g>
-              </svg>
-              <div class="rrw-axis-labels" role="group" aria-label="Recovery capability axes">
-                <button type="button" aria-controls="rrw-rollout-preview" data-axis="0" aria-pressed="true">Reorientation</button>
-                <button type="button" aria-controls="rrw-rollout-preview" data-axis="1" aria-pressed="false">Precise<br>manipulation</button>
-                <button type="button" aria-controls="rrw-rollout-preview" data-axis="2" aria-pressed="false">Large-range<br>motion</button>
-                <button type="button" aria-controls="rrw-rollout-preview" data-axis="3" aria-pressed="false">Displaced-object<br>handling</button>
-                <button type="button" aria-controls="rrw-rollout-preview" data-axis="4" aria-pressed="false">High-level<br>reasoning</button>
-                <button type="button" aria-controls="rrw-rollout-preview" data-axis="5" aria-pressed="false">Bimanual<br>coordination</button>
-                <button type="button" aria-controls="rrw-rollout-preview" data-axis="6" aria-pressed="false">Timely<br>intervention</button>
+      <div class="insights-stack">
+        <!-- Insight 01: Detection -->
+        <article class="insight-card is-t1">
+          <div class="insight-head">
+            <div class="insight-title-col">
+              <div class="insight-meta">
+                <span class="insight-index">01</span>
+                <span class="insight-track-tag">Streaming Detection</span>
               </div>
+              <h3>Accurate ≠ on time</h3>
             </div>
-            <div id="rrw-heatmap-panel" class="rrw-heatmap-panel" hidden></div>
-          </div>
-          <div class="rrw-chart-footer">
-            <div class="rrw-values" aria-live="polite">
-              <strong data-selected-axis>Reorientation</strong>
-              <span class="rrw-axis-count" data-axis-count>(n = 457 cases)</span>
-              <span class="rrw-value rrw-baseline" data-value="baseline">Source cont. <b>15.3%</b></span>
-              <span class="rrw-value rrw-method-astra" data-value="astra">Astra <b>36.5%</b></span>
-              <span class="rrw-value rrw-method-failsafe" data-value="failsafe">FailSafe <b>17.9%</b></span>
-              <span class="rrw-value rrw-method-sft" data-value="sft" hidden>Recovery-SFT <b>16.8%</b></span>
-              <span class="rrw-value rrw-method-retract" data-value="retract" hidden>Retract-and-Retry <b>13.6%</b></span>
-              <span class="rrw-value rrw-method-agentchord" data-value="agentchord" hidden>AgentChord <b>10.5%</b></span>
-              <span class="rrw-value rrw-method-phoenix" data-value="phoenix" hidden>Phoenix <b>3.1%</b></span>
-            </div>
-            <p class="rrw-axis-note" data-axis-note hidden>Timely intervention Astra: 0.0% under physical clock (38.1% / 8 of 21 when physics pauses during reasoning); FailSafe denominator includes 8 technical holds.</p>
-            <div class="rrw-footer-note">
-              <p class="rrw-data-note">Overlapping capability groups · Fixed-anchor evaluation</p>
-              <p class="rrw-rollout-hint">Click any capability axis or platform to inspect paired rollouts</p>
+            <div>
+              <p class="insight-body">Prefix <strong>GPT 6.1 Sol</strong> leads in bACC (<strong>85.33%</strong>) yet reaches only <strong>60.08 TWA</strong> at 5.46 s/query. Window queries push its FPR from <strong>9.9% to 89.3%</strong>; background shift drops <strong>LLaVA-OV-7B FS</strong> from 74.16 to 66.79 TWA.</p>
             </div>
           </div>
-        </figure>
 
-        <aside class="rrw-yviewer" id="rrw-rollout-preview" role="region" aria-label="Reorientation Track 2 paired rollout">
-          <div class="rrw-yhead">
-            <div class="rrw-yhead-top">
-              <div class="rrw-ymeta">
-                <strong data-demo-cap>Reorientation</strong>
-                <span class="rrw-ytask" data-demo-task>Lift peg upright · onset 1.5 s</span>
-              </div>
-              <button type="button" class="rrw-autoplay-btn" data-autoplay-toggle aria-pressed="true" aria-label="Pause auto-advance">Auto</button>
-            </div>
-            <div class="rrw-platforms" role="group" aria-label="Evaluation platform">
-              <span class="rrw-plat-indicator" aria-hidden="true"></span>
-              <button type="button" data-platform="maniskill" aria-pressed="true">ManiSkill</button>
-              <button type="button" data-platform="robotwin" aria-pressed="false">RoboTwin</button>
-              <button type="button" data-platform="robolab" aria-pressed="false">RoboLab</button>
-              <button type="button" data-platform="real" aria-pressed="false">Real Franka</button>
-            </div>
-          </div>
-          <div class="rrw-t2-stage">
-            <figure class="rrw-ycard is-prefix">
-              <figcaption><span class="rrw-ybadge is-prefix">Prefix</span>Before onset</figcaption>
-              <div class="rrw-placeholder" data-y-slot="prefix">
-                <video class="rrw-demo-video" muted playsinline preload="auto" aria-label="Shared prefix up to failure state"></video>
-                <span class="rrw-vbar" aria-hidden="true"><i data-progress="prefix"></i></span>
-              </div>
-            </figure>
-            <div class="rrw-t2-bridge" aria-hidden="true">
-              <span class="rrw-bridge-line"></span>
-              <span class="rrw-bridge-pulse"></span>
-              <span class="rrw-bridge-ripple"></span>
-              <span class="rrw-bridge-node"><i>→</i></span>
-            </div>
-            <figure class="rrw-ycard is-corr">
-              <figcaption><span class="rrw-ybadge is-corr">Recovery</span>Stage repair</figcaption>
-              <div class="rrw-placeholder" data-y-slot="corrective">
-                <video class="rrw-demo-video" muted playsinline preload="auto" aria-label="Stage recovery from failure state"></video>
-                <span class="rrw-vbar" aria-hidden="true"><i data-progress="corrective"></i></span>
-              </div>
-            </figure>
-          </div>
-          <p class="rrw-ycue" data-demo-cue>Peg lies flat at onset → regrasps and stands peg upright</p>
-          <div class="rrw-yfooter">
-            <span class="rrw-carousel-status" data-carousel-status>1 / 4 · Next: RoboTwin</span>
-            <span class="rrw-real-note" data-real-note hidden>Replay-linked physical reset</span>
-          </div>
-        </aside>
-      </div>
-
-      <div id="rrw-summary-strip" class="rrw-summary-strip" aria-label="Track 2 summary and cross-links">
-        <span><strong>33.1%</strong> peak Stage SR (Astra, 248/750) vs. <strong>13.3%</strong> Source cont. · <strong>ρ = 0.775</strong> sim-to-real capability alignment</span>
-        <span class="rrw-summary-links">
-          <a href="#leaderboard">Full Track 2 &amp; 3 tables →</a>
-          <a href="#real-robot">Physical Franka validation →</a>
-        </span>
-      </div>
-
-      <!-- Track 2 Multi-Method Side-by-Side Arena -->
-      <div id="t2-arena-mount" aria-label="Track 2 multi-method side-by-side comparison arena"></div>
-    </div>
-  </section>
-
-  <!-- 5. Leaderboard -->
-  <section class="section leaderboard-band" id="leaderboard" aria-labelledby="leaderboard-title">
-    <div class="wrap">
-      <div class="section-heading">
-        <div class="section-title-group">
-          <span class="section-kicker">Benchmarks</span>
-          <h2 id="leaderboard-title">Leaderboard</h2>
-        </div>
-        <p>Measured results across streaming detection, fixed-anchor stage recovery, and matched online task rescue.</p>
-      </div>
-
-      <div class="tabs" role="tablist" aria-label="Benchmark tracks">
-        <span class="tab-indicator" aria-hidden="true"></span>
-        <button id="tab-detection" aria-label="Track 1 · Detection" role="tab" aria-selected="true" aria-controls="board-detection" tabindex="0"><span class="tab-track">Track 1 · </span>Detection</button>
-        <button id="tab-recovery" aria-label="Track 2 · Recovery" role="tab" aria-selected="false" aria-controls="board-recovery" tabindex="-1"><span class="tab-track">Track 2 · </span>Recovery</button>
-        <button id="tab-rescue" aria-label="Track 3 · Task rescue" role="tab" aria-selected="false" aria-controls="board-rescue" tabindex="-1"><span class="tab-track">Track 3 · </span>Task rescue</button>
-      </div>
-
-      <div class="board-stage">
-        <div id="board-detection" role="tabpanel" aria-labelledby="tab-detection" tabindex="0">
-          <div class="board-intro"><h3>Streaming failure detection</h3></div>
-          <div id="t1-controls-mount" class="board-mount"></div>
-          <div id="t1-scatter-mount" class="board-mount"></div>
-          <div class="table-wrap">
-            <table>
-              <caption>Track 1 streaming failure detection on REGAIN (1,000 clean + 500 background-randomized replays, τ = 15 s, λ = 0.25)</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Monitor</th>
-                  <th scope="col">Clean bACC</th>
-                  <th scope="col">Clean TWA</th>
-                  <th scope="col">Random bACC</th>
-                  <th scope="col">Random TWA</th>
-                  <th scope="col">Total bACC ↑</th>
-                  <th scope="col">Total TWA ↑</th>
-                  <th scope="col">Latency (ms) ↓</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr class="method-group"><th colspan="8" scope="rowgroup">Policy-Signal Monitors</th></tr>
-                <tr><th scope="row">Hide-and-Seek</th><td>74.40</td><td>53.41</td><td>70.00</td><td>52.05</td><td>72.93</td><td>52.96</td><td>6.31</td></tr>
-                <tr><th scope="row">FailureSpot</th><td>66.80</td><td>47.63</td><td>66.60</td><td>46.40</td><td>66.73</td><td>47.22</td><td>1.08</td></tr>
-                <tr><th scope="row">ActProbe</th><td>70.70</td><td>43.46</td><td>68.80</td><td>43.34</td><td>70.07</td><td>43.42</td><td>1.37</td></tr>
-                <tr><th scope="row">SAFE-LSTM</th><td>62.80</td><td>38.97</td><td>60.80</td><td>37.99</td><td>62.13</td><td>38.65</td><td>12.91</td></tr>
-                <tr><th scope="row">SAFE-MLP</th><td>70.00</td><td>39.70</td><td>66.00</td><td>37.08</td><td>68.67</td><td>38.83</td><td>9.96</td></tr>
-                <tr><th scope="row">STAC</th><td>71.40</td><td>38.25</td><td>69.00</td><td>37.51</td><td>70.60</td><td>38.00</td><td>12728.80</td></tr>
-                <tr><th scope="row">FIPER</th><td>66.90</td><td>43.27</td><td>60.60</td><td>43.11</td><td>64.80</td><td>43.22</td><td>17255.08</td></tr>
-                <tr><th scope="row">STAC-Single</th><td>60.30</td><td>36.98</td><td>59.40</td><td>35.84</td><td>60.00</td><td>36.60</td><td>1792.96</td></tr>
-                <tr><th scope="row">LogpZO</th><td>59.50</td><td>37.10</td><td>49.20</td><td>28.27</td><td>56.07</td><td>34.15</td><td>118.44</td></tr>
-                <tr class="method-group"><th colspan="8" scope="rowgroup">Local Visual Monitors</th></tr>
-                <tr><th scope="row">LLaVA-OV-7B FS</th><td>81.40</td><td>74.16</td><td>70.60</td><td>66.79</td><td>77.80</td><td>71.70</td><td>222.20</td></tr>
-                <tr><th scope="row">Qwen3.5-0.8B FS†</th><td>78.70</td><td>71.21</td><td>72.60</td><td>67.55</td><td>76.67</td><td>69.99</td><td>114.25</td></tr>
-                <tr><th scope="row">Qwen3.5-4B FS†</th><td>77.60</td><td>72.03</td><td>66.60</td><td>63.64</td><td>73.93</td><td>69.24</td><td>167.00</td></tr>
-                <tr><th scope="row">Robo-Dopamine</th><td>75.30</td><td>59.70</td><td>75.20</td><td>59.37</td><td>75.27</td><td>59.59</td><td>500.37</td></tr>
-                <tr><th scope="row">RoboMeter</th><td>70.00</td><td>56.95</td><td>70.00</td><td>58.19</td><td>70.00</td><td>57.37</td><td>402.40</td></tr>
-                <tr><th scope="row">Qwen3.5-4B Base</th><td>53.90</td><td>41.30</td><td>56.40</td><td>43.54</td><td>54.73</td><td>42.04</td><td>416.82</td></tr>
-                <tr><th scope="row">Qwen3.5-0.8B Base</th><td>58.80</td><td>45.43</td><td>57.00</td><td>47.07</td><td>58.20</td><td>45.98</td><td>472.35</td></tr>
-                <tr><th scope="row">Qwen3-VL</th><td>62.10</td><td>46.48</td><td>55.40</td><td>43.27</td><td>59.87</td><td>45.41</td><td>484.95</td></tr>
-                <tr class="method-group"><th colspan="8" scope="rowgroup">API Monitors · Prefix-style</th></tr>
-                <tr><th scope="row">GPT 6.1 Sol (Prefix)</th><td>85.50</td><td>59.73</td><td>85.00</td><td>60.80</td><td>85.33</td><td>60.08</td><td>5461.77</td></tr>
-                <tr><th scope="row">GPT-6 Astra (Prefix)</th><td>84.80</td><td>57.69</td><td>83.80</td><td>56.21</td><td>84.47</td><td>57.20</td><td>10755.61</td></tr>
-                <tr><th scope="row">Gemini 3.8 Flash (Prefix)</th><td>77.10</td><td>67.22</td><td>76.40</td><td>65.31</td><td>76.87</td><td>66.58</td><td>41169.71</td></tr>
-                <tr><th scope="row">DeepSeek V4.1 Flash (Prefix)</th><td>79.40</td><td>51.48</td><td>81.00</td><td>52.04</td><td>79.93</td><td>51.67</td><td>6318.00</td></tr>
-                <tr class="method-group"><th colspan="8" scope="rowgroup">API Monitors · Window-style</th></tr>
-                <tr><th scope="row">GPT 6.1 Sol (Window)</th><td>55.90</td><td>51.92</td><td>53.60</td><td>47.57</td><td>55.13</td><td>50.47</td><td>9811.25</td></tr>
-                <tr><th scope="row">GPT-6 Astra (Window)</th><td>55.70</td><td>50.24</td><td>54.60</td><td>47.54</td><td>55.33</td><td>49.34</td><td>19075.29</td></tr>
-                <tr><th scope="row">Gemini 3.8 Flash (Window)</th><td>50.20</td><td>42.78</td><td>50.80</td><td>41.09</td><td>50.40</td><td>42.21</td><td>84443.93</td></tr>
-                <tr><th scope="row">DeepSeek V4.1 Flash (Window)</th><td>51.90</td><td>38.73</td><td>51.60</td><td>39.27</td><td>51.80</td><td>38.91</td><td>5910.33</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div id="board-recovery" role="tabpanel" aria-labelledby="tab-recovery" tabindex="0" hidden>
-          <div class="board-intro"><h3>State-conditioned stage recovery</h3></div>
-          <div id="t2-dumbbell-mount" class="board-mount"></div>
-          <div class="table-wrap">
-            <table>
-              <caption>Track 2 stage recovery by required capability across 750 cases (500 clean + 250 background-randomized)</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Method</th>
-                  <th scope="col">All (750) ↑</th>
-                  <th scope="col">Reorient. (457)</th>
-                  <th scope="col">Precise (128)</th>
-                  <th scope="col">Large-range (207)</th>
-                  <th scope="col">Displaced (157)</th>
-                  <th scope="col">Reasoning (118)</th>
-                  <th scope="col">Bimanual (61)</th>
-                  <th scope="col">Timely (21)</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><th scope="row">Astra</th><td>33.1</td><td>36.5</td><td>25.8</td><td>24.6</td><td>25.5</td><td>28.0</td><td>14.8</td><td>0.0</td></tr>
-                <tr><th scope="row">SFT</th><td>15.2</td><td>16.8</td><td>11.7</td><td>15.9</td><td>12.1</td><td>9.3</td><td>8.2</td><td>14.3</td></tr>
-                <tr><th scope="row">FailSafe</th><td>14.5</td><td>17.9</td><td>11.7</td><td>9.7</td><td>19.1</td><td>8.5</td><td>9.8</td><td>4.8</td></tr>
-                <tr><th scope="row">Source cont.</th><td>13.3</td><td>15.3</td><td>9.4</td><td>8.2</td><td>19.7</td><td>7.6</td><td>8.2</td><td>0.0</td></tr>
-                <tr><th scope="row">Retract &amp; retry</th><td>11.7</td><td>13.6</td><td>7.0</td><td>10.1</td><td>16.6</td><td>13.6</td><td>1.6</td><td>0.0</td></tr>
-                <tr><th scope="row">AgentChord</th><td>9.7</td><td>10.5</td><td>3.1</td><td>14.0</td><td>3.2</td><td>6.8</td><td>3.3</td><td>0.0</td></tr>
-                <tr><th scope="row">Phoenix</th><td>3.2</td><td>3.1</td><td>2.3</td><td>3.9</td><td>1.9</td><td>3.4</td><td>4.9</td><td>0.0</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div id="board-rescue" role="tabpanel" aria-labelledby="tab-rescue" tabindex="0" hidden>
-          <div class="board-intro"><h3>Online task rescue</h3></div>
-          <div id="t3-controls-mount" class="board-mount"></div>
-          <div id="t3-diverging-mount" class="board-mount"></div>
-          <div class="table-wrap">
-            <table>
-              <caption>Track 3 rescues and harms in paired online execution (each system uses its own OFF baseline)</caption>
-              <thead>
-                <tr>
-                  <th scope="col">System</th>
-                  <th scope="col">Env.</th>
-                  <th scope="col">N</th>
-                  <th scope="col">OFF → ON</th>
-                  <th scope="col">Rescue</th>
-                  <th scope="col">Harm</th>
-                  <th scope="col">Δ (pp) ↑</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><th scope="row">BGR</th><td>MS</td><td>82</td><td>34 → 16</td><td>3</td><td>21</td><td>−22.0</td></tr>
-                <tr><th scope="row">BGR</th><td>RT</td><td>172</td><td>110 → 103</td><td>4</td><td>11</td><td>−4.1</td></tr>
-                <tr><th scope="row">BGR</th><td>RL</td><td>100</td><td>47 → 47</td><td>3</td><td>3</td><td>0.0</td></tr>
-                <tr><th scope="row">VLA-Corrector</th><td>MS</td><td>82</td><td>29 → 33</td><td>5</td><td>1</td><td>+4.9</td></tr>
-                <tr><th scope="row">VLA-Corrector</th><td>RT</td><td>172</td><td>108 → 103</td><td>8</td><td>13</td><td>−2.9</td></tr>
-                <tr><th scope="row">CARE</th><td>MS</td><td>82</td><td>2 → 4</td><td>3</td><td>1</td><td>+2.4</td></tr>
-                <tr><th scope="row">CycleVLA</th><td>MS</td><td>82</td><td>20 → 25</td><td>6</td><td>1</td><td>+6.1</td></tr>
-                <tr><th scope="row">ReCoVLA</th><td>MS</td><td>82</td><td>35 → 31</td><td>0</td><td>4</td><td>−4.9</td></tr>
-                <tr><th scope="row">RESETTLE</th><td>MS</td><td>82</td><td>34 → 32</td><td>2</td><td>4</td><td>−2.4</td></tr>
-                <tr><th scope="row">Spotter + Astra</th><td>RT</td><td>172</td><td>98 → 102</td><td>8</td><td>4</td><td>+2.3</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 6. Research Q&A -->
-  <section class="section research" id="research" aria-labelledby="research-title">
-    <div class="wrap">
-      <div class="section-heading">
-        <div class="section-title-group">
-          <span class="section-kicker">Empirical Findings</span>
-          <h2 id="research-title">Research Q&amp;A</h2>
-        </div>
-        <p>Four empirical findings connect failure detection, local repair, takeover timing, and final task completion.</p>
-      </div>
-
-      <!-- Q&A 01 -->
-      <article class="qa">
-        <div class="qa-copy">
-          <span class="qa-number" aria-hidden="true">01</span>
-          <h3>Do high-accuracy monitors actually detect failures on time?</h3>
-          <p class="qa-takeaway">No — episode accuracy hides late triggers, window false alarms, and visual-shift drops.</p>
-          <p>On 1,500 trajectories, <strong>Qwen3-VL</strong> bACC drops from <strong>64.07%</strong> (full-video) to <strong>55.07%</strong> (prefix). Prefix <strong>GPT 6.1 Sol</strong> leads in bACC (<strong>85.33%</strong>) yet reaches only <strong>60.08 TWA</strong> at 5.46 s/query; window queries push its false alarms from <strong>9.9% to 89.3%</strong>, while background shift drops <strong>LLaVA-OV-7B FS</strong> from 74.16 to 66.79 TWA.</p>
-        </div>
-        <div class="qa-media">
-          <div class="qa-visual t1-live-demo" data-t1-live aria-label="Streaming failure detection example on ManiSkill PickCube-v1 with real monitor alarm timestamps">
+          <div class="t1-live-demo" data-t1-live aria-label="Streaming failure detection example on ManiSkill PickCube-v1 with real monitor alarm timestamps">
             <div class="qa-vis-title">
-              <span>Streaming detection · Pick Cube (onset at 2.9 s)</span>
+              <span>Streaming detection</span>
               <span class="speed-badge" aria-label="Playback speed 1.5x">1.5×</span>
             </div>
             <div class="t1-live-grid">
@@ -785,215 +534,469 @@
               </div>
             </div>
           </div>
-          <details class="viz-details">
-            <summary>Explore interactive TWA timing-weight curve</summary>
-            <div id="twa-explorer-mount" aria-label="Interactive TWA decay kernel explorer"></div>
-          </details>
-        </div>
-      </article>
+        </article>
 
-      <!-- Q&A 02 -->
-      <article class="qa">
-        <div class="qa-copy">
-          <span class="qa-number" aria-hidden="true">02</span>
-          <h3>Which capabilities separate recovery paradigms?</h3>
-          <p class="qa-takeaway">No single paradigm handles all failure demands — real-time and bimanual tasks expose sharp gaps.</p>
-          <p><strong>GPT-6 Astra</strong> repairs <strong>248/750 (33.1%)</strong> and leads in six of seven capabilities, yet repairs <strong>0/21</strong> time-sensitive cases under the physical clock (vs. <strong>38.1% / 8 of 21</strong> when physics pauses during reasoning, and <strong>SFT 14.3%</strong> in real time) and only <strong>9/61 (14.8%)</strong> bimanual cases.</p>
-        </div>
-        <div class="qa-media">
-          <div id="qa2-capability-mount" aria-label="Astra versus runner-up Stage SR comparison across capabilities"></div>
-        </div>
-      </article>
-
-      <!-- Q&A 03 -->
-      <article class="qa">
-        <div class="qa-copy">
-          <span class="qa-number" aria-hidden="true">03</span>
-          <h3>How does takeover timing affect local repair — and why does chunking matter?</h3>
-          <p class="qa-takeaway">Both early and late interventions underperform onset, and stale action chunks waste the recoverable window.</p>
-          <p>Varying takeover offset relative to onset (Table III), <strong>Recovery-SFT</strong> (300 trials/offset) peaks at onset with <strong>16.0%</strong> (<strong>37</strong> completions vs. <strong>31</strong> / 13.3% at −2 s), and <strong>Astra</strong> (150 trials/offset) peaks at <strong>13.3%</strong> at onset and drops on both sides. Moreover, across <strong>40 matched BGR alarms</strong> in RoboTwin, of <strong>4</strong> failures rescued by a separate recoverer, <strong>2</strong> also succeed simply by <strong>truncating the active action chunk at the alarm</strong> and re-querying the source policy.</p>
-        </div>
-        <div class="qa-media">
-          <div id="qa3-offset-mount" aria-label="Table III takeover offset curve for Recovery-SFT and Astra"></div>
-          <div id="qa3-chunk-mount" aria-label="Interactive same-alarm action-chunk truncation toggle"></div>
-        </div>
-      </article>
-
-      <!-- Q&A 04 -->
-      <article class="qa">
-        <div class="qa-copy">
-          <span class="qa-number" aria-hidden="true">04</span>
-          <h3>When does local repair translate into final task completion?</h3>
-          <p class="qa-takeaway">Local stage repair does not guarantee net online rescue.</p>
-          <p>Of <strong>248</strong> successful Astra repairs (33.1% of 750), <strong>55</strong> finish at handoff and the source policy completes <strong>73 of the remaining 193 (37.8%)</strong> — <strong>128/750 (17.1%)</strong> overall while <strong>120</strong> fail post-handoff. Online, false triggers can disrupt succeeding runs (<strong>BGR −22.0 pp</strong> on MS vs. <strong>Spotter + Astra +2.3 pp</strong> on RT).</p>
-          <div id="qa4-funnel-mount" aria-label="Proportional handoff bottleneck funnel from 750 cases to final task completion"></div>
-        </div>
-        <div class="qa-media">
-          <div class="qa-visual t3-pairs" aria-label="Track 3 matched OFF versus ON counterfactual rollouts showing Rescue and Online Harm">
-            <div class="qa-vis-title">
-              <span data-t3-title>Track 3 counterfactuals · π<sub>0.5</sub> OFF vs. +BGR ON</span>
-              <div id="t3-env-switcher" class="t3-env-switcher" role="tablist" aria-label="Track 3 simulation environment">
-                <button type="button" class="t3-env-btn is-active" role="tab" aria-selected="true" data-t3-video-env="maniskill">ManiSkill</button>
-                <button type="button" class="t3-env-btn" role="tab" aria-selected="false" data-t3-video-env="robolab">RoboLab</button>
+        <!-- Insight 02: Stage Recovery -->
+        <article class="insight-card is-t2" id="recovery">
+          <div class="insight-head">
+            <div class="insight-title-col">
+              <div class="insight-meta">
+                <span class="insight-index">02</span>
+                <span class="insight-track-tag">Stage Recovery</span>
               </div>
+              <h3>Two-thirds remain unsolved—and no paradigm dominates all capabilities</h3>
             </div>
-            <div class="t3-pair-grid">
-              <div class="t3-pair-group" data-t3-group="rescue">
-                <div class="t3-pair-head"><span class="t3-tag is-rescue">Rescue (R)</span><span data-t3-task="rescue">Stack cube</span></div>
-                <div class="t3-pair-videos">
-                  <figure>
-                    <video autoplay muted loop playsinline preload="auto" title="Click to pause / play" aria-label="Stack cube OFF baseline fails"><source src="static/videos/tracks/t3_rescue_off.mp4" type="video/mp4"></video>
-                    <figcaption class="is-fail" data-t3-cap="rescue-off">OFF · × Fail</figcaption>
-                  </figure>
-                  <figure>
-                    <video autoplay muted loop playsinline preload="auto" title="Click to pause / play" aria-label="Stack cube ON intervention rescues"><source src="static/videos/tracks/t3_rescue_on.mp4" type="video/mp4"></video>
-                    <figcaption class="is-pass" data-t3-cap="rescue-on">ON · ✓ Pass</figcaption>
-                  </figure>
-                </div>
-              </div>
-              <div class="t3-pair-group" data-t3-group="harm">
-                <div class="t3-pair-head"><span class="t3-tag is-harm">Online Harm (H)</span><span data-t3-task="harm">Lift peg upright</span></div>
-                <div class="t3-pair-videos">
-                  <figure>
-                    <video autoplay muted loop playsinline preload="auto" title="Click to pause / play" aria-label="LiftPegUpright OFF baseline succeeds"><source src="static/videos/tracks/t3_harm_off.mp4" type="video/mp4"></video>
-                    <figcaption class="is-pass" data-t3-cap="harm-off">OFF · ✓ Pass</figcaption>
-                  </figure>
-                  <figure>
-                    <video autoplay muted loop playsinline preload="auto" title="Click to pause / play" aria-label="LiftPegUpright ON intervention harms"><source src="static/videos/tracks/t3_harm_on.mp4" type="video/mp4"></video>
-                    <figcaption class="is-fail" data-t3-cap="harm-on">ON · × Fail</figcaption>
-                  </figure>
-                </div>
-              </div>
-            </div>
-            <div class="t3-phase-strip" aria-label="Closed-loop online rescue execution stages">
-              <div style="font-size:0.74rem;color:var(--ink-muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-                <span><strong>Closed-loop ON pipeline</strong> · Every online intervention traverses 5 handoff stages</span>
-                <span style="font-family:var(--font-mono);font-size:0.68rem;">Net gain = Rescue (R) − Harm (H)</span>
-              </div>
-              <div class="t3-phase-bar">
-                <div class="t3-phase-seg">1. Source Policy</div>
-                <div class="t3-phase-seg is-alarm">2. Alarm</div>
-                <div class="t3-phase-seg is-rec">3. Recovery Takeover</div>
-                <div class="t3-phase-seg is-handoff">4. Handoff</div>
-                <div class="t3-phase-seg">5. Source Resume</div>
-              </div>
+            <div>
+              <p class="insight-body"><strong>GPT-6 Astra</strong> peaks at <strong>33.1% (248/750)</strong> across six capabilities, yet solves <strong>0/21</strong> time-sensitive cases under physical clock (vs. <strong>38.1%</strong> paused, <strong>SFT 14.3%</strong> real-time) and <strong>14.8% (9/61)</strong> bimanual.</p>
             </div>
           </div>
-        </div>
-      </article>
+
+          <div class="rrw-layout">
+            <figure class="rrw-chart" aria-labelledby="rrw-chart-title">
+              <div class="rrw-panel-heading">
+                <h3 id="rrw-chart-title">Recovery by required capability</h3>
+              </div>
+              <div id="rrw-chart-mount">
+                <div class="rrw-methods" role="group" aria-label="Compare recovery methods across seven capabilities">
+                  <span class="rrw-fixed rrw-baseline"><span class="rrw-swatch" aria-hidden="true"></span>Source cont.</span>
+                  <button type="button" class="rrw-method-astra" data-method="astra" aria-pressed="true"><span class="rrw-swatch" aria-hidden="true"></span>Astra</button>
+                  <button type="button" class="rrw-method-failsafe" data-method="failsafe" aria-pressed="true"><span class="rrw-swatch" aria-hidden="true"></span>FailSafe</button>
+                  <button type="button" class="rrw-method-sft" data-method="sft" aria-pressed="false"><span class="rrw-swatch" aria-hidden="true"></span>Recovery-SFT</button>
+                  <button type="button" class="rrw-method-retract" data-method="retract" aria-pressed="false"><span class="rrw-swatch" aria-hidden="true"></span>Retract-and-Retry</button>
+                  <button type="button" class="rrw-method-agentchord" data-method="agentchord" aria-pressed="false"><span class="rrw-swatch" aria-hidden="true"></span>AgentChord</button>
+                  <button type="button" class="rrw-method-phoenix" data-method="phoenix" aria-pressed="false"><span class="rrw-swatch" aria-hidden="true"></span>Phoenix</button>
+                </div>
+                <div class="rrw-radar" data-rrw-radar-panel>
+                  <svg id="rrw-radar-svg" class="rrw-svg" role="img" aria-labelledby="rrw-svg-title rrw-svg-desc">
+                    <title id="rrw-svg-title">Stage recovery by annotated capability requirement</title>
+                    <desc id="rrw-svg-desc">A seven-axis radar chart plotting case-level Stage SR across 750 common cases from 0 to 40 percent across seven overlapping capability requirements. Select an axis to inspect values.</desc>
+                    <g class="rrw-sweep" aria-hidden="true"></g>
+                    <g class="rrw-geometry" aria-hidden="true"></g>
+                  </svg>
+                  <div class="rrw-axis-labels" role="group" aria-label="Recovery capability axes">
+                    <button type="button" aria-controls="rrw-rollout-preview" data-axis="0" aria-pressed="true">Reorientation</button>
+                    <button type="button" aria-controls="rrw-rollout-preview" data-axis="1" aria-pressed="false">Precise<br>manipulation</button>
+                    <button type="button" aria-controls="rrw-rollout-preview" data-axis="2" aria-pressed="false">Large-range<br>motion</button>
+                    <button type="button" aria-controls="rrw-rollout-preview" data-axis="3" aria-pressed="false">Displaced-object<br>handling</button>
+                    <button type="button" aria-controls="rrw-rollout-preview" data-axis="4" aria-pressed="false">High-level<br>reasoning</button>
+                    <button type="button" aria-controls="rrw-rollout-preview" data-axis="5" aria-pressed="false">Bimanual<br>coordination</button>
+                    <button type="button" aria-controls="rrw-rollout-preview" data-axis="6" aria-pressed="false">Timely<br>intervention</button>
+                  </div>
+                </div>
+              </div>
+              <div class="rrw-chart-footer">
+                <div class="rrw-values" aria-live="polite">
+                  <strong data-selected-axis>Reorientation</strong>
+                  <span class="rrw-value rrw-baseline" data-value="baseline">Source cont. <b>15.3%</b></span>
+                  <span class="rrw-value rrw-method-astra" data-value="astra">Astra <b>36.5%</b></span>
+                  <span class="rrw-value rrw-method-failsafe" data-value="failsafe">FailSafe <b>17.9%</b></span>
+                  <span class="rrw-value rrw-method-sft" data-value="sft" hidden>Recovery-SFT <b>16.8%</b></span>
+                  <span class="rrw-value rrw-method-retract" data-value="retract" hidden>Retract-and-Retry <b>13.6%</b></span>
+                  <span class="rrw-value rrw-method-agentchord" data-value="agentchord" hidden>AgentChord <b>10.5%</b></span>
+                  <span class="rrw-value rrw-method-phoenix" data-value="phoenix" hidden>Phoenix <b>3.1%</b></span>
+                </div>
+                <p class="rrw-axis-note" data-axis-note hidden>Timely intervention Astra: 0.0% under physical clock (38.1% / 8 of 21 when physics pauses during reasoning); FailSafe denominator includes 8 technical holds.</p>
+              </div>
+            </figure>
+
+            <aside class="rrw-yviewer" id="rrw-rollout-preview" role="region" aria-label="Reorientation Track 2 paired rollout">
+              <div class="rrw-yhead">
+                <div class="rrw-yhead-top">
+                  <div class="rrw-ymeta">
+                    <strong data-demo-cap>Reorientation</strong>
+                    <span class="rrw-ytask" data-demo-task>Lift peg upright</span>
+                  </div>
+                  <button type="button" class="rrw-play-btn" data-play-toggle aria-pressed="false" aria-label="Pause rollout">⏸</button>
+                </div>
+                <div class="rrw-platforms" role="group" aria-label="Evaluation platform">
+                  <span class="rrw-plat-indicator" aria-hidden="true"></span>
+                  <button type="button" data-platform="maniskill" aria-pressed="true">ManiSkill</button>
+                  <button type="button" data-platform="robotwin" aria-pressed="false">RoboTwin</button>
+                  <button type="button" data-platform="robolab" aria-pressed="false">RoboLab</button>
+                  <button type="button" data-platform="real" aria-pressed="false">Real Franka</button>
+                </div>
+              </div>
+              <div class="rrw-t2-stage">
+                <figure class="rrw-ycard is-prefix">
+                  <figcaption><span class="rrw-ybadge is-prefix">Prefix</span>Before onset</figcaption>
+                  <div class="rrw-placeholder" data-y-slot="prefix">
+                    <video class="rrw-demo-video" muted playsinline preload="auto" aria-label="Shared prefix up to failure state"></video>
+                    <span class="rrw-vbar" aria-hidden="true"><i data-progress="prefix"></i></span>
+                  </div>
+                </figure>
+                <div class="rrw-t2-bridge" aria-hidden="true">
+                  <span class="rrw-bridge-line"></span>
+                  <span class="rrw-bridge-pulse"></span>
+                  <span class="rrw-bridge-ripple"></span>
+                  <span class="rrw-bridge-node"><i>→</i></span>
+                </div>
+                <figure class="rrw-ycard is-corr">
+                  <figcaption><span class="rrw-ybadge is-corr">Recovery</span>Stage repair</figcaption>
+                  <div class="rrw-placeholder" data-y-slot="corrective">
+                    <video class="rrw-demo-video" muted playsinline preload="auto" aria-label="Stage recovery from failure state"></video>
+                    <span class="rrw-vbar" aria-hidden="true"><i data-progress="corrective"></i></span>
+                  </div>
+                </figure>
+              </div>
+              <p class="rrw-ycue" data-demo-cue>Peg lies flat at onset → regrasps and stands peg upright</p>
+              <div class="rrw-yfooter">
+                <span class="rrw-real-note" data-real-note hidden>Replay-linked physical reset</span>
+              </div>
+            </aside>
+          </div>
+        </article>
+
+        <!-- Insight 03: Takeover Timing -->
+        <article class="insight-card is-t2">
+          <div class="insight-head">
+            <div class="insight-title-col">
+              <div class="insight-meta">
+                <span class="insight-index">03</span>
+                <span class="insight-track-tag">Takeover Timing</span>
+              </div>
+              <h3>Both early and late interventions degrade recovery</h3>
+            </div>
+            <div>
+              <p class="insight-body">Both <strong>Recovery-SFT</strong> (<strong>16.0%</strong> at 0 s vs. 13.3% at −2 s) and <strong>Astra</strong> (<strong>13.3%</strong> at 0 s) peak at onset and drop on either side.</p>
+            </div>
+          </div>
+
+          <div class="insight-split">
+            <div id="qa3-offset-mount" aria-label="Takeover offset curve for Recovery-SFT and Astra"></div>
+            <aside class="insight-callout-box">
+              <span class="insight-callout-kicker">Action-Chunk Truncation</span>
+              <p>Across <strong>40 matched BGR alarms</strong> in RoboTwin, <strong>2 of 4</strong> failures rescued by a separate recoverer also succeed simply by truncating the active action chunk and re-querying the source policy.</p>
+              <div class="insight-callout-stat">
+                <strong>2 / 4</strong>
+                <span>rescued via chunk truncation alone</span>
+              </div>
+            </aside>
+          </div>
+        </article>
+
+        <!-- Insight 04: Handoff & Online Harm -->
+        <article class="insight-card is-t3">
+          <div class="insight-head">
+            <div class="insight-title-col">
+              <div class="insight-meta">
+                <span class="insight-index">04</span>
+                <span class="insight-track-tag">Online Task Rescue</span>
+              </div>
+              <h3>Local repair ≠ task completion</h3>
+            </div>
+            <div>
+              <p class="insight-body">Of <strong>248</strong> Astra repairs, <strong>55</strong> finish at handoff and the source policy completes <strong>73 / 193 (37.8%)</strong>, leaving <strong>120</strong> post-handoff failures. Online, false triggers cause harm (<strong>BGR −22.0 pp</strong> MS vs. <strong>Spotter + Astra +2.3 pp</strong> RT).</p>
+            </div>
+          </div>
+
+          <div class="insight-stack-inner">
+            <div class="t3-pairs" aria-label="Track 3 matched OFF versus ON counterfactual rollouts showing Rescue and Online Harm">
+              <div class="qa-vis-title">
+                <span data-t3-title>Matched OFF vs. ON · RoboLab + BGR</span>
+                <div id="t3-env-switcher" class="t3-env-switcher" role="tablist" aria-label="Track 3 simulation environment">
+                  <button type="button" class="t3-env-btn is-active" role="tab" aria-selected="true" data-t3-video-env="robolab">RoboLab</button>
+                  <button type="button" class="t3-env-btn" role="tab" aria-selected="false" data-t3-video-env="maniskill">ManiSkill</button>
+                </div>
+              </div>
+              <div class="t3-pair-grid">
+                <div class="t3-pair-group" data-t3-group="rescue">
+                  <div class="t3-pair-head"><span class="t3-tag is-rescue">Rescue (R)</span><span data-t3-task="rescue">Banana &amp; Cube</span></div>
+                  <div class="t3-pair-videos">
+                    <figure>
+                      <video autoplay muted loop playsinline preload="auto" title="Click to pause / play" aria-label="RoboLab Rescue OFF baseline fails"><source src="static/videos/tracks/t3_robolab_rescue_off.mp4" type="video/mp4"></video>
+                      <figcaption class="is-fail" data-t3-cap="rescue-off">OFF · × Fail</figcaption>
+                    </figure>
+                    <figure>
+                      <video autoplay muted loop playsinline preload="auto" title="Click to pause / play" aria-label="RoboLab Rescue ON intervention rescues"><source src="static/videos/tracks/t3_robolab_rescue_on.mp4" type="video/mp4"></video>
+                      <figcaption class="is-pass" data-t3-cap="rescue-on">ON · ✓ Pass</figcaption>
+                    </figure>
+                  </div>
+                </div>
+                <div class="t3-pair-group" data-t3-group="harm">
+                  <div class="t3-pair-head"><span class="t3-tag is-harm">Online Harm (H)</span><span data-t3-task="harm">Banana &amp; Cube</span></div>
+                  <div class="t3-pair-videos">
+                    <figure>
+                      <video autoplay muted loop playsinline preload="auto" title="Click to pause / play" aria-label="RoboLab Online Harm OFF baseline passes"><source src="static/videos/tracks/t3_robolab_harm_off.mp4" type="video/mp4"></video>
+                      <figcaption class="is-pass" data-t3-cap="harm-off">OFF · ✓ Pass</figcaption>
+                    </figure>
+                    <figure>
+                      <video autoplay muted loop playsinline preload="auto" title="Click to pause / play" aria-label="RoboLab Online Harm ON false alarm fails"><source src="static/videos/tracks/t3_robolab_harm_on.mp4" type="video/mp4"></video>
+                      <figcaption class="is-fail" data-t3-cap="harm-on">ON · × Fail</figcaption>
+                    </figure>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="qa4-funnel-mount" aria-label="Proportional handoff bottleneck funnel from 750 cases to final task completion"></div>
+          </div>
+        </article>
+      </div>
     </div>
   </section>
 
-  <!-- 7. Real-Robot Evaluation -->
-  <section class="section real-robot is-theater" id="real-robot" aria-labelledby="real-robot-title">
+  <!-- 6. Leaderboard (Stacked 3-Track Hub: Signature Chart + Full Table) -->
+  <section class="section leaderboard-band" id="leaderboard" aria-labelledby="leaderboard-title">
     <div class="wrap">
-      <div class="section-heading">
-        <div class="section-title-group">
-          <span class="section-kicker">Real Robots</span>
-          <h2 id="real-robot-title">Real-robot evaluation</h2>
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">04 · Leaderboard</span>
+          <h2 id="leaderboard-title">Benchmark Results Across Three Tracks</h2>
         </div>
-        <p>Eight Franka tasks (four single-arm, four dual-arm) with π<sub>0.5</sub> verify simulation monitor rankings and Astra's capability profile.</p>
+      </div>
+
+      <div class="board-stage board-stack">
+        <!-- Track 1: Scatter Plot + Table -->
+        <div id="board-detection" class="board-card">
+          <div class="board-intro">
+            <h3><span class="board-track-badge is-t1">Track 1</span> Streaming failure detection</h3>
+          </div>
+          <div id="t1-controls-mount" class="board-mount"></div>
+          <div id="t1-scatter-mount" class="board-mount"></div>
+          <div class="table-wrap">
+            <table>
+              <caption>Track 1 streaming failure detection on REGAIN (1,000 clean + 500 background-randomized replays, τ = 15 s, λ = 0.25)</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Monitor</th>
+                  <th scope="col">Clean bACC</th>
+                  <th scope="col">Clean TWA</th>
+                  <th scope="col">Random bACC</th>
+                  <th scope="col">Random TWA</th>
+                  <th scope="col">Total bACC ↑</th>
+                  <th scope="col">Total TWA ↑</th>
+                  <th scope="col">Latency (ms) ↓</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="method-group"><th colspan="8" scope="rowgroup">Policy-Signal Monitors</th></tr>
+                <tr><th scope="row">Hide-and-Seek</th><td>74.40</td><td>53.41</td><td>70.00</td><td>52.05</td><td>72.93</td><td>52.96</td><td>6.31</td></tr>
+                <tr><th scope="row">FailureSpot</th><td>66.80</td><td>47.63</td><td>66.60</td><td>46.40</td><td>66.73</td><td>47.22</td><td>1.08</td></tr>
+                <tr><th scope="row">ActProbe</th><td>70.70</td><td>43.46</td><td>68.80</td><td>43.34</td><td>70.07</td><td>43.42</td><td>1.37</td></tr>
+                <tr><th scope="row">SAFE-LSTM</th><td>62.80</td><td>38.97</td><td>60.80</td><td>37.99</td><td>62.13</td><td>38.65</td><td>12.91</td></tr>
+                <tr><th scope="row">SAFE-MLP</th><td>70.00</td><td>39.70</td><td>66.00</td><td>37.08</td><td>68.67</td><td>38.83</td><td>9.96</td></tr>
+                <tr><th scope="row">STAC</th><td>71.40</td><td>38.25</td><td>69.00</td><td>37.51</td><td>70.60</td><td>38.00</td><td>12728.80</td></tr>
+                <tr><th scope="row">FIPER</th><td>66.90</td><td>43.27</td><td>60.60</td><td>43.11</td><td>64.80</td><td>43.22</td><td>17255.08</td></tr>
+                <tr><th scope="row">STAC-Single</th><td>60.30</td><td>36.98</td><td>59.40</td><td>35.84</td><td>60.00</td><td>36.60</td><td>1792.96</td></tr>
+                <tr><th scope="row">LogpZO</th><td>59.50</td><td>37.10</td><td>49.20</td><td>28.27</td><td>56.07</td><td>34.15</td><td>118.44</td></tr>
+                <tr class="method-group"><th colspan="8" scope="rowgroup">Local Visual Monitors</th></tr>
+                <tr><th scope="row">LLaVA-OV-7B FS</th><td>81.40</td><td>74.16</td><td>70.60</td><td>66.79</td><td>77.80</td><td>71.70</td><td>222.20</td></tr>
+                <tr><th scope="row">Qwen3.5-0.8B FS†</th><td>78.70</td><td>71.21</td><td>72.60</td><td>67.55</td><td>76.67</td><td>69.99</td><td>114.25</td></tr>
+                <tr><th scope="row">Qwen3.5-4B FS†</th><td>77.60</td><td>72.03</td><td>66.60</td><td>63.64</td><td>73.93</td><td>69.24</td><td>167.00</td></tr>
+                <tr><th scope="row">Robo-Dopamine</th><td>75.30</td><td>59.70</td><td>75.20</td><td>59.37</td><td>75.27</td><td>59.59</td><td>500.37</td></tr>
+                <tr><th scope="row">RoboMeter</th><td>70.00</td><td>56.95</td><td>70.00</td><td>58.19</td><td>70.00</td><td>57.37</td><td>402.40</td></tr>
+                <tr><th scope="row">Qwen3.5-4B Base</th><td>53.90</td><td>41.30</td><td>56.40</td><td>43.54</td><td>54.73</td><td>42.04</td><td>416.82</td></tr>
+                <tr><th scope="row">Qwen3.5-0.8B Base</th><td>58.80</td><td>45.43</td><td>57.00</td><td>47.07</td><td>58.20</td><td>45.98</td><td>472.35</td></tr>
+                <tr><th scope="row">Qwen3-VL</th><td>62.10</td><td>46.48</td><td>55.40</td><td>43.27</td><td>59.87</td><td>45.41</td><td>484.95</td></tr>
+                <tr class="method-group"><th colspan="8" scope="rowgroup">API Monitors · Prefix-style</th></tr>
+                <tr><th scope="row">GPT 6.1 Sol (Prefix)</th><td>85.50</td><td>59.73</td><td>85.00</td><td>60.80</td><td>85.33</td><td>60.08</td><td>5461.77</td></tr>
+                <tr><th scope="row">GPT-6 Astra (Prefix)</th><td>84.80</td><td>57.69</td><td>83.80</td><td>56.21</td><td>84.47</td><td>57.20</td><td>10755.61</td></tr>
+                <tr><th scope="row">Gemini 3.8 Flash (Prefix)</th><td>77.10</td><td>67.22</td><td>76.40</td><td>65.31</td><td>76.87</td><td>66.58</td><td>41169.71</td></tr>
+                <tr><th scope="row">DeepSeek V4.1 Flash (Prefix)</th><td>79.40</td><td>51.48</td><td>81.00</td><td>52.04</td><td>79.93</td><td>51.67</td><td>6318.00</td></tr>
+                <tr class="method-group"><th colspan="8" scope="rowgroup">API Monitors · Window-style</th></tr>
+                <tr><th scope="row">GPT 6.1 Sol (Window)</th><td>55.90</td><td>51.92</td><td>53.60</td><td>47.57</td><td>55.13</td><td>50.47</td><td>9811.25</td></tr>
+                <tr><th scope="row">GPT-6 Astra (Window)</th><td>55.70</td><td>50.24</td><td>54.60</td><td>47.54</td><td>55.33</td><td>49.34</td><td>19075.29</td></tr>
+                <tr><th scope="row">Gemini 3.8 Flash (Window)</th><td>50.20</td><td>42.78</td><td>50.80</td><td>41.09</td><td>50.40</td><td>42.21</td><td>84443.93</td></tr>
+                <tr><th scope="row">DeepSeek V4.1 Flash (Window)</th><td>51.90</td><td>38.73</td><td>51.60</td><td>39.27</td><td>51.80</td><td>38.91</td><td>5910.33</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Track 2: Dumbbell Chart + Table -->
+        <div id="board-recovery" class="board-card">
+          <div class="board-intro">
+            <h3><span class="board-track-badge is-t2">Track 2</span> State-conditioned stage recovery</h3>
+          </div>
+          <div id="t2-dumbbell-mount" class="board-mount"></div>
+          <div class="table-wrap">
+            <table>
+              <caption>Track 2 stage recovery by required capability across 750 cases (500 clean + 250 background-randomized)</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Method</th>
+                  <th scope="col">All (750) ↑</th>
+                  <th scope="col">Reorient. (457)</th>
+                  <th scope="col">Precise (128)</th>
+                  <th scope="col">Large-range (207)</th>
+                  <th scope="col">Displaced (157)</th>
+                  <th scope="col">Reasoning (118)</th>
+                  <th scope="col">Bimanual (61)</th>
+                  <th scope="col">Timely (21)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Astra</th><td>33.1</td><td>36.5</td><td>25.8</td><td>24.6</td><td>25.5</td><td>28.0</td><td>14.8</td><td>0.0</td></tr>
+                <tr><th scope="row">SFT</th><td>15.2</td><td>16.8</td><td>11.7</td><td>15.9</td><td>12.1</td><td>9.3</td><td>8.2</td><td>14.3</td></tr>
+                <tr><th scope="row">FailSafe</th><td>14.5</td><td>17.9</td><td>11.7</td><td>9.7</td><td>19.1</td><td>8.5</td><td>9.8</td><td>4.8</td></tr>
+                <tr><th scope="row">Source cont.</th><td>13.3</td><td>15.3</td><td>9.4</td><td>8.2</td><td>19.7</td><td>7.6</td><td>8.2</td><td>0.0</td></tr>
+                <tr><th scope="row">Retract &amp; retry</th><td>11.7</td><td>13.6</td><td>7.0</td><td>10.1</td><td>16.6</td><td>13.6</td><td>1.6</td><td>0.0</td></tr>
+                <tr><th scope="row">AgentChord</th><td>9.7</td><td>10.5</td><td>3.1</td><td>14.0</td><td>3.2</td><td>6.8</td><td>3.3</td><td>0.0</td></tr>
+                <tr><th scope="row">Phoenix</th><td>3.2</td><td>3.1</td><td>2.3</td><td>3.9</td><td>1.9</td><td>3.4</td><td>4.9</td><td>0.0</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Track 3: Diverging Bar Chart + Table -->
+        <div id="board-rescue" class="board-card">
+          <div class="board-intro">
+            <h3><span class="board-track-badge is-t3">Track 3</span> Online task rescue</h3>
+          </div>
+          <div id="t3-controls-mount" class="board-mount"></div>
+          <div id="t3-diverging-mount" class="board-mount"></div>
+          <div class="table-wrap">
+            <table>
+              <caption>Track 3 rescues and harms in paired online execution (each system uses its own OFF baseline)</caption>
+              <thead>
+                <tr>
+                  <th scope="col">System</th>
+                  <th scope="col">Env.</th>
+                  <th scope="col">N</th>
+                  <th scope="col">OFF → ON</th>
+                  <th scope="col">Rescue</th>
+                  <th scope="col">Harm</th>
+                  <th scope="col">Δ (pp) ↑</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">BGR</th><td>MS</td><td>82</td><td>34 → 16</td><td>3</td><td>21</td><td>−22.0</td></tr>
+                <tr><th scope="row">BGR</th><td>RT</td><td>172</td><td>110 → 103</td><td>4</td><td>11</td><td>−4.1</td></tr>
+                <tr><th scope="row">BGR</th><td>RL</td><td>100</td><td>47 → 47</td><td>3</td><td>3</td><td>0.0</td></tr>
+                <tr><th scope="row">VLA-Corrector</th><td>MS</td><td>82</td><td>29 → 33</td><td>5</td><td>1</td><td>+4.9</td></tr>
+                <tr><th scope="row">VLA-Corrector</th><td>RT</td><td>172</td><td>108 → 103</td><td>8</td><td>13</td><td>−2.9</td></tr>
+                <tr><th scope="row">CARE</th><td>MS</td><td>82</td><td>2 → 4</td><td>3</td><td>1</td><td>+2.4</td></tr>
+                <tr><th scope="row">CycleVLA</th><td>MS</td><td>82</td><td>20 → 25</td><td>6</td><td>1</td><td>+6.1</td></tr>
+                <tr><th scope="row">ReCoVLA</th><td>MS</td><td>82</td><td>35 → 31</td><td>0</td><td>4</td><td>−4.9</td></tr>
+                <tr><th scope="row">RESETTLE</th><td>MS</td><td>82</td><td>34 → 32</td><td>2</td><td>4</td><td>−2.4</td></tr>
+                <tr><th scope="row">Spotter + Astra</th><td>RT</td><td>172</td><td>98 → 102</td><td>8</td><td>4</td><td>+2.3</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Real Robot -->
+  <section class="section is-alt real-robot" id="real-robot" aria-labelledby="real-robot-title">
+    <div class="wrap">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">05 · Real Robot</span>
+          <h2 id="real-robot-title">Physical Franka Validation</h2>
+        </div>
+        <p class="section-lead">8 physical Franka tasks (4 single-arm, 4 dual-arm) with π<sub>0.5</sub>.</p>
       </div>
 
       <div class="real-agreement">
         <div class="agree-card">
-          <span class="agree-tag">Track 1 · Sim-to-Real Monitor Agreement</span>
+          <span class="agree-tag">Track 1 · Monitor Agreement</span>
           <div class="agree-metrics">
             <strong>ρ = 0.755</strong>
-            <span>Spearman rank correlation vs. simulation</span>
+            <span>Spearman ρ vs. sim</span>
           </div>
-          <p>Across <strong>12 monitors</strong> and <strong>100 Franka rollouts</strong>, hardware monitor rankings agree with simulation, with <strong>Qwen3.5-0.8B FS†</strong> first on hardware vs. second in simulation.</p>
+          <p>Across <strong>12 monitors</strong> and <strong>100 Franka rollouts</strong>, hardware rankings align closely with simulation, with <strong>Qwen3.5-0.8B FS†</strong> first on hardware vs. second in simulation.</p>
           <p class="agree-footnote">Note: Exploratory development-set evaluation on held hardware rollouts.</p>
         </div>
         <div class="agree-card">
           <span class="agree-tag">Track 2 · Astra Capability Profile</span>
           <div class="agree-metrics">
             <strong>ρ = 0.775</strong>
-            <span>Spearman rank correlation vs. simulation</span>
+            <span>Spearman ρ vs. sim</span>
           </div>
-          <p>Across eight Franka tasks (15 trials per method), Astra gains more on single-arm (<strong>60.0%</strong> vs. 28.3% source) than dual-arm tasks (<strong>26.7%</strong> vs. 16.7%), strongest on reorientation and failing on timely intervention.</p>
+          <p>Across eight Franka tasks (15 trials per method), Astra gains more on single-arm (<strong>60.0%</strong> vs. 28.3% source) than dual-arm tasks (<strong>26.7%</strong> vs. 16.7%), peaking on reorientation and failing on timely intervention.</p>
         </div>
       </div>
 
+      <p class="protocol-inline">
+        <strong>Physical Anchor Protocol (Hand-Aligned Projected Reference):</strong> Because hardware cannot deterministically snapshot hidden friction states, Track 2 physical failure states are approximated via replay-linked resets—replaying joint trajectories to the onset pose while hand-aligning objects to an overlaid camera projection of the onset frame.
+      </p>
+
       <div class="rr-visual-split">
-        <div id="rr-fig6-radar-mount" aria-label="Fig. 6 Sim-vs-Real Astra capability profile radar"></div>
+        <div id="rr-fig6-radar-mount" aria-label="Sim-vs-Real Astra capability profile radar"></div>
         <div id="rr-matrix-mount" aria-label="8-task physical Franka comparative Stage SR matrix"></div>
       </div>
 
-      <div class="protocol-callout" role="note" aria-label="Hand-Aligned Projected Reference methodology">
-        <div class="protocol-callout-title">Physical Anchor Protocol · Hand-Aligned Projected Reference</div>
-        <p>Because physical hardware cannot deterministically snapshot and restore hidden object friction or pose states like simulation, Track 2 physical failure states are approximated via <strong>replay-linked physical resets</strong>: the robot replays joint trajectories to the annotated onset pose and gripper opening while objects are hand-aligned to an overlaid camera projected reference of the onset frame.</p>
+      <div class="rr-showcase-wrap">
+        <div id="rr-showcase-mount" aria-label="Interactive real-robot Franka rollout showcase"></div>
       </div>
 
-      <div id="rr-showcase-mount" aria-label="Interactive real-robot Franka rollout showcase"></div>
-    </div>
-
-    <div class="real-table-sheet is-alabaster">
-      <div class="wrap">
-        <details class="viz-details real-table-block">
-          <summary>View full real-robot stage recovery table (15 trials / method)</summary>
-          <div class="table-wrap" style="margin-top:14px;">
-            <table class="real-table">
-              <caption>Real-robot stage recovery across four single-arm and four dual-arm Franka tasks (15 trials per method)</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Task</th>
-                  <th scope="col">Source policy</th>
-                  <th scope="col">Astra</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr class="method-group"><th colspan="3" scope="rowgroup">Single-arm Franka (4 tasks)</th></tr>
-                <tr><th scope="row">Pour juice</th><td>33.3%<span class="rr-frac">(5/15)</span></td><td class="rr-strong">60.0%<span class="rr-frac">(9/15)</span></td></tr>
-                <tr><th scope="row">Press button</th><td>66.7%<span class="rr-frac">(10/15)</span></td><td class="rr-strong">73.3%<span class="rr-frac">(11/15)</span></td></tr>
-                <tr><th scope="row">Stack cups</th><td>13.3%<span class="rr-frac">(2/15)</span></td><td class="rr-strong">66.7%<span class="rr-frac">(10/15)</span></td></tr>
-                <tr><th scope="row">Move puff plate</th><td class="rr-zero">0.0%<span class="rr-frac">(0/15)</span></td><td class="rr-strong">40.0%<span class="rr-frac">(6/15)</span></td></tr>
-                <tr class="mean-row"><th scope="row">Task mean</th><td>28.3%</td><td class="rr-strong">60.0%</td></tr>
-                <tr class="method-group"><th colspan="3" scope="rowgroup">Dual-arm Franka (4 tasks)</th></tr>
-                <tr><th scope="row">Bottle handoff</th><td>33.3%<span class="rr-frac">(5/15)</span></td><td class="rr-zero">0.0%<span class="rr-frac">(0/15)</span></td></tr>
-                <tr><th scope="row">Arrange flowers</th><td>33.3%<span class="rr-frac">(5/15)</span></td><td>20.0%<span class="rr-frac">(3/15)</span></td></tr>
-                <tr><th scope="row">Lift pot</th><td class="rr-zero">0.0%<span class="rr-frac">(0/15)</span></td><td class="rr-strong">86.7%<span class="rr-frac">(13/15)</span></td></tr>
-                <tr><th scope="row">Bag tennis ball</th><td class="rr-zero">0.0%<span class="rr-frac">(0/15)</span></td><td class="rr-zero">0.0%<span class="rr-frac">(0/15)</span></td></tr>
-                <tr class="mean-row"><th scope="row">Task mean</th><td>16.7%</td><td class="rr-strong">26.7%</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </details>
-      </div>
+      <details class="viz-details">
+        <summary>Full 8-task table, 15 trials for each method</summary>
+        <div class="table-wrap" style="margin-top:14px;">
+          <table class="real-table">
+            <caption>Real-robot stage recovery across four single-arm and four dual-arm Franka tasks (15 trials per method)</caption>
+            <thead>
+              <tr>
+                <th scope="col">Task</th>
+                <th scope="col">Source policy</th>
+                <th scope="col">Astra</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="method-group"><th colspan="3" scope="rowgroup">Single-arm Franka (4 tasks)</th></tr>
+              <tr><th scope="row">Pour juice</th><td>33.3%<span class="rr-frac">(5/15)</span></td><td class="rr-strong">60.0%<span class="rr-frac">(9/15)</span></td></tr>
+              <tr><th scope="row">Press button</th><td>66.7%<span class="rr-frac">(10/15)</span></td><td class="rr-strong">73.3%<span class="rr-frac">(11/15)</span></td></tr>
+              <tr><th scope="row">Stack cups</th><td>13.3%<span class="rr-frac">(2/15)</span></td><td class="rr-strong">66.7%<span class="rr-frac">(10/15)</span></td></tr>
+              <tr><th scope="row">Move puff plate</th><td class="rr-zero">0.0%<span class="rr-frac">(0/15)</span></td><td class="rr-strong">40.0%<span class="rr-frac">(6/15)</span></td></tr>
+              <tr class="mean-row"><th scope="row">Task mean</th><td>28.3%</td><td class="rr-strong">60.0%</td></tr>
+              <tr class="method-group"><th colspan="3" scope="rowgroup">Dual-arm Franka (4 tasks)</th></tr>
+              <tr><th scope="row">Bottle handoff</th><td>33.3%<span class="rr-frac">(5/15)</span></td><td class="rr-zero">0.0%<span class="rr-frac">(0/15)</span></td></tr>
+              <tr><th scope="row">Arrange flowers</th><td>33.3%<span class="rr-frac">(5/15)</span></td><td>20.0%<span class="rr-frac">(3/15)</span></td></tr>
+              <tr><th scope="row">Lift pot</th><td class="rr-zero">0.0%<span class="rr-frac">(0/15)</span></td><td class="rr-strong">86.7%<span class="rr-frac">(13/15)</span></td></tr>
+              <tr><th scope="row">Bag tennis ball</th><td class="rr-zero">0.0%<span class="rr-frac">(0/15)</span></td><td class="rr-zero">0.0%<span class="rr-frac">(0/15)</span></td></tr>
+              <tr class="mean-row"><th scope="row">Task mean</th><td>16.7%</td><td class="rr-strong">26.7%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
     </div>
   </section>
 
-  <!-- 8. Takeaway -->
-  <section class="takeaway" id="takeaways" aria-labelledby="takeaways-title">
+  <!-- 8. Discussion & Conclusion -->
+  <section class="takeaway-section" id="takeaways" aria-labelledby="takeaways-title">
     <div class="wrap">
-      <h2 id="takeaways-title">Takeaway</h2>
-      <div class="takeaway-copy">
-        <p class="takeaway-lead">Failure handling is a closed loop — and every link still bottlenecks end-to-end rescue.</p>
-        <p class="takeaway-body">Deployable monitors must <strong class="takeaway-hl is-t1">balance timing, latency, and visual robustness</strong> rather than offline accuracy alone; stage recovery still lags sharply on <strong class="takeaway-hl is-t2">real-time and bimanual failures</strong>; and repaired states often sit outside the source policy's distribution, pointing toward <strong class="takeaway-hl is-t3">training policies through the handoff</strong> instead of bolting on an isolated recovery module.</p>
+      <div class="takeaway-head">
+        <span class="section-kicker">06 · Discussion &amp; Conclusion</span>
+        <h2 id="takeaways-title">Discussion &amp; Conclusion</h2>
+      </div>
+      <div class="conclusion-prose">
+        <p>REGAIN treats failure handling as a full loop: a monitor raises an alarm, a recoverer repairs the state, and control returns to the source policy to finish the task. Replayable failure states let us compare each step under matched conditions, and physical trials agree with simulation in monitor rankings and recovery profiles.</p>
+        <p>The results point to a distinct challenge at each step. For detection, monitors must balance timeliness, accuracy, latency, and visual robustness: multi-second API calls cannot support closed-loop rescue, and task-tuned visual models remain sensitive to background shifts. For recovery, time-sensitive and bimanual failures remain largely unsolved, even for the strongest recoverer we evaluate. For the handoff, repaired states are often unfamiliar to the source policy, so training policies through the handoff, rather than treating recovery as a separate module, is a promising direction.</p>
       </div>
     </div>
   </section>
 
   <!-- 9. Citation -->
-  <section class="citation" id="citation" aria-labelledby="citation-title">
+  <section class="citation-section" id="citation" aria-labelledby="citation-title">
     <div class="wrap">
-      <div class="citation-copy">
-        <h2 id="citation-title">Citation</h2>
-        <p>REGAIN is currently under anonymous review. Camera-ready BibTeX, full evaluation code, and the 12,368-record Y-shaped dataset release links will be posted here upon publication.</p>
-      </div>
-      <pre class="bibtex-box" aria-label="Anonymous BibTeX placeholder"><code>@inproceedings{regain2026anonymous,
+      <div class="citation-grid">
+        <div class="citation-copy">
+          <h2 id="citation-title">Citation</h2>
+        </div>
+        <div class="bibtex-wrap">
+          <div class="bibtex-bar">
+            <span>BibTeX</span>
+            <button type="button" class="copy-btn" data-copy-bibtex>Copy</button>
+          </div>
+          <pre class="bibtex-box" id="bibtex-code" aria-label="Anonymous BibTeX placeholder"><code>@inproceedings{regain2026anonymous,
   title     = {REGAIN: Understanding Failure Handling in Robot Foundation Models},
   author    = {Anonymous Authors},
   booktitle = {Under Review},
   year      = {2026}
 }</code></pre>
+        </div>
+      </div>
     </div>
   </section>
 </main>
 
-<footer class="footer wrap">
-  <a class="wordmark" href="#top">REGAIN</a>
-  <span>Anonymous submission</span>
+<footer class="footer">
+  <div class="footer-inner">
+    <a class="wordmark" href="#top">REGAIN</a>
+    <span>Anonymous submission · Self-hosted assets</span>
+  </div>
 </footer>
 </body>
 </html>

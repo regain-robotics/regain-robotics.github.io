@@ -1,4 +1,4 @@
-// Hero morph, offset-aware anchor navigation, and upper-edge elasticity.
+// Hero-to-Liquid-Glass navbar morph, optical refraction lens, offset-aware anchor navigation, video toggle, and BibTeX copy.
 (() => {
   const root = document.documentElement;
   const hero = document.querySelector('.hero');
@@ -27,12 +27,16 @@
   let morphFrame = 0;
   let heroHeight = 0;
   let currentScroll = scrollY;
-  const heroShell = document.querySelector('.hero-shell');
-  const altBands = [...document.querySelectorAll('.section.data, .section.leaderboard-band, .is-theater')];
+  const darkBands = [...document.querySelectorAll('.takeaway-section, .teaser-player')];
+  const altBands = [...document.querySelectorAll('.section.is-alt, .section.leaderboard-band')];
   let lastNavTone = '';
 
   function resolveNavTone(probeY, collapse) {
     if (collapse < 0.55) return 'light';
+    for (const el of darkBands) {
+      const r = el.getBoundingClientRect();
+      if (r.height > 0 && r.top <= probeY && r.bottom >= probeY) return 'dark';
+    }
     for (const el of altBands) {
       const r = el.getBoundingClientRect();
       if (r.height > 0 && r.top <= probeY && r.bottom >= probeY) return 'alt';
@@ -69,7 +73,7 @@
 
     const vw = root.clientWidth || innerWidth;
     const finalWidth = Math.min(vw - 2 * inset, 1220);
-    const smooth = t => {
+    const smooth = (t) => {
       const c = Math.max(0, Math.min(1, t));
       return c * c * (3 - 2 * c);
     };
@@ -143,8 +147,8 @@
       }
       const dLeft = `M ${cx.toFixed(1)} ${ny.toFixed(1)} C ${leftCtrlX.toFixed(1)} ${ny.toFixed(1)}, ${leftX.toFixed(1)} ${by.toFixed(1)}, ${leftX.toFixed(1)} ${fy.toFixed(1)} V ${yBot.toFixed(1)}`;
       const dRight = `M ${cx.toFixed(1)} ${ny.toFixed(1)} C ${rightCtrlX.toFixed(1)} ${ny.toFixed(1)}, ${rightX.toFixed(1)} ${by.toFixed(1)}, ${rightX.toFixed(1)} ${fy.toFixed(1)} V ${yBot.toFixed(1)}`;
-      hyUppers.forEach(p => p.setAttribute('d', dLeft));
-      hyLowers.forEach(p => p.setAttribute('d', dRight));
+      hyUppers.forEach((p) => p.setAttribute('d', dLeft));
+      hyLowers.forEach((p) => p.setAttribute('d', dRight));
       if (hyArcTop) {
         const axL = Math.max(0, leftX - 14);
         hyArcTop.setAttribute('d', `M ${axL.toFixed(1)} ${fy.toFixed(1)} C ${axL.toFixed(1)} ${by.toFixed(1)}, ${leftCtrlX.toFixed(1)} ${(ny - 12).toFixed(1)}, ${(cx - 12).toFixed(1)} ${(ny - 12).toFixed(1)}`);
@@ -226,7 +230,7 @@
         hyArcBot.setAttribute('d', `M ${nx.toFixed(1)} ${(midY + 22).toFixed(1)} C ${nx.toFixed(1)} ${(cyLo + 22).toFixed(1)}, ${bx.toFixed(1)} ${(yLo + 22).toFixed(1)}, ${fx.toFixed(1)} ${(yLo + 22).toFixed(1)} H ${W.toFixed(1)}`);
       }
       if (hyLabelPrefix) {
-        const labelOffset = W < 1160 ? 36 : 40;
+        const labelOffset = W < 1160 ? 28 : 34;
         const labelX = Math.max(14, nx - labelOffset);
         hyLabelPrefix.setAttribute('text-anchor', labelX <= 18 ? 'start' : 'end');
         hyLabelPrefix.setAttribute('x', (labelX <= 18 ? 14 : nx - labelOffset).toFixed(1));
@@ -234,7 +238,7 @@
       }
       if (hyNodeLabel) {
         hyNodeLabel.setAttribute('x', '-14');
-        hyNodeLabel.setAttribute('y', '-14');
+        hyNodeLabel.setAttribute('y', '26');
         hyNodeLabel.setAttribute('text-anchor', 'end');
       }
       if (hyNode) {
@@ -243,8 +247,8 @@
       }
       const dUp = `M ${nx.toFixed(1)} ${midY.toFixed(1)} C ${nx.toFixed(1)} ${cyUp.toFixed(1)}, ${bx.toFixed(1)} ${yUp.toFixed(1)}, ${fx.toFixed(1)} ${yUp.toFixed(1)} H ${W.toFixed(1)}`;
       const dLo = `M ${nx.toFixed(1)} ${midY.toFixed(1)} C ${nx.toFixed(1)} ${cyLo.toFixed(1)}, ${bx.toFixed(1)} ${yLo.toFixed(1)}, ${fx.toFixed(1)} ${yLo.toFixed(1)} H ${W.toFixed(1)}`;
-      hyUppers.forEach(p => p.setAttribute('d', dUp));
-      hyLowers.forEach(p => p.setAttribute('d', dLo));
+      hyUppers.forEach((p) => p.setAttribute('d', dUp));
+      hyLowers.forEach((p) => p.setAttribute('d', dLo));
 
       const pocketCenter = (pocketInnerLeft + (W - rightPad)) / 2;
       copyOffsetX = Math.max(0, pocketCenter - W / 2) * (1 - expand);
@@ -302,11 +306,13 @@
   root.classList.add('has-morph');
   topbar.inert = true;
 
-  // Generate smooth convex pill bezel normal map for true Liquid Glass optical refraction
+  // Generate physically symmetric convex pill bezel normal map for true Liquid Glass refraction
   (function initLiquidGlassLens() {
     const feImg = document.getElementById('lg-disp-img');
     if (!feImg) return;
-    const W = 256, H = 64;
+    const pillW = Math.min(1220, Math.max(320, innerWidth - 48));
+    const H = 64;
+    const W = Math.max(256, Math.round((pillW / 64) * H));
     const c = document.createElement('canvas');
     c.width = W;
     c.height = H;
@@ -314,41 +320,41 @@
     if (!ctx) return;
     const img = ctx.createImageData(W, H);
     const data = img.data;
-    const r = H * 0.48; // pill corner radius
-    const bezel = 13.5; // curved refractive bezel thickness in map pixels
+    const r = 18; // matches settled --shell-radius (18px) in 1:1 pill coordinates
+    const bezel = 12; // uniform physical bezel thickness around all 4 edges
 
     for (let y = 0; y < H; y++) {
       for (let x = 0; x < W; x++) {
-        // Signed distance to rounded-pill boundary (negative inside)
-        const px = Math.abs(x + 0.5 - W * 0.5) - (W * 0.5 - r);
-        const py = Math.abs(y + 0.5 - H * 0.5) - (H * 0.5 - r);
+        const dx = x + 0.5 - W * 0.5;
+        const dy = y + 0.5 - H * 0.5;
+        const px = Math.abs(dx) - (W * 0.5 - r);
+        const py = Math.abs(dy) - (H * 0.5 - r);
         const qx = Math.max(px, 0);
         const qy = Math.max(py, 0);
         const distOut = Math.hypot(qx, qy) + Math.min(Math.max(px, py), 0) - r;
-        const depth = Math.max(0, -distOut); // distance inward from edge
+        const depth = Math.max(0, -distOut);
 
         let nx = 0, ny = 0;
         if (depth < bezel) {
-          // Smooth convex lens slope (strongest right at the curved rim, 0 in flat center)
           const t = 1 - depth / bezel;
           const mag = t * t * (3 - 2 * t);
-          // Outward normal direction
           let gx = 0, gy = 0;
           if (px > 0 && py > 0) {
             const d = Math.hypot(px, py) || 1;
-            gx = (px / d) * Math.sign(x + 0.5 - W * 0.5);
-            gy = (py / d) * Math.sign(y + 0.5 - H * 0.5);
+            gx = (px / d) * Math.sign(dx);
+            gy = (py / d) * Math.sign(dy);
           } else if (px > py) {
-            gx = Math.sign(x + 0.5 - W * 0.5);
+            gx = Math.sign(dx);
           } else {
-            gy = Math.sign(y + 0.5 - H * 0.5);
+            gy = Math.sign(dy);
           }
-          nx = gx * mag;
-          ny = gy * mag;
+          // Convex lens bends rim light INWARD toward the pill interior (symmetric on all 4 sides)
+          nx = -gx * mag;
+          ny = -gy * mag;
         }
         const idx = (y * W + x) * 4;
-        data[idx] = Math.round(128 + nx * 122);
-        data[idx + 1] = Math.round(128 + ny * 122);
+        data[idx] = Math.round(127.5 + nx * 126);
+        data[idx + 1] = Math.round(127.5 + ny * 126);
         data[idx + 2] = 128;
         data[idx + 3] = 255;
       }
@@ -445,7 +451,7 @@
   addEventListener('touchend', releaseEdge, { passive: true });
   addEventListener('touchcancel', releaseEdge, { passive: true });
 
-  addEventListener('wheel', event => {
+  addEventListener('wheel', (event) => {
     if (event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
     if (event.target.closest('.table-wrap,video,input,textarea,select')) return;
     const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1;
@@ -455,13 +461,13 @@
 
   let touchY = 0;
   let touchX = 0;
-  addEventListener('touchstart', event => {
+  addEventListener('touchstart', (event) => {
     if (event.touches.length !== 1) return;
     touchY = event.touches[0].clientY;
     touchX = event.touches[0].clientX;
   }, { passive: true });
 
-  addEventListener('touchmove', event => {
+  addEventListener('touchmove', (event) => {
     if (event.touches.length !== 1 || event.target.closest('.table-wrap,video,input,textarea,select')) return;
     const point = event.touches[0];
     const delta = touchY - point.clientY;
@@ -489,7 +495,7 @@
     return true;
   }
 
-  addEventListener('click', event => {
+  addEventListener('click', (event) => {
     const link = event.target.closest('a[href^="#"]');
     if (!link) return;
     const href = link.getAttribute('href');
@@ -499,4 +505,35 @@
       if (history.pushState) history.pushState(null, '', href);
     }
   });
+
+  // Click-to-pause / play on showcase videos
+  document.querySelectorAll('.sim-video, .t1-live-video, .t3-pair-videos video').forEach((video) => {
+    video.addEventListener('click', () => {
+      if (video.paused) video.play().catch(() => {});
+      else video.pause();
+    });
+  });
+
+  // One-click BibTeX copy
+  const copyBtn = document.querySelector('[data-copy-bibtex]');
+  const bibEl = document.getElementById('bibtex-code');
+  if (copyBtn && bibEl) {
+    copyBtn.addEventListener('click', async () => {
+      const text = bibEl.innerText.trim();
+      try {
+        await navigator.clipboard.writeText(text);
+        const orig = copyBtn.textContent;
+        copyBtn.textContent = 'Copied!';
+        setTimeout(() => { copyBtn.textContent = orig; }, 1600);
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(bibEl);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        copyBtn.textContent = 'Selected';
+        setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1600);
+      }
+    });
+  }
 })();
