@@ -65,7 +65,7 @@
     const head = el('div', { className: 'fig2-head' });
     const titleWrap = el('div', { className: 'fig2-title-wrap' });
     titleWrap.append(
-      el('h3', {}, 'Failure-type taxonomy (Fig. 2)'),
+      el('h3', {}, 'Failure-type distribution'),
       el('span', { className: 'fig2-sub' }, `${fmtNum(meta.totalRecords)} records · Top-4 = ${meta.top4Pct}% · Long-tail = ${meta.longTailPct}%`)
     );
 
@@ -278,13 +278,13 @@
     const wrap = el('div', { className: 'twa-explorer' });
     const head = el('div', { className: 'twa-exp-head' });
     head.append(
-      el('div', { className: 'qa-vis-title' }, `Interactive TWA kernel · w(Δt) = 1 / (1 + (Δt / ${TAU})²)`),
-      el('span', { className: 'twa-params' }, `τ = ${TAU} s · λ = ${LAMBDA}`)
+      el('div', { className: 'qa-vis-title' }, 'Interactive TWA timing-weight curve'),
+      el('span', { className: 'twa-params' }, `Half-width ${TAU} s · FP weight ${LAMBDA}`)
     );
 
     const presets = [
       { label: '−15 s', dt: -15, missed: false },
-      { label: '0 s (t*)', dt: 0, missed: false },
+      { label: '0 s (Onset)', dt: 0, missed: false },
       { label: '+7.5 s', dt: 7.5, missed: false },
       { label: '+30 s', dt: 30, missed: false },
       { label: 'Missed', dt: 35, missed: true }
@@ -320,7 +320,7 @@
     svg.appendChild(svgEl('text', {
       x: ((xTauL + xTauR) / 2).toFixed(1), y: yBot - 10,
       'text-anchor': 'middle', class: 'twa-svg-band-label'
-    }, '±τ band (w ≥ 0.50)'));
+    }, `±${TAU} s band (weight ≥ 0.50)`));
 
     // Horizontal gridlines
     [0, 0.5, 1].forEach(val => {
@@ -362,7 +362,7 @@
     // X-axis labels
     [
       { x: xOf(-15), label: '−15s' },
-      { x: xOf(0), label: '0s (t*)' },
+      { x: xOf(0), label: '0s (onset)' },
       { x: xOf(7.5), label: '+7.5s' },
       { x: xOf(15), label: '+15s' },
       { x: xOf(30), label: '+30s' },
@@ -384,7 +384,7 @@
 
     // Slider
     const sliderRow = el('div', { className: 'twa-slider-row' });
-    const sliderLabel = el('label', { for: 'twa-dt-slider', className: 'twa-slider-label' }, 'Alarm offset Δt (drag amber handle or slide)');
+    const sliderLabel = el('label', { for: 'twa-dt-slider', className: 'twa-slider-label' }, 'Alarm offset from onset (drag amber handle or slide)');
     const slider = el('input', {
       id: 'twa-dt-slider', type: 'range', min: String(dtMin), max: String(dtMax), step: '0.5', value: String(currentDt),
       className: 'twa-slider', 'aria-label': 'Alarm offset delta t in seconds'
@@ -475,33 +475,32 @@
         p.btn.setAttribute('aria-pressed', String(active));
       });
 
-      let status = 'Late alarm (w < 0.50)';
+      let status = 'Late alarm (weight < 0.50)';
       let cls = 'is-late';
       if (isMissed) {
-        status = 'Missed (\\(w = 0.000\\))';
+        status = 'Missed (weight = 0)';
         cls = 'is-fail';
       } else if (Math.abs(currentDt) <= 2) {
-        status = 'Near onset (\\(w \\ge 0.98\\))';
+        status = 'Near onset (weight ≥ 0.98)';
         cls = 'is-rec';
       } else if (currentDt < 0 && w >= 0.5) {
-        status = 'Early within \\(-\\tau\\) (\\(w \\ge 0.50\\))';
+        status = `Early within −${TAU} s (weight ≥ 0.50)`;
         cls = 'is-rec';
       } else if (currentDt < 0) {
         status = 'Early false-lead risk';
         cls = 'is-anchor';
       } else if (w >= 0.5) {
-        status = 'Within \\(+\\tau\\) (\\(w \\ge 0.50\\))';
+        status = `Within +${TAU} s (weight ≥ 0.50)`;
         cls = 'is-rec';
       }
 
-      const dtStr = isMissed ? '\\(+\\infty\\) (Missed)' : `${currentDt > 0 ? '+' : currentDt < 0 ? '−' : ''}${Math.abs(currentDt).toFixed(1)} s`;
+      const dtStr = isMissed ? 'Missed' : `${currentDt > 0 ? '+' : currentDt < 0 ? '−' : ''}${Math.abs(currentDt).toFixed(1)} s`;
       readoutBar.innerHTML = '';
       readoutBar.append(
-        el('div', { className: 'twa-metric' }, [el('span', {}, '\\(\\Delta t\\)'), el('strong', {}, dtStr)].reduce((frag, c) => (frag.appendChild(c), frag), document.createDocumentFragment())),
-        el('div', { className: 'twa-metric' }, [el('span', {}, 'Weight \\(w(\\Delta t)\\)'), el('strong', {}, w.toFixed(3))].reduce((frag, c) => (frag.appendChild(c), frag), document.createDocumentFragment())),
+        el('div', { className: 'twa-metric' }, [el('span', {}, 'Alarm offset'), el('strong', {}, dtStr)].reduce((frag, c) => (frag.appendChild(c), frag), document.createDocumentFragment())),
+        el('div', { className: 'twa-metric' }, [el('span', {}, 'Timing weight'), el('strong', {}, w.toFixed(3))].reduce((frag, c) => (frag.appendChild(c), frag), document.createDocumentFragment())),
         el('span', { className: `twa-pill ${cls}` }, status)
       );
-      window.REGAIN_RENDER_MATH?.(readoutBar);
     }
 
     updateView();
@@ -738,7 +737,7 @@
       const wrap = el('div', { className: 'qa3-offset' });
       const head = el('div', { className: 'qa3-head' });
       head.append(
-        el('div', { className: 'qa-vis-title' }, 'Table III · Local repair (%) across linear takeover offset (−2 s to +2 s)'),
+        el('div', { className: 'qa-vis-title' }, 'Local repair (%) by takeover offset (−2 s to +2 s)'),
         el('div', { className: 'qa3-legend' }, [
           el('span', {}, [el('i', { style: 'background:var(--ser-sft)' }), document.createTextNode(`Recovery-SFT (${sft.trialsPerOffset} trials/offset)`)].reduce((f, c) => (f.appendChild(c), f), document.createDocumentFragment())),
           el('span', {}, [el('i', { style: 'background:var(--ser-astra)' }), document.createTextNode(`Astra (${astra.trialsPerOffset} trials/offset)`)].reduce((f, c) => (f.appendChild(c), f), document.createDocumentFragment()))
@@ -764,13 +763,13 @@
           'stroke-width': isZero ? '1.4' : '1',
           'stroke-dasharray': isZero ? '4 3' : null
         }));
-        const label = t === 0 ? '0s (t*)' : `${t > 0 ? '+' : '−'}${Math.abs(t)}s`;
+        const label = t === 0 ? '0s (onset)' : `${t > 0 ? '+' : '−'}${Math.abs(t)}s`;
         svg.appendChild(svgEl('text', {
           x: x.toFixed(1), y: yBot + 17, 'text-anchor': 'middle',
           class: isZero ? 'qa3-onset-tick' : 'twa-svg-tick'
         }, label));
       });
-      svg.appendChild(svgEl('text', { x: ((xL + xR) / 2).toFixed(1), y: H - 4, 'text-anchor': 'middle', class: 'svg-axis-label' }, 'Takeover offset relative to failure onset t* (linear seconds)'));
+      svg.appendChild(svgEl('text', { x: ((xL + xR) / 2).toFixed(1), y: H - 4, 'text-anchor': 'middle', class: 'svg-axis-label' }, 'Takeover offset relative to failure onset (linear seconds)'));
 
       // Polylines
       const sftPts = sft.points.map(pt => `${xOf(pt.offset).toFixed(1)},${yOf(pt.sr).toFixed(1)}`).join(' ');
@@ -885,7 +884,7 @@
       svg.appendChild(svgEl('line', { x1: '58', y1: '36', x2: '58', y2: '88', stroke: 'var(--sig-pre)', 'stroke-width': '1.2' }));
       svg.appendChild(svgEl('text', { x: '58', y: '104', 'text-anchor': 'middle', class: 'svg-axis-label' }, 'Source query'));
       svg.appendChild(svgEl('line', { x1: '140', y1: '34', x2: '140', y2: '88', stroke: 'var(--sig-anchor)', 'stroke-width': '1.5', 'stroke-dasharray': '3 3' }));
-      svg.appendChild(svgEl('text', { x: '140', y: '104', 'text-anchor': 'middle', fill: 'var(--sig-anchor)', class: 'twa-svg-tick' }, 'Onset t*'));
+      svg.appendChild(svgEl('text', { x: '140', y: '104', 'text-anchor': 'middle', fill: 'var(--sig-anchor)', class: 'twa-svg-tick' }, 'Onset'));
 
       const prefixRect = svgEl('rect', { x: '58', y: '48', width: '157', height: '24', rx: '4', fill: 'var(--surface-tint)', stroke: 'var(--sig-pre)', 'stroke-width': '1.3' });
       const postRect = svgEl('rect', { x: '215', y: '48', width: '165', height: '24', rx: '4' });
@@ -1193,52 +1192,52 @@
     const T3_ENVS = {
       maniskill: {
         label: 'ManiSkill',
-        titleParts: ['Track 3 matched counterfactuals (same seed · π', el('sub', {}, '0.5'), ' OFF vs. π', el('sub', {}, '0.5'), ' + BGR ON)'],
-        meta: 'ManiSkill · BGR (N=82, 34→16, R=3, H=21)',
+        titleParts: ['Track 3 counterfactuals · π', el('sub', {}, '0.5'), ' OFF vs. +BGR ON'],
+        meta: 'ManiSkill · BGR (3 rescues, 21 harms)',
         rescue: {
-          task: 'StackCube-v1',
+          task: 'Stack cube',
           speed: '',
           offSrc: 'static/videos/tracks/t3_rescue_off.mp4',
-          offAria: 'StackCube OFF baseline fails',
+          offAria: 'Stack cube OFF baseline fails',
           offCap: 'OFF · × Fail',
           onSrc: 'static/videos/tracks/t3_rescue_on.mp4',
-          onAria: 'StackCube ON intervention rescues',
+          onAria: 'Stack cube ON intervention rescues',
           onCap: 'ON · ✓ Pass'
         },
         harm: {
-          task: 'LiftPegUpright-v1',
+          task: 'Lift peg upright',
           speed: '',
           offSrc: 'static/videos/tracks/t3_harm_off.mp4',
-          offAria: 'LiftPegUpright OFF baseline succeeds',
+          offAria: 'Lift peg upright OFF baseline succeeds',
           offCap: 'OFF · ✓ Pass',
           onSrc: 'static/videos/tracks/t3_harm_on.mp4',
-          onAria: 'LiftPegUpright ON intervention harms',
+          onAria: 'Lift peg upright ON intervention harms',
           onCap: 'ON · × Fail'
         }
       },
       robolab: {
         label: 'RoboLab',
-        titleParts: ['Track 3 matched counterfactuals (BananaThenRubiksCubeTask · BGR RL)'],
-        meta: 'RoboLab · BananaThenRubiksCubeTask · BGR RL (N=100, 47→47, R=3, H=3)',
+        titleParts: ['Track 3 counterfactuals · RoboLab + BGR'],
+        meta: 'RoboLab · BGR (3 rescues, 3 harms)',
         rescue: {
-          task: 'BananaThenRubiksCubeTask',
-          speed: '5× · t_fork = 1.20 s',
+          task: 'Banana & Rubik\'s cube',
+          speed: '',
           offSrc: 'static/videos/tracks/t3_robolab_rescue_off.mp4',
           offAria: 'RoboLab Rescue OFF baseline fails — cube left outside bowl',
-          offCap: 'OFF · × Fail — cube left outside bowl',
+          offCap: 'OFF · × Fail — cube left outside',
           onSrc: 'static/videos/tracks/t3_robolab_rescue_on.mp4',
           onAria: 'RoboLab Rescue ON intervention succeeds — recovers cube into bowl',
-          onCap: 'ON · ✓ Pass — recovers cube into bowl'
+          onCap: 'ON · ✓ Pass — recovers into bowl'
         },
         harm: {
-          task: 'BananaThenRubiksCubeTask',
-          speed: '2× · t_fork = 2.00 s',
+          task: 'Banana & Rubik\'s cube',
+          speed: '',
           offSrc: 'static/videos/tracks/t3_robolab_harm_off.mp4',
           offAria: 'RoboLab Online Harm OFF baseline passes — places cube cleanly',
-          offCap: 'OFF · ✓ Pass — places cube cleanly',
+          offCap: 'OFF · ✓ Pass — places cleanly',
           onSrc: 'static/videos/tracks/t3_robolab_harm_on.mp4',
           onAria: 'RoboLab Online Harm ON false alarm fails — drops cube outside',
-          onCap: 'ON · × Fail — false alarm drops cube outside'
+          onCap: 'ON · × Fail — false alarm drops cube'
         }
       }
     };
@@ -1458,8 +1457,8 @@
       const head = el('div', { className: 'rr-fig6-head' });
       head.append(
         el('div', {}, [
-          el('h3', {}, 'Fig. 6 · Sim-vs-Real Astra capability profile'),
-          el('span', { className: 'rr-fig6-sub' }, 'Normalized profile shape (Sim 0–40% vs. Physical Franka 0–80%) · Hover any task to spotlight')
+          el('h3', {}, 'Sim-vs-real Astra capability profile'),
+          el('span', { className: 'rr-fig6-sub' }, 'Normalized profile shape (Sim 0–40% vs. Franka 0–80%) · Hover any task to spotlight')
         ].reduce((f, c) => (f.appendChild(c), f), document.createDocumentFragment())),
         el('span', { className: 'rr-rho-pill' }, `ρ = ${rr.meta.capabilityRho.toFixed(3)}`)
       );
@@ -1482,8 +1481,8 @@
         const ringPts = axes.map((_, i) => ptAt(i, frac).map(v => v.toFixed(1)).join(',')).join(' ');
         svg.appendChild(svgEl('polygon', {
           points: ringPts, fill: 'none',
-          stroke: frac === 1 ? 'rgba(255, 255, 255, 0.24)' : 'rgba(255, 255, 255, 0.10)',
-          'stroke-width': frac === 1 ? '1.3' : '1'
+          stroke: frac === 1 ? 'rgba(17, 19, 24, 0.22)' : 'rgba(17, 19, 24, 0.09)',
+          'stroke-width': frac === 1 ? '1.2' : '1'
         }));
       });
       svg.appendChild(svgEl('text', { x: cx + 4, y: cy - R * 0.5 - 2, class: 'twa-svg-tick' }, '20% / 40%'));
@@ -1495,7 +1494,7 @@
         const [ox, oy] = ptAt(i, 1);
         const sp = svgEl('line', {
           x1: cx, y1: cy, x2: ox.toFixed(1), y2: oy.toFixed(1),
-          stroke: 'rgba(255, 255, 255, 0.12)', 'stroke-width': '1'
+          stroke: 'rgba(17, 19, 24, 0.10)', 'stroke-width': '1'
         });
         svg.appendChild(sp);
         spokeEls.push(sp);
@@ -1570,7 +1569,7 @@
         sectorWedge.setAttribute('points', `${cx},${cy} ${p1[0].toFixed(1)},${p1[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`);
 
         spokeEls.forEach((sp, i) => {
-          sp.setAttribute('stroke', i === idx ? 'var(--accent-dark, #5d8bff)' : 'rgba(255, 255, 255, 0.12)');
+          sp.setAttribute('stroke', i === idx ? 'var(--accent, #2452d6)' : 'rgba(17, 19, 24, 0.10)');
           sp.setAttribute('stroke-width', i === idx ? '2' : '1');
         });
         lblEls.forEach((lbl, i) => lbl.classList.toggle('is-active', i === idx));

@@ -11,7 +11,7 @@
       platform: "RoboTwin",
       policy: "FastWAM",
       failureType: "Contact instability",
-      cams: ["head_camera", "front_camera", "left_camera", "right_camera"],
+      cams: ["Head", "Front", "Left", "Right"],
       jsonUrl: "static/data/pointclouds/robotwin_bread_skillet.json",
       mvFail: "static/videos/multiview/robotwin_bread_skillet_fail.mp4",
       mvRec: "static/videos/multiview/robotwin_bread_skillet_rec.mp4",
@@ -25,7 +25,7 @@
       platform: "ManiSkill",
       policy: "FastWAM",
       failureType: "Spatial alignment",
-      cams: ["base_camera", "capture_render_camera", "hand_camera"],
+      cams: ["Base", "Overview", "Hand"],
       jsonUrl: "static/data/pointclouds/maniskill_peg_insertion.json",
       mvFail: "static/videos/multiview/maniskill_peg_insertion_fail.mp4",
       mvRec: "static/videos/multiview/maniskill_peg_insertion_rec.mp4",
@@ -39,7 +39,7 @@
       platform: "RoboLab",
       policy: "Cosmos3-Edge",
       failureType: "Stagnation",
-      cams: ["scene_camera", "shoulder", "wrist"],
+      cams: ["Scene", "Shoulder", "Wrist"],
       jsonUrl: "static/data/pointclouds/robolab_banana_cube.json",
       mvFail: "static/videos/multiview/robolab_banana_cube_fail.mp4",
       mvRec: "static/videos/multiview/robolab_banana_cube_rec.mp4",
@@ -132,9 +132,9 @@
       <div class="pc-explorer">
         <div class="pc-topbar">
           <div class="pc-title-group">
-            <span class="pc-kicker">Interactive 3D Point Cloud · Y-Shaped Branch &amp; Multi-View Sync</span>
+            <span class="pc-kicker">Interactive 3D Point Cloud · Y-Branch Explorer</span>
             <h4 class="pc-title" data-pc-title>Place Bread in Skillet</h4>
-            <span class="pc-prompt" data-pc-prompt>Loading metric 3D point cloud…</span>
+            <span class="pc-prompt" data-pc-prompt>Loading 3D scene…</span>
           </div>
           <div class="viz-pill-group" role="tablist" aria-label="Select 3D point cloud episode" data-pc-tabs>
             ${CASES.map((c, i) => `<button type="button" class="viz-pill ${i === 0 ? "is-active" : ""}" role="tab" aria-selected="${i === 0}" data-pc-case="${i}">${c.label}</button>`).join("")}
@@ -147,32 +147,30 @@
             <div class="pc-hud-top">
               <div class="pc-badge-row">
                 <span class="pc-badge is-fail" data-pc-branch-badge>Failure branch</span>
-                <span class="pc-badge" data-pc-pts-badge>4,096 pts · metric XYZ</span>
-                <span class="pc-badge is-anchor" data-pc-onset-badge>t* branch</span>
+                <span class="pc-badge is-anchor" data-pc-onset-badge>Onset</span>
               </div>
               <div class="pc-hud-tools">
-                <button type="button" class="pc-tool-btn is-active" data-pc-ee-toggle title="Toggle 3D sampled end-effector trajectory fan">EE Fan</button>
+                <button type="button" class="pc-tool-btn is-active" data-pc-ee-toggle title="Toggle 3D end-effector trajectories">EE Paths</button>
                 <button type="button" class="pc-tool-btn" data-pc-orbit-toggle title="Toggle gentle auto-orbit">Auto-Orbit</button>
                 <button type="button" class="pc-tool-btn" data-pc-reset title="Reset 3D camera">Reset</button>
               </div>
             </div>
-            <div class="pc-hud-hint">Drag to orbit · Scroll to zoom · Double-click to reset</div>
+            <div class="pc-hud-hint">Drag to orbit · Scroll to zoom</div>
             <div class="pc-loading" data-pc-loading>Loading 3D point cloud…</div>
           </div>
 
           <div class="pc-side-panel">
             <div class="pc-mv-wrap">
               <div class="pc-subhead">
-                <span>Synchronized Multi-View Cameras</span>
-                <span data-pc-mv-label>4 views · 2×2</span>
+                <span>Multi-View Cameras</span>
+                <span data-pc-mv-label>4 views</span>
               </div>
               <video class="pc-mv-video" data-pc-video muted loop playsinline preload="metadata"></video>
               <div class="pc-mv-cams" data-pc-cams></div>
             </div>
             <div class="pc-qpos-wrap">
               <div class="pc-subhead">
-                <span>Measured Joint State (qpos) &amp; Y-Divergence</span>
-                <span data-pc-chunk-badge>Action chunk</span>
+                <span>Joint Trajectory Divergence</span>
               </div>
               <svg class="pc-qpos-svg" data-pc-qpos viewBox="0 0 360 112" preserveAspectRatio="none" aria-label="Joint state divergence between failure and recovery branches"></svg>
             </div>
@@ -187,7 +185,7 @@
           </div>
           <div class="pc-scrubber-wrap">
             <input type="range" class="pc-scrubber" data-pc-scrub min="0" max="31" value="0" aria-label="Scrub 3D point cloud timeline">
-            <span class="pc-time-readout" data-pc-time>0.00 s · f0</span>
+            <span class="pc-time-readout" data-pc-time>0.00 s</span>
           </div>
         </div>
       </div>
@@ -320,9 +318,9 @@
         b.classList.toggle("is-active", b.dataset.pcBranch === "fail");
       });
 
-      titleEl.textContent = `${spec.platform} · ${spec.label.split("·")[1]?.trim() || spec.label}`;
-      mvLabelEl.textContent = `${spec.cams.length} views · ${spec.cams.length === 4 ? "2×2" : "1×3"}`;
-      camsEl.innerHTML = spec.cams.map((c) => `<span class="pc-cam-chip">${c.replace(/_/g, " ")}</span>`).join("");
+      titleEl.textContent = spec.label.split("·")[1]?.trim() || spec.label;
+      mvLabelEl.textContent = `${spec.cams.length} views`;
+      camsEl.innerHTML = spec.cams.map((c) => `<span class="pc-cam-chip">${c}</span>`).join("");
 
       loadingEl.hidden = false;
       loadingEl.textContent = `Loading ${spec.platform} 3D point cloud…`;
@@ -403,14 +401,11 @@
       gl.bufferData(gl.ARRAY_BUFFER, gridVerts, gl.STATIC_DRAW);
 
       const m = entry.meta;
-      promptEl.textContent = `${m.policy} · ${m.failure_type} · "${m.prompt}"`;
-      ptsBadge.textContent = `${m.n_pts.toLocaleString()} pts · metric XYZ`;
-      onsetBadge.textContent = `t* = ${m.branch_time.toFixed(2)}s`;
-      if (m.action_chunk_info && m.action_chunk_info.shape) {
-        const s = m.action_chunk_info.shape;
-        chunkBadge.textContent = `${s[0]} queries · H=${s[1]} chunk`;
-      } else {
-        chunkBadge.textContent = `qpos trajectories`;
+      promptEl.textContent = `${m.policy} · ${m.failure_type}`;
+      if (ptsBadge) ptsBadge.textContent = `${m.n_pts.toLocaleString()} pts`;
+      onsetBadge.textContent = `Onset ${m.branch_time.toFixed(1)} s`;
+      if (chunkBadge) {
+        chunkBadge.textContent = "";
       }
 
       setBranch("fail", true);
@@ -461,7 +456,7 @@
       scrubEl.value = String(fi);
       const tArr = state.branch === "fail" ? m.fail_times : m.rec_times;
       const tVal = tArr[fi] != null ? tArr[fi] : 0;
-      timeEl.textContent = `${tVal.toFixed(2)} s · f${fi + 1}/${maxIdx + 1}`;
+      timeEl.textContent = `${tVal.toFixed(2)} s`;
 
       // Update playhead marker in qpos SVG
       const needle = qposSvg.querySelector("[data-qpos-needle]");
@@ -503,7 +498,7 @@
 
       let svg = `
         <line x1="${branchX.toFixed(1)}" y1="6" x2="${branchX.toFixed(1)}" y2="${H - 6}" stroke="rgba(245,166,35,0.65)" stroke-dasharray="3,3" stroke-width="1.2"/>
-        <text x="${Math.min(W - 44, branchX + 4).toFixed(1)}" y="14" fill="#ffd07a" font-size="9" font-family="JetBrains Mono, monospace">t* split</text>
+        <text x="${Math.min(W - 44, branchX + 4).toFixed(1)}" y="14" fill="#c4760a" font-size="9.5" font-family="var(--font-sans, sans-serif)" font-weight="600">Onset</text>
       `;
       dims.forEach((d, idx) => {
         const op = idx === 0 ? 0.92 : idx === 1 ? 0.55 : 0.35;
@@ -512,7 +507,7 @@
           svg += `<path d="${makePath(qr, d, branchX, W - padX)}" fill="none" stroke="rgba(42,212,170,${op})" stroke-width="${idx === 0 ? 1.9 : 1.15}"/>`;
         }
       });
-      svg += `<line data-qpos-needle x1="${padX}" y1="6" x2="${padX}" y2="${H - 6}" stroke="rgba(255,255,255,0.75)" stroke-width="1.2"/>`;
+      svg += `<line data-qpos-needle x1="${padX}" y1="6" x2="${padX}" y2="${H - 6}" stroke="rgba(17,19,24,0.65)" stroke-width="1.2"/>`;
       qposSvg.innerHTML = svg;
     }
 

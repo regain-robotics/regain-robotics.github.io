@@ -1339,7 +1339,7 @@
       readout.className = 'lb-chart-readout';
       readout.setAttribute('data-t3-hover-readout', '');
       readout.setAttribute('aria-live', 'polite');
-      readout.textContent = 'Hover or click any butterfly row or table entry to inspect paired Rescue (\\(+R\\)), Harm (\\(-H\\)), and net \\(\\Delta\\mathrm{SR}\\).';
+      readout.textContent = 'Hover or click any row to inspect paired Rescue (+R), Harm (−H), and net success-rate change.';
 
       card.append(head, svgWrap, readout);
       divergingMount.replaceChildren(card);

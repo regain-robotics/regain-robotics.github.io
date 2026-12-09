@@ -85,54 +85,54 @@
   --line-strong: rgba(17, 19, 24, 0.22);
   --rule-heavy: #111318;
 
-  /* True Neutral Matte Carbon Palette (Dark Theater) */
-  --theater-bg: #09090b;
-  --theater-surface: #111114;
-  --theater-elev: #18181c;
-  --theater-line: rgba(255, 255, 255, 0.09);
-  --theater-line-strong: rgba(255, 255, 255, 0.20);
-  --theater-ink: #f4f4f6;
-  --theater-body: rgba(244, 244, 246, 0.80);
-  --theater-muted: rgba(244, 244, 246, 0.56);
+  /* Soft Cool Mist Surface Palette (alternating light band, replacing dark theater) */
+  --theater-bg: #f3f4f7;
+  --theater-surface: #ffffff;
+  --theater-elev: #eef0f4;
+  --theater-line: rgba(17, 19, 24, 0.09);
+  --theater-line-strong: rgba(17, 19, 24, 0.20);
+  --theater-ink: #111318;
+  --theater-body: #2a2e39;
+  --theater-muted: #5c6370;
 
   /* Editorial Monochrome UI Chrome Tokens */
   --ui-active-bg: #141519;
   --ui-active-ink: #ffffff;
-  --ui-active-dark-bg: #f4f4f6;
-  --ui-active-dark-ink: #09090b;
+  --ui-active-dark-bg: #141519;
+  --ui-active-dark-ink: #ffffff;
 
-  /* Precision Data Signals — Light & Dark Pairs (Cobalt reserved for Astra / data series) */
+  /* Precision Data Signals (unified light-surface palette) */
   --accent: #2452d6;
   --accent-hover: #1b41b0;
   --accent-soft: rgba(36, 82, 214, 0.08);
-  --accent-dark: #5d8bff;
+  --accent-dark: #2452d6;
 
   --sig-pre: #5c6370;
   --sig-anchor: #c4760a;
   --sig-anchor-bg: #fef4e4;
-  --sig-anchor-dark: #f5a623;
+  --sig-anchor-dark: #c4760a;
   --sig-fail: #d13b34;
   --sig-fail-bg: #fdeceb;
-  --sig-fail-dark: #ff5e57;
+  --sig-fail-dark: #d13b34;
   --sig-rec: #0a8268;
   --sig-rec-bg: #e3f5f0;
-  --sig-rec-dark: #2ad4aa;
+  --sig-rec-dark: #0a8268;
 
   /* Categorical Series Palette (Cobalt / Amber / Emerald / Cerulean / Ochre / Vermilion) */
   --ser-astra: #2452d6;
-  --ser-astra-dark: #5d8bff;
+  --ser-astra-dark: #2452d6;
   --ser-sft: #c4760a;
-  --ser-sft-dark: #f5a623;
+  --ser-sft-dark: #c4760a;
   --ser-failsafe: #0a8268;
-  --ser-failsafe-dark: #2ad4aa;
+  --ser-failsafe-dark: #0a8268;
   --ser-source: #5c6370;
-  --ser-source-dark: rgba(244, 246, 250, 0.56);
+  --ser-source-dark: #6b7280;
   --ser-retract: #257a9c;
-  --ser-retract-dark: #52b7dc;
+  --ser-retract-dark: #257a9c;
   --ser-chord: #825d27;
-  --ser-chord-dark: #d4a45a;
+  --ser-chord-dark: #825d27;
   --ser-phoenix: #d13b34;
-  --ser-phoenix-dark: #ff5e57;
+  --ser-phoenix-dark: #d13b34;
 
   /* RFM Family Tags */
   --fam-vla: #2452d6;
@@ -169,9 +169,9 @@
   --z-skip: 40;
 }
 
-/* True Neutral Matte Carbon Theater Scope */
+/* Cool Light Alternating Section Scope */
 .is-theater {
-  color-scheme: dark;
+  color-scheme: light;
   --bg: var(--theater-bg);
   --bg-alt: var(--theater-surface);
   --surface: var(--theater-surface);

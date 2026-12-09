@@ -9,27 +9,35 @@
 <title>REGAIN: Understanding Failure Handling in Robot Foundation Models</title>
 <link rel="icon" type="image/svg+xml" href="static/images/favicon.svg">
 <link rel="stylesheet" href="static/vendor/katex/katex.min.css">
-<link rel="stylesheet" href="static/css/tokens.css">
-<link rel="stylesheet" href="static/css/base.css">
-<link rel="stylesheet" href="static/css/diagrams.css">
-<link rel="stylesheet" href="static/css/recovery.css">
+<link rel="stylesheet" href="static/css/tokens.css?v=20261209n">
+<link rel="stylesheet" href="static/css/base.css?v=20261209p">
+<link rel="stylesheet" href="static/css/diagrams.css?v=20261209n">
+<link rel="stylesheet" href="static/css/recovery.css?v=20261209n">
 <link rel="stylesheet" href="static/css/leaderboard.css">
-<link rel="stylesheet" href="static/css/visualizers.css?v=20261209f">
+<link rel="stylesheet" href="static/css/visualizers.css?v=20261209n">
 <script src="static/vendor/katex/katex.min.js" defer></script>
 <script src="static/vendor/katex/auto-render.min.js" defer></script>
 <script src="static/js/math.js?v=20261209" defer></script>
 <script src="static/js/data.js?v=20261209" defer></script>
-<script src="static/js/scroll.js?v=20261209" defer></script>
+<script src="static/js/scroll.js?v=20261209p" defer></script>
 <script src="static/js/navigation.js?v=20261209" defer></script>
 <script src="static/js/animations.js?v=20261209" defer></script>
-<script src="static/js/recovery.js?v=20261209" defer></script>
-<script src="static/js/leaderboard.js?v=20261209" defer></script>
-<script src="static/js/research.js?v=20261209" defer></script>
-<script src="static/js/pointcloud.js?v=20261209" defer></script>
-<script src="static/js/visualizers.js?v=20261209f" defer></script>
-<script src="static/js/overview-anim.js?v=20261209c" defer></script>
+<script src="static/js/recovery.js?v=20261209j" defer></script>
+<script src="static/js/leaderboard.js?v=20261209j" defer></script>
+<script src="static/js/research.js?v=20261209n" defer></script>
+<script src="static/js/pointcloud.js?v=20261209n" defer></script>
+<script src="static/js/visualizers.js?v=20261209n" defer></script>
+<script src="static/js/overview-anim.js?v=20261209g" defer></script>
 </head>
 <body>
+<svg aria-hidden="true" width="0" height="0" style="position:fixed;left:-9999px;top:-9999px;pointer-events:none;">
+  <defs>
+    <filter id="liquid-glass-lens" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+      <feImage id="lg-disp-img" result="dispMap" preserveAspectRatio="none" x="0" y="0" width="100%" height="100%"/>
+      <feDisplacementMap in="SourceGraphic" in2="dispMap" scale="22" xChannelSelector="R" yChannelSelector="G" result="refracted"/>
+    </filter>
+  </defs>
+</svg>
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="topbar wrap">
@@ -107,7 +115,7 @@
           <circle class="hy-ring" cx="0" cy="0" r="18" fill="none" stroke="rgba(255,255,255,0.34)" stroke-width="1"/>
           <circle cx="0" cy="0" r="8.5" fill="#09090b" stroke="rgba(255,255,255,0.88)" stroke-width="1.4"/>
           <circle cx="0" cy="0" r="3.2" fill="#ffffff"/>
-          <text data-hy-node-label x="-16" y="-14" text-anchor="end" fill="rgba(255,255,255,0.78)" font-family="var(--font-mono)" font-size="11.5" font-weight="500">s*</text>
+          <text data-hy-node-label x="-16" y="-14" text-anchor="end" fill="rgba(255,255,255,0.72)" font-family="var(--font-mono)" font-size="10.5" font-weight="500" letter-spacing="0.08em">ONSET</text>
         </g>
       </svg>
       <div class="hero-copy">
@@ -131,7 +139,6 @@
     <div class="teaser-frame cinema-deck">
       <div class="teaser-heading">
         <h2 id="teaser-title">Watch our teaser</h2>
-        <span class="teaser-meta">96 s · Narrated overview</span>
       </div>
       <div class="video-slot is-ready">
         <video class="teaser-video" controls loop playsinline preload="metadata" poster="static/videos/teaser-poster.jpg?v=2" aria-label="REGAIN teaser overview video with narration and captions">
@@ -145,7 +152,10 @@
   <section class="section" id="overview" aria-labelledby="overview-title">
     <div class="wrap">
       <div class="section-heading">
-        <h2 id="overview-title">Overview</h2>
+        <div class="section-title-group">
+          <span class="section-kicker">Key Insight</span>
+          <h2 id="overview-title">Overview</h2>
+        </div>
         <p>From isolated detection or repair scores to closed-loop failure handling in robot foundation models.</p>
       </div>
 
@@ -203,14 +213,17 @@
   <section class="section data" id="data" aria-labelledby="data-title">
     <div class="wrap">
       <div class="section-heading">
-        <h2 id="data-title">Data generation</h2>
+        <div class="section-title-group">
+          <span class="section-kicker">Dataset</span>
+          <h2 id="data-title">Data generation</h2>
+        </div>
         <p>12,368 Y-shaped failure–recovery records (3,368 original + 9,000 visual and embodiment variants) across four simulation platforms and nine source RFMs.</p>
       </div>
 
       <div class="variant-showcase sim-showcase" aria-label="Four simulation platforms in REGAIN">
         <div class="comp-head">
-          <h3>Four simulation platforms (38 tasks)</h3>
-          <span>RoboTwin (19 tasks · S+B) · ManiSkill (9 tasks · S) · RoboLab (5 tasks · B) · RoboDojo (5 tasks · B)</span>
+          <h3>Four simulation platforms</h3>
+          <span>38 manipulation tasks across single-arm and dual-arm setups</span>
         </div>
         <div class="sim-grid">
           <figure class="sim-card">
@@ -218,14 +231,14 @@
               <video class="sim-video" autoplay muted loop playsinline preload="metadata" title="Click to pause / play" aria-label="RoboTwin simulation platform rollout">
                 <source src="static/videos/recovery/ax0_robotwin_prefix.mp4" type="video/mp4">
               </video>
-              <span class="sim-badge-overlay">19 tasks · S+B</span>
+              <span class="sim-badge-overlay">19 tasks</span>
             </div>
             <figcaption>
               <div class="sim-card-head">
                 <strong>RoboTwin</strong>
                 <span class="sim-scope-tag">Orig + Variants</span>
               </div>
-              <span class="sim-card-meta">Dual-arm tabletop · beat_block_hammer</span>
+              <span class="sim-card-meta">Single &amp; dual-arm tabletop</span>
             </figcaption>
           </figure>
           <figure class="sim-card">
@@ -233,14 +246,14 @@
               <video class="sim-video" autoplay muted loop playsinline preload="metadata" title="Click to pause / play" aria-label="ManiSkill simulation platform rollout">
                 <source src="static/videos/simulators/maniskill-demo.mp4" type="video/mp4">
               </video>
-              <span class="sim-badge-overlay">9 tasks · S</span>
+              <span class="sim-badge-overlay">9 tasks</span>
             </div>
             <figcaption>
               <div class="sim-card-head">
                 <strong>ManiSkill</strong>
                 <span class="sim-scope-tag">Orig + Variants</span>
               </div>
-              <span class="sim-card-meta">Single-arm Franka · PegInsertionSide-v1</span>
+              <span class="sim-card-meta">Single-arm Franka</span>
             </figcaption>
           </figure>
           <figure class="sim-card">
@@ -248,128 +261,141 @@
               <video class="sim-video" autoplay muted loop playsinline preload="metadata" title="Click to pause / play" aria-label="RoboLab simulation platform rollout">
                 <source src="static/videos/recovery/ax0_robolab_prefix.mp4" type="video/mp4">
               </video>
-              <span class="sim-badge-overlay">5 tasks · B</span>
+              <span class="sim-badge-overlay">5 tasks</span>
             </div>
             <figcaption>
               <div class="sim-card-head">
                 <strong>RoboLab</strong>
                 <span class="sim-scope-tag">Orig + Variants</span>
               </div>
-              <span class="sim-card-meta">Bimanual tabletop · BananaThenRubiksCube</span>
+              <span class="sim-card-meta">Dual-arm tabletop</span>
             </figcaption>
           </figure>
           <figure class="sim-card">
             <div class="sim-media-slot">
-              <video class="sim-video" autoplay muted loop playsinline preload="metadata" title="Click to pause / play" aria-label="RoboDojo ARX-X5 stack_bowls FastWAM rollout">
+              <video class="sim-video" autoplay muted loop playsinline preload="metadata" title="Click to pause / play" aria-label="RoboDojo ARX-X5 stack bowls rollout">
                 <source src="static/videos/simulators/robodojo-demo.mp4" type="video/mp4">
               </video>
-              <span class="sim-badge-overlay">5 tasks · B</span>
+              <span class="sim-badge-overlay">5 tasks</span>
             </div>
             <figcaption>
               <div class="sim-card-head">
                 <strong>RoboDojo</strong>
                 <span class="sim-scope-tag">Original only</span>
               </div>
-              <span class="sim-card-meta">4× · ARX-X5 stack_bowls · FastWAM</span>
+              <span class="sim-card-meta">Dual-arm ARX-X5</span>
             </figcaption>
           </figure>
         </div>
       </div>
 
-      <!-- Interactive 3D Colored Point Cloud + Multi-View + Y-Branch Explorer -->
-      <div class="viz-block" id="pc-explorer-mount" aria-label="Interactive 3D colored point cloud and multi-view Y-branch explorer"></div>
-
-      <div class="variant-showcase" id="variant-wipe-mount" aria-label="Visual and embodiment variants comparator">
-        <div class="comp-head">
-          <div>
-            <h3>Visual &amp; embodiment variants (9,000 augmented records)</h3>
-            <span>6,000 background · 1,000 embodiment · 2,000 combined across ManiSkill, RoboTwin &amp; RoboLab</span>
+      <!-- Unified Single-Focus Interactive Dataset Explorer -->
+      <div class="data-explorer-shell" id="data-explorer-shell">
+        <div class="data-explorer-bar">
+          <div class="viz-pill-group data-explorer-tabs" role="tablist" aria-label="Explore REGAIN dataset views" data-dx-tabs>
+            <button type="button" class="viz-pill is-active" role="tab" aria-selected="true" data-dx-tab="failures">11 Failure Types</button>
+            <button type="button" class="viz-pill" role="tab" aria-selected="false" data-dx-tab="pointcloud">3D Point Cloud &amp; Multi-View</button>
+            <button type="button" class="viz-pill" role="tab" aria-selected="false" data-dx-tab="variants">Visual &amp; Embodiment Variants</button>
           </div>
-          <div class="viz-pill-group" role="tablist" aria-label="Switch between live video and static 4-way variant view" data-var-mode-tabs>
-            <button type="button" class="viz-pill is-active" role="tab" aria-selected="true" data-var-mode="video">Live Video</button>
-            <button type="button" class="viz-pill" role="tab" aria-selected="false" data-var-mode="static">Static 4-Way</button>
-          </div>
+          <span class="data-explorer-hint">One focused view at a time · switch tabs to inspect</span>
         </div>
 
-        <!-- Tab 1 (Default): Synchronized Live Video Split-Wipe & Cross-Embodiment Rollouts -->
-        <div id="variant-video-mount" data-var-panel="video" aria-label="Synchronized live video variant split-wipe and embodiment rollouts"></div>
+        <!-- Tab 1 (Default): Single-Focus 11 Failure Taxonomy Spotlight -->
+        <div class="data-explorer-panel" data-dx-panel="failures">
+          <div id="fail11-gallery-mount"></div>
+          <details class="viz-details">
+            <summary>View corpus composition &amp; failure distribution charts</summary>
+            <div class="corpus-mount-wrap">
+              <div id="fig2-corpus-mount" aria-label="11-failure-type distribution and corpus composition"></div>
+            </div>
+          </details>
+        </div>
 
-        <!-- Tab 2: Static 4-Way Same-Frame Comparator -->
-        <div data-var-panel="static" hidden>
-          <div class="variant-pills" role="tablist" aria-label="Select augmentation variant to compare against Original" style="margin-bottom:12px;">
-            <button type="button" class="variant-pill is-active" role="tab" aria-selected="true" data-variant="background">Background (6,000)</button>
-            <button type="button" class="variant-pill" role="tab" aria-selected="false" data-variant="embodiment">Embodiment (1,000)</button>
-            <button type="button" class="variant-pill" role="tab" aria-selected="false" data-variant="combined">Combined (2,000)</button>
-          </div>
-          <div class="variant-wipe-layout">
-            <div class="variant-wipe-main">
-              <div class="variant-wipe-stage" style="--wipe: 36%;" data-wipe-stage>
-                <img class="variant-wipe-after" data-wipe-after-img src="static/images/variants/background.jpg" alt="Background-randomized StackCube-v1 scene with pink table and green backdrop" width="640" height="360">
-                <div class="variant-wipe-before">
-                  <img src="static/images/variants/original.jpg" alt="Original clean StackCube-v1 scene with Franka Panda arm" width="640" height="360">
-                </div>
-                <span class="variant-wipe-badge is-left">Original · 3,368</span>
-                <span class="variant-wipe-badge is-right" data-wipe-after-badge>Background · 6,000</span>
-                <div class="variant-wipe-divider" role="slider" tabindex="0" aria-label="Drag to compare Original and Variant scenes" aria-valuemin="0" aria-valuemax="100" aria-valuenow="36" data-wipe-handle>
-                  <span class="variant-wipe-knob" aria-hidden="true">↔</span>
-                </div>
+        <!-- Tab 2: Interactive 3D Colored Point Cloud + Multi-View + Y-Branch Explorer -->
+        <div class="data-explorer-panel" data-dx-panel="pointcloud" hidden>
+          <div id="pc-explorer-mount" aria-label="Interactive 3D colored point cloud and multi-view Y-branch explorer"></div>
+        </div>
+
+        <!-- Tab 3: Visual & Embodiment Variants Comparator -->
+        <div class="data-explorer-panel" data-dx-panel="variants" hidden>
+          <div class="variant-showcase is-embedded" id="variant-wipe-mount" aria-label="Visual and embodiment variants comparator">
+            <div class="comp-head">
+              <div>
+                <h3>Visual &amp; embodiment variants (9,000 augmented records)</h3>
+                <span>6,000 background · 1,000 embodiment · 2,000 combined across ManiSkill, RoboTwin &amp; RoboLab</span>
               </div>
-
-              <div class="variant-thumb-strip" role="group" aria-label="Variant thumbnails">
-                <button type="button" class="variant-thumb" data-thumb-variant="original">
-                  <img src="static/images/variants/original.jpg" alt="Original clean StackCube-v1 thumbnail" width="320" height="180" loading="lazy">
-                  <span><strong>Original</strong><em>3,368 · Franka</em></span>
-                </button>
-                <button type="button" class="variant-thumb is-active" data-thumb-variant="background">
-                  <img src="static/images/variants/background.jpg" alt="Background variant thumbnail" width="320" height="180" loading="lazy">
-                  <span><strong>Background</strong><em>6,000 · Surface</em></span>
-                </button>
-                <button type="button" class="variant-thumb" data-thumb-variant="embodiment">
-                  <img src="static/images/variants/embodiment.jpg" alt="Embodiment variant thumbnail" width="320" height="180" loading="lazy">
-                  <span><strong>Embodiment</strong><em>1,000 · UR10e</em></span>
-                </button>
-                <button type="button" class="variant-thumb" data-thumb-variant="combined">
-                  <img src="static/images/variants/combined.jpg" alt="Combined variant thumbnail" width="320" height="180" loading="lazy">
-                  <span><strong>Combined</strong><em>2,000 · xArm6 + Bg</em></span>
-                </button>
+              <div class="viz-pill-group" role="tablist" aria-label="Switch between live video and static 4-way variant view" data-var-mode-tabs>
+                <button type="button" class="viz-pill is-active" role="tab" aria-selected="true" data-var-mode="video">Live Video</button>
+                <button type="button" class="viz-pill" role="tab" aria-selected="false" data-var-mode="static">Static 4-Way</button>
               </div>
             </div>
 
-            <aside class="variant-meta-panel">
-              <div class="variant-meta-active">
-                <span class="variant-meta-kicker">Active comparison</span>
-                <strong data-wipe-title>Original vs. Background (6,000)</strong>
-                <p data-wipe-desc>Franka Panda clean frame compared against randomized table texture and green studio backdrop.</p>
-                <span class="variant-meta-hint">Drag curtain or use ← / → arrow keys</span>
+            <!-- Sub-tab 1 (Default): Synchronized Live Video Split-Wipe & Cross-Embodiment Rollouts -->
+            <div id="variant-video-mount" data-var-panel="video" aria-label="Synchronized live video variant split-wipe and embodiment rollouts"></div>
+
+            <!-- Sub-tab 2: Static 4-Way Same-Frame Comparator -->
+            <div data-var-panel="static" hidden>
+              <div class="variant-pills" role="tablist" aria-label="Select augmentation variant to compare against Original" style="margin-bottom:12px;">
+                <button type="button" class="variant-pill is-active" role="tab" aria-selected="true" data-variant="background">Background (6,000)</button>
+                <button type="button" class="variant-pill" role="tab" aria-selected="false" data-variant="embodiment">Embodiment (1,000)</button>
+                <button type="button" class="variant-pill" role="tab" aria-selected="false" data-variant="combined">Combined (2,000)</button>
               </div>
-              <p class="corpus-caveat">
-                <strong>9 source policies:</strong> <strong>VLA</strong> (π<sub>0</sub>-FAST, π<sub>0.5</sub>, X-VLA · 6,207), <strong>WAM</strong> (FastWAM, LingBot-VA, Cosmos3-Edge, OpenWAM · 3,334), and <strong>RDT</strong> (RDT, H-RDT · 2,827).
-              </p>
-            </aside>
+              <div class="variant-wipe-layout">
+                <div class="variant-wipe-main">
+                  <div class="variant-wipe-stage" style="--wipe: 36%;" data-wipe-stage>
+                    <img class="variant-wipe-after" data-wipe-after-img src="static/images/variants/background.jpg" alt="Background-randomized StackCube-v1 scene with pink table and green backdrop" width="640" height="360">
+                    <div class="variant-wipe-before">
+                      <img src="static/images/variants/original.jpg" alt="Original clean StackCube-v1 scene with Franka Panda arm" width="640" height="360">
+                    </div>
+                    <span class="variant-wipe-badge is-left">Original · 3,368</span>
+                    <span class="variant-wipe-badge is-right" data-wipe-after-badge>Background · 6,000</span>
+                    <div class="variant-wipe-divider" role="slider" tabindex="0" aria-label="Drag to compare Original and Variant scenes" aria-valuemin="0" aria-valuemax="100" aria-valuenow="36" data-wipe-handle>
+                      <span class="variant-wipe-knob" aria-hidden="true">↔</span>
+                    </div>
+                  </div>
+
+                  <div class="variant-thumb-strip" role="group" aria-label="Variant thumbnails">
+                    <button type="button" class="variant-thumb" data-thumb-variant="original">
+                      <img src="static/images/variants/original.jpg" alt="Original clean StackCube-v1 thumbnail" width="320" height="180" loading="lazy">
+                      <span><strong>Original</strong><em>3,368 · Franka</em></span>
+                    </button>
+                    <button type="button" class="variant-thumb is-active" data-thumb-variant="background">
+                      <img src="static/images/variants/background.jpg" alt="Background variant thumbnail" width="320" height="180" loading="lazy">
+                      <span><strong>Background</strong><em>6,000 · Surface</em></span>
+                    </button>
+                    <button type="button" class="variant-thumb" data-thumb-variant="embodiment">
+                      <img src="static/images/variants/embodiment.jpg" alt="Embodiment variant thumbnail" width="320" height="180" loading="lazy">
+                      <span><strong>Embodiment</strong><em>1,000 · UR10e</em></span>
+                    </button>
+                    <button type="button" class="variant-thumb" data-thumb-variant="combined">
+                      <img src="static/images/variants/combined.jpg" alt="Combined variant thumbnail" width="320" height="180" loading="lazy">
+                      <span><strong>Combined</strong><em>2,000 · xArm6 + Bg</em></span>
+                    </button>
+                  </div>
+                </div>
+
+                <aside class="variant-meta-panel">
+                  <div class="variant-meta-active">
+                    <span class="variant-meta-kicker">Active comparison</span>
+                    <strong data-wipe-title>Original vs. Background (6,000)</strong>
+                    <p data-wipe-desc>Franka Panda clean frame compared against randomized table texture and green studio backdrop.</p>
+                    <span class="variant-meta-hint">Drag curtain or use ← / → arrow keys</span>
+                  </div>
+                  <p class="corpus-caveat">
+                    <strong>9 source policies:</strong> <strong>VLA</strong> (π<sub>0</sub>-FAST, π<sub>0.5</sub>, X-VLA · 6,207), <strong>WAM</strong> (FastWAM, LingBot-VA, Cosmos3-Edge, OpenWAM · 3,334), and <strong>RDT</strong> (RDT, H-RDT · 2,827).
+                  </p>
+                </aside>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
-      <div class="variant-showcase" aria-label="Interactive video gallery for all 11 real-RFM failure types">
-        <div class="comp-head">
-          <h3>Real-RFM failure taxonomy (all 11 failure types · live Y-branches)</h3>
-          <span>Switch any card between Failure onset and Recovery demonstration · 12,368 records</span>
-        </div>
-        <div id="fail11-gallery-mount"></div>
-
-        <details class="viz-details">
-          <summary>View corpus composition &amp; 11-failure distribution charts</summary>
-          <div class="corpus-mount-wrap">
-            <div id="fig2-corpus-mount" aria-label="Fig. 2 11-failure-type distribution and corpus composition"></div>
-          </div>
-        </details>
-      </div>
-
-      <!-- Table I Benchmark Comparison -->
+      <!-- Benchmark Comparison -->
       <div class="benchmark-compare">
         <div class="comp-head">
-          <h3>Comparison of failure-handling benchmarks (Table I)</h3>
-          <span>Public data or evaluation protocols</span>
+          <h3>Comparison of failure-handling benchmarks</h3>
+          <span>Public data and evaluation protocols</span>
         </div>
         <div class="table-wrap">
           <table>
@@ -410,7 +436,10 @@
   <section class="section is-theater" id="recovery" aria-labelledby="recovery-title">
     <div class="wrap">
       <div class="section-heading">
-        <h2 id="recovery-title">Recovery in practice</h2>
+        <div class="section-title-group">
+          <span class="section-kicker">Stage Recovery</span>
+          <h2 id="recovery-title">Recovery in practice</h2>
+        </div>
         <p>Average Stage SR conceals complementary strengths across recovery paradigms and failure demands.</p>
       </div>
 
@@ -468,7 +497,7 @@
             <p class="rrw-axis-note" data-axis-note hidden>Timely intervention Astra: 0.0% under physical clock (38.1% / 8 of 21 when physics pauses during reasoning); FailSafe denominator includes 8 technical holds.</p>
             <div class="rrw-footer-note">
               <p class="rrw-data-note">Overlapping capability groups · Fixed-anchor evaluation</p>
-              <p class="rrw-rollout-hint">Auto-cycling paired Track 2 rollouts across platforms and capabilities · click any axis or platform to inspect</p>
+              <p class="rrw-rollout-hint">Click any capability axis or platform to inspect paired rollouts</p>
             </div>
           </div>
         </figure>
@@ -478,7 +507,7 @@
             <div class="rrw-yhead-top">
               <div class="rrw-ymeta">
                 <strong data-demo-cap>Reorientation</strong>
-                <span class="rrw-ytask" data-demo-task>LiftPegUpright · t* = 1.5 s</span>
+                <span class="rrw-ytask" data-demo-task>Lift peg upright · onset 1.5 s</span>
               </div>
               <button type="button" class="rrw-autoplay-btn" data-autoplay-toggle aria-pressed="true" aria-label="Pause auto-advance">Auto</button>
             </div>
@@ -492,9 +521,9 @@
           </div>
           <div class="rrw-t2-stage">
             <figure class="rrw-ycard is-prefix">
-              <figcaption><span class="rrw-ybadge is-prefix">\(0 \to t^*\)</span>Failure prefix</figcaption>
+              <figcaption><span class="rrw-ybadge is-prefix">Prefix</span>Before onset</figcaption>
               <div class="rrw-placeholder" data-y-slot="prefix">
-                <video class="rrw-demo-video" muted playsinline preload="auto" aria-label="Failure prefix up to onset state"></video>
+                <video class="rrw-demo-video" muted playsinline preload="auto" aria-label="Shared prefix up to failure state"></video>
                 <span class="rrw-vbar" aria-hidden="true"><i data-progress="prefix"></i></span>
               </div>
             </figure>
@@ -502,17 +531,17 @@
               <span class="rrw-bridge-line"></span>
               <span class="rrw-bridge-pulse"></span>
               <span class="rrw-bridge-ripple"></span>
-              <span class="rrw-bridge-node"><i>\(s^*\)</i></span>
+              <span class="rrw-bridge-node"><i>→</i></span>
             </div>
             <figure class="rrw-ycard is-corr">
-              <figcaption><span class="rrw-ybadge is-corr">\(t^* \to *\)</span>Stage recovery</figcaption>
+              <figcaption><span class="rrw-ybadge is-corr">Recovery</span>Stage repair</figcaption>
               <div class="rrw-placeholder" data-y-slot="corrective">
                 <video class="rrw-demo-video" muted playsinline preload="auto" aria-label="Stage recovery from failure state"></video>
                 <span class="rrw-vbar" aria-hidden="true"><i data-progress="corrective"></i></span>
               </div>
             </figure>
           </div>
-          <p class="rrw-ycue" data-demo-cue>Peg lies flat at t* → regrasps and stands peg upright</p>
+          <p class="rrw-ycue" data-demo-cue>Peg lies flat at onset → regrasps and stands peg upright</p>
           <div class="rrw-yfooter">
             <span class="rrw-carousel-status" data-carousel-status>1 / 4 · Next: RoboTwin</span>
             <span class="rrw-real-note" data-real-note hidden>Replay-linked physical reset</span>
@@ -537,7 +566,10 @@
   <section class="section leaderboard-band" id="leaderboard" aria-labelledby="leaderboard-title">
     <div class="wrap">
       <div class="section-heading">
-        <h2 id="leaderboard-title">Leaderboard</h2>
+        <div class="section-title-group">
+          <span class="section-kicker">Benchmarks</span>
+          <h2 id="leaderboard-title">Leaderboard</h2>
+        </div>
         <p>Measured results across streaming detection, fixed-anchor stage recovery, and matched online task rescue.</p>
       </div>
 
@@ -676,7 +708,10 @@
   <section class="section research" id="research" aria-labelledby="research-title">
     <div class="wrap">
       <div class="section-heading">
-        <h2 id="research-title">Research Q&amp;A</h2>
+        <div class="section-title-group">
+          <span class="section-kicker">Empirical Findings</span>
+          <h2 id="research-title">Research Q&amp;A</h2>
+        </div>
         <p>Four empirical findings connect failure detection, local repair, takeover timing, and final task completion.</p>
       </div>
 
@@ -691,8 +726,8 @@
         <div class="qa-media">
           <div class="qa-visual t1-live-demo" data-t1-live aria-label="Streaming failure detection example on ManiSkill PickCube-v1 with real monitor alarm timestamps">
             <div class="qa-vis-title">
-              <span>Track 1 example · ManiSkill PickCube-v1 (RDT · onset t* = 2.9 s)</span>
-              <span class="speed-badge" aria-label="Playback speed 1.5x (6.70 seconds clip for 10 second rollout)">1.5× · 6.7 s clip</span>
+              <span>Streaming detection · Pick Cube (onset at 2.9 s)</span>
+              <span class="speed-badge" aria-label="Playback speed 1.5x">1.5×</span>
             </div>
             <div class="t1-live-grid">
               <div class="t1-live-video-wrap">
@@ -709,7 +744,7 @@
                     </div>
                     <span class="t1-axis-fill" data-t1-fill></span>
                     <span class="t1-playhead-knob" data-t1-knob aria-hidden="true"></span>
-                    <span class="t1-gt-pin" style="left:29%" title="Ground-truth onset t* = 2.9 s"><i>t*</i></span>
+                    <span class="t1-gt-pin" style="left:29%" title="Ground-truth onset (2.9 s)"><i style="font-style:normal">Onset</i></span>
                   </div>
                   <span class="t1-live-clock" data-t1-clock>0.0 s</span>
                 </div>
@@ -724,7 +759,7 @@
                     <span class="is-mid" style="left:80%">8s</span>
                     <span class="is-edge-r" style="left:100%">10s</span>
                   </div>
-                  <span class="t1-scale-unit">Δt</span>
+                  <span class="t1-scale-unit">Offset</span>
                 </div>
                 <div class="t1-lanes-wrap">
                   <div class="t1-lanes-overlay" aria-hidden="true">
@@ -796,7 +831,7 @@
         <div class="qa-media">
           <div class="qa-visual t3-pairs" aria-label="Track 3 matched OFF versus ON counterfactual rollouts showing Rescue and Online Harm">
             <div class="qa-vis-title">
-              <span data-t3-title>Track 3 matched counterfactuals (same seed · π<sub>0.5</sub> OFF vs. π<sub>0.5</sub> + BGR ON)</span>
+              <span data-t3-title>Track 3 counterfactuals · π<sub>0.5</sub> OFF vs. +BGR ON</span>
               <div id="t3-env-switcher" class="t3-env-switcher" role="tablist" aria-label="Track 3 simulation environment">
                 <button type="button" class="t3-env-btn is-active" role="tab" aria-selected="true" data-t3-video-env="maniskill">ManiSkill</button>
                 <button type="button" class="t3-env-btn" role="tab" aria-selected="false" data-t3-video-env="robolab">RoboLab</button>
@@ -804,20 +839,20 @@
             </div>
             <div class="t3-pair-grid">
               <div class="t3-pair-group" data-t3-group="rescue">
-                <div class="t3-pair-head"><span class="t3-tag is-rescue">Rescue (R)</span><span data-t3-task="rescue">StackCube-v1</span></div>
+                <div class="t3-pair-head"><span class="t3-tag is-rescue">Rescue (R)</span><span data-t3-task="rescue">Stack cube</span></div>
                 <div class="t3-pair-videos">
                   <figure>
-                    <video autoplay muted loop playsinline preload="auto" title="Click to pause / play" aria-label="StackCube OFF baseline fails"><source src="static/videos/tracks/t3_rescue_off.mp4" type="video/mp4"></video>
+                    <video autoplay muted loop playsinline preload="auto" title="Click to pause / play" aria-label="Stack cube OFF baseline fails"><source src="static/videos/tracks/t3_rescue_off.mp4" type="video/mp4"></video>
                     <figcaption class="is-fail" data-t3-cap="rescue-off">OFF · × Fail</figcaption>
                   </figure>
                   <figure>
-                    <video autoplay muted loop playsinline preload="auto" title="Click to pause / play" aria-label="StackCube ON intervention rescues"><source src="static/videos/tracks/t3_rescue_on.mp4" type="video/mp4"></video>
+                    <video autoplay muted loop playsinline preload="auto" title="Click to pause / play" aria-label="Stack cube ON intervention rescues"><source src="static/videos/tracks/t3_rescue_on.mp4" type="video/mp4"></video>
                     <figcaption class="is-pass" data-t3-cap="rescue-on">ON · ✓ Pass</figcaption>
                   </figure>
                 </div>
               </div>
               <div class="t3-pair-group" data-t3-group="harm">
-                <div class="t3-pair-head"><span class="t3-tag is-harm">Online Harm (H)</span><span data-t3-task="harm">LiftPegUpright-v1</span></div>
+                <div class="t3-pair-head"><span class="t3-tag is-harm">Online Harm (H)</span><span data-t3-task="harm">Lift peg upright</span></div>
                 <div class="t3-pair-videos">
                   <figure>
                     <video autoplay muted loop playsinline preload="auto" title="Click to pause / play" aria-label="LiftPegUpright OFF baseline succeeds"><source src="static/videos/tracks/t3_harm_off.mp4" type="video/mp4"></video>
@@ -853,7 +888,10 @@
   <section class="section real-robot is-theater" id="real-robot" aria-labelledby="real-robot-title">
     <div class="wrap">
       <div class="section-heading">
-        <h2 id="real-robot-title">Real-robot evaluation</h2>
+        <div class="section-title-group">
+          <span class="section-kicker">Real Robots</span>
+          <h2 id="real-robot-title">Real-robot evaluation</h2>
+        </div>
         <p>Eight Franka tasks (four single-arm, four dual-arm) with π<sub>0.5</sub> verify simulation monitor rankings and Astra's capability profile.</p>
       </div>
 
@@ -884,124 +922,17 @@
 
       <div class="protocol-callout" role="note" aria-label="Hand-Aligned Projected Reference methodology">
         <div class="protocol-callout-title">Physical Anchor Protocol · Hand-Aligned Projected Reference</div>
-        <p>Because physical hardware cannot deterministically snapshot and restore hidden object friction or pose states like simulation, Track 2 physical failure states <em>s</em>* are approximated via <strong>replay-linked physical resets</strong>: the robot replays joint trajectories to the annotated onset configuration <em>q</em>(<em>t</em>*) and gripper opening while objects are hand-aligned to an overlaid camera projected reference of the onset frame.</p>
+        <p>Because physical hardware cannot deterministically snapshot and restore hidden object friction or pose states like simulation, Track 2 physical failure states are approximated via <strong>replay-linked physical resets</strong>: the robot replays joint trajectories to the annotated onset pose and gripper opening while objects are hand-aligned to an overlaid camera projected reference of the onset frame.</p>
       </div>
 
-      <div class="real-cases-group">
-        <div class="comp-head real-cases-head">
-          <h3>Single-arm Franka (4 tasks)</h3>
-          <span>60.0% mean Stage SR (Astra) vs. 28.3% (source) · all 4 tasks shown</span>
-        </div>
-        <div class="real-cases is-stage-grid is-single-arm">
-          <article class="case-card">
-            <div class="case-head">
-              <div class="case-meta-tags"><span class="case-badge is-success">Stage SR 73.3%</span><span class="case-speed">20×</span></div>
-              <h3>Press matching-color button</h3>
-            </div>
-            <div class="case-media-slot is-ready">
-              <video class="case-video" autoplay muted loop playsinline preload="auto" title="Click to pause / play" aria-label="Single-arm Franka button press recovery video"><source src="static/videos/recovery/ax1_real_corr.mp4?v=1" type="video/mp4"></video>
-              <span class="case-vbar" aria-hidden="true"><i></i></span>
-            </div>
-            <p class="case-desc">Astra deepens the under-stroked press to click the matching button (11/15 Stage SR vs. 10/15 source).</p>
-          </article>
-          <article class="case-card">
-            <div class="case-head">
-              <div class="case-meta-tags"><span class="case-badge is-success">Stage SR 66.7%</span><span class="case-speed">80×</span></div>
-              <h3>Stack red cup on blue cup</h3>
-            </div>
-            <div class="case-media-slot is-ready">
-              <video class="case-video" autoplay muted loop playsinline preload="auto" title="Click to pause / play" aria-label="Single-arm Franka cup stacking recovery video"><source src="static/videos/recovery/ax3_real_corr.mp4?v=1" type="video/mp4"></video>
-              <span class="case-vbar" aria-hidden="true"><i></i></span>
-            </div>
-            <p class="case-desc">Astra rights the toppled cups and stacks them cleanly (10/15 Stage SR vs. 2/15 source).</p>
-          </article>
-          <article class="case-card">
-            <div class="case-head">
-              <div class="case-meta-tags"><span class="case-badge is-success">Stage SR 40.0%</span><span class="case-speed">100×</span></div>
-              <h3>Move plate with puff</h3>
-            </div>
-            <div class="case-media-slot is-ready">
-              <video class="case-video" autoplay muted loop playsinline preload="auto" title="Click to pause / play" aria-label="Single-arm Franka plate with puff recovery video"><source src="static/videos/recovery/ax4_real_corr.mp4?v=1" type="video/mp4"></video>
-              <span class="case-vbar" aria-hidden="true"><i></i></span>
-            </div>
-            <p class="case-desc">When the puff drops off the plate, Astra retrieves it onto the plate (6/15 Stage SR vs. 0/15 source).</p>
-          </article>
-          <article class="case-card">
-            <div class="case-head">
-              <div class="case-meta-tags"><span class="case-badge is-success">Stage SR 60.0%</span><span class="case-speed">4×</span></div>
-              <h3>Pour juice</h3>
-            </div>
-            <div class="case-media-slot is-ready">
-              <video class="case-video" autoplay muted loop playsinline preload="auto" title="Click to pause / play" aria-label="Single-arm Franka pour juice recovery video"><source src="static/videos/real-robot/single-pour-juice.mp4" type="video/mp4"></video>
-              <span class="case-vbar" aria-hidden="true"><i></i></span>
-            </div>
-            <p class="case-desc">Astra tilts the misaligned bottle spout to pour cleanly into the glass (9/15 Stage SR vs. 5/15 source).</p>
-          </article>
-        </div>
-      </div>
-
-      <div class="real-cases-group">
-        <div class="comp-head real-cases-head">
-          <h3>Dual-arm Franka (4 tasks)</h3>
-          <span>26.7% mean Stage SR (Astra) vs. 16.7% (source) · all 4 tasks shown</span>
-        </div>
-        <div class="real-cases is-stage-grid">
-          <article class="case-card">
-            <div class="case-head">
-              <div class="case-meta-tags"><span class="case-badge is-partial">Stage SR 20.0%</span></div>
-              <h3>Arrange flowers</h3>
-            </div>
-            <div class="case-media-slot is-ready">
-              <video class="case-video" autoplay muted loop playsinline preload="auto" title="Click to pause / play" aria-label="Dual-arm flower arrangement rollout video"><source src="static/videos/real-robot/dual-flower-arrangement.mp4?v=2" type="video/mp4"></video>
-              <span class="case-vbar" aria-hidden="true"><i></i></span>
-            </div>
-            <p class="case-desc">Astra aligns and inserts the flower into the vase, though misread states limit success (3/15 vs. 5/15 source).</p>
-          </article>
-          <article class="case-card">
-            <div class="case-head">
-              <div class="case-meta-tags"><span class="case-badge is-success">Stage SR 86.7%</span></div>
-              <h3>Lift pot</h3>
-            </div>
-            <div class="case-media-slot is-ready">
-              <video class="case-video" autoplay muted loop playsinline preload="auto" title="Click to pause / play" aria-label="Dual-arm pot lifting rollout video"><source src="static/videos/real-robot/dual-lift-pot.mp4?v=2" type="video/mp4"></video>
-              <span class="case-vbar" aria-hidden="true"><i></i></span>
-            </div>
-            <p class="case-desc">Astra grips both pot handles sequentially and coordinates a level two-arm lift (13/15 vs. 0/15 source).</p>
-          </article>
-          <article class="case-card">
-            <div class="case-head">
-              <div class="case-meta-tags"><span class="case-badge is-fail">Stage SR 0.0%</span></div>
-              <h3>Bottle handoff into box</h3>
-            </div>
-            <div class="case-media-slot is-ready">
-              <video class="case-video" autoplay muted loop playsinline preload="auto" title="Click to pause / play" aria-label="Dual-arm bottle handover rollout video"><source src="static/videos/real-robot/dual-bottle-box.mp4?v=2" type="video/mp4"></video>
-              <span class="case-vbar" aria-hidden="true"><i></i></span>
-            </div>
-            <p class="case-desc">Astra attempts to secure and re-grasp the bottle during handoff, but drops it between grippers (0/15 vs. 5/15 source).</p>
-          </article>
-          <article class="case-card">
-            <div class="case-head">
-              <div class="case-meta-tags"><span class="case-badge is-fail">Stage SR 0.0%</span></div>
-              <h3>Bag tennis ball</h3>
-            </div>
-            <div class="case-media-slot is-ready">
-              <video class="case-video" autoplay muted loop playsinline preload="auto" title="Click to pause / play" aria-label="Dual-arm tennis ball into hanging bag rollout video"><source src="static/videos/real-robot/dual-tennis-bag.mp4?v=2" type="video/mp4"></video>
-              <span class="case-vbar" aria-hidden="true"><i></i></span>
-            </div>
-            <p class="case-desc">Moving tennis ball escapes reach in 0.6 s before Astra completes reasoning and actuation (0/15 vs. 0/15 source).</p>
-          </article>
-        </div>
-      </div>
+      <div id="rr-showcase-mount" aria-label="Interactive real-robot Franka rollout showcase"></div>
     </div>
 
     <div class="real-table-sheet is-alabaster">
       <div class="wrap">
-        <div class="real-table-block">
-          <div class="comp-head">
-            <h3>Real-robot stage recovery (Table V · π<sub>0.5</sub>)</h3>
-            <span>15 trials per method per task</span>
-          </div>
-          <div class="table-wrap">
+        <details class="viz-details real-table-block">
+          <summary>View full real-robot stage recovery table (15 trials / method)</summary>
+          <div class="table-wrap" style="margin-top:14px;">
             <table class="real-table">
               <caption>Real-robot stage recovery across four single-arm and four dual-arm Franka tasks (15 trials per method)</caption>
               <thead>
@@ -1027,12 +958,23 @@
               </tbody>
             </table>
           </div>
-        </div>
+        </details>
       </div>
     </div>
   </section>
 
-  <!-- 8. Citation -->
+  <!-- 8. Takeaway -->
+  <section class="takeaway" id="takeaways" aria-labelledby="takeaways-title">
+    <div class="wrap">
+      <h2 id="takeaways-title">Takeaway</h2>
+      <div class="takeaway-copy">
+        <p class="takeaway-lead">Failure handling is a closed loop — and every link still bottlenecks end-to-end rescue.</p>
+        <p class="takeaway-body">Deployable monitors must <strong class="takeaway-hl is-t1">balance timing, latency, and visual robustness</strong> rather than offline accuracy alone; stage recovery still lags sharply on <strong class="takeaway-hl is-t2">real-time and bimanual failures</strong>; and repaired states often sit outside the source policy's distribution, pointing toward <strong class="takeaway-hl is-t3">training policies through the handoff</strong> instead of bolting on an isolated recovery module.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. Citation -->
   <section class="citation" id="citation" aria-labelledby="citation-title">
     <div class="wrap">
       <div class="citation-copy">

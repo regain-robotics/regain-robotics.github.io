@@ -1845,7 +1845,7 @@ html.has-reveal .rrw-cov-bar.is-revealed span {
 }
 
 .rr-fig6-ax-lbl.is-active {
-  fill: #ffffff;
+  fill: var(--ink, #111318);
   font-weight: 700;
 }
 

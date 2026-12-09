@@ -28,21 +28,11 @@
   let heroHeight = 0;
   let currentScroll = scrollY;
   const heroShell = document.querySelector('.hero-shell');
-  const darkBands = [...document.querySelectorAll('.is-theater')];
-  const lightOverrides = [...document.querySelectorAll('.is-alabaster')];
-  const altBands = [...document.querySelectorAll('.section.data, .section.leaderboard-band')];
+  const altBands = [...document.querySelectorAll('.section.data, .section.leaderboard-band, .is-theater')];
   let lastNavTone = '';
 
   function resolveNavTone(probeY, collapse) {
     if (collapse < 0.55) return 'light';
-    for (const el of lightOverrides) {
-      const r = el.getBoundingClientRect();
-      if (r.height > 0 && r.top <= probeY && r.bottom >= probeY) return 'alt';
-    }
-    for (const el of darkBands) {
-      const r = el.getBoundingClientRect();
-      if (r.height > 0 && r.top <= probeY && r.bottom >= probeY) return 'dark';
-    }
     for (const el of altBands) {
       const r = el.getBoundingClientRect();
       if (r.height > 0 && r.top <= probeY && r.bottom >= probeY) return 'alt';
@@ -278,9 +268,10 @@
     root.toggleAttribute('data-edge-ready', scrollY <= 1);
     root.style.setProperty('--media-opacity', Math.max(0, 1 - smooth((collapse - 0.38) / 0.42)).toFixed(3));
     root.style.setProperty('--nav-opacity', Math.max(0, Math.min(1, (collapse - 0.58) / 0.42)));
-    const glass = Math.max(0, Math.min(1, (collapse - 0.66) / 0.34));
-    root.style.setProperty('--shell-alpha', 1 - glass * 0.14);
-    root.style.setProperty('--glass-blur', `${(glass * 8).toFixed(2)}px`);
+    const glass = Math.max(0, Math.min(1, (collapse - 0.60) / 0.40));
+    root.style.setProperty('--shell-alpha', (1 - glass * 0.78).toFixed(3));
+    root.style.setProperty('--glass-blur', `${(glass * 2.5).toFixed(2)}px`);
+    root.style.setProperty('--glass-strength', glass.toFixed(3));
     const maxDocScroll = Math.max(1, root.scrollHeight - innerHeight);
     root.style.setProperty('--page-progress', Math.max(0, Math.min(1, scrollY / maxDocScroll)).toFixed(4));
     topbar.inert = collapse < 0.72;
@@ -310,6 +301,78 @@
 
   root.classList.add('has-morph');
   topbar.inert = true;
+
+  // Generate smooth convex pill bezel normal map for true Liquid Glass optical refraction
+  (function initLiquidGlassLens() {
+    const feImg = document.getElementById('lg-disp-img');
+    if (!feImg) return;
+    const W = 256, H = 64;
+    const c = document.createElement('canvas');
+    c.width = W;
+    c.height = H;
+    const ctx = c.getContext('2d');
+    if (!ctx) return;
+    const img = ctx.createImageData(W, H);
+    const data = img.data;
+    const r = H * 0.48; // pill corner radius
+    const bezel = 13.5; // curved refractive bezel thickness in map pixels
+
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        // Signed distance to rounded-pill boundary (negative inside)
+        const px = Math.abs(x + 0.5 - W * 0.5) - (W * 0.5 - r);
+        const py = Math.abs(y + 0.5 - H * 0.5) - (H * 0.5 - r);
+        const qx = Math.max(px, 0);
+        const qy = Math.max(py, 0);
+        const distOut = Math.hypot(qx, qy) + Math.min(Math.max(px, py), 0) - r;
+        const depth = Math.max(0, -distOut); // distance inward from edge
+
+        let nx = 0, ny = 0;
+        if (depth < bezel) {
+          // Smooth convex lens slope (strongest right at the curved rim, 0 in flat center)
+          const t = 1 - depth / bezel;
+          const mag = t * t * (3 - 2 * t);
+          // Outward normal direction
+          let gx = 0, gy = 0;
+          if (px > 0 && py > 0) {
+            const d = Math.hypot(px, py) || 1;
+            gx = (px / d) * Math.sign(x + 0.5 - W * 0.5);
+            gy = (py / d) * Math.sign(y + 0.5 - H * 0.5);
+          } else if (px > py) {
+            gx = Math.sign(x + 0.5 - W * 0.5);
+          } else {
+            gy = Math.sign(y + 0.5 - H * 0.5);
+          }
+          nx = gx * mag;
+          ny = gy * mag;
+        }
+        const idx = (y * W + x) * 4;
+        data[idx] = Math.round(128 + nx * 122);
+        data[idx + 1] = Math.round(128 + ny * 122);
+        data[idx + 2] = 128;
+        data[idx + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    const uri = c.toDataURL('image/png');
+    feImg.setAttribute('href', uri);
+    feImg.setAttributeNS('http://www.w3.org/1999/xlink', 'href', uri);
+  })();
+
+  // Interactive liquid specular highlight tracking cursor across navbar
+  topbar.addEventListener('pointermove', (e) => {
+    const r = topbar.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const mx = ((e.clientX - r.left) / r.width) * 100;
+    const my = ((e.clientY - r.top) / r.height) * 100;
+    root.style.setProperty('--lg-mx', `${mx.toFixed(1)}%`);
+    root.style.setProperty('--lg-my', `${my.toFixed(1)}%`);
+    root.style.setProperty('--lg-hover', '1');
+  });
+  topbar.addEventListener('pointerleave', () => {
+    root.style.setProperty('--lg-hover', '0');
+  });
+
   measureMorph();
   addEventListener('scroll', queueMorph, { passive: true });
   addEventListener('resize', measureMorph);

@@ -1,39 +1,39 @@
 /* Dark-Theater Y-Branch Workbench (#recovery): Constellation | Matrix, 7x7 luminance matrix, SVG Y-conduit dual-video stage, and summary strip. */
 
 #recovery {
-  --rrw-bg: var(--theater-bg, #09090b);
-  --rrw-surface: var(--theater-surface, #111114);
-  --rrw-elev: var(--theater-elev, #18181c);
-  --rrw-ink: var(--theater-ink, #f4f4f6);
-  --rrw-body: var(--theater-body, rgba(244, 244, 246, 0.80));
-  --rrw-muted: var(--theater-muted, rgba(244, 244, 246, 0.56));
+  --rrw-bg: var(--theater-bg, #f3f4f7);
+  --rrw-surface: var(--theater-surface, #ffffff);
+  --rrw-elev: var(--theater-elev, #eef0f4);
+  --rrw-ink: var(--theater-ink, #111318);
+  --rrw-body: var(--theater-body, #2a2e39);
+  --rrw-muted: var(--theater-muted, #5c6370);
 
-  --rrw-blue: var(--accent-dark, #5d8bff);
-  --rrw-mint: var(--sig-rec-dark, #2ad4aa);
-  --rrw-amber: var(--sig-anchor-dark, #f5a623);
-  --rrw-cerulean: var(--ser-retract-dark, #52b7dc);
-  --rrw-bronze: var(--ser-chord-dark, #d4a45a);
-  --rrw-coral: var(--sig-fail-dark, #ff5e57);
-  --rrw-neutral: var(--ser-source-dark, rgba(244, 244, 246, 0.56));
+  --rrw-blue: var(--accent, #2452d6);
+  --rrw-mint: var(--sig-rec, #0a8268);
+  --rrw-amber: var(--sig-anchor, #c4760a);
+  --rrw-cerulean: var(--ser-retract, #257a9c);
+  --rrw-bronze: var(--ser-chord, #825d27);
+  --rrw-coral: var(--sig-fail, #d13b34);
+  --rrw-neutral: var(--ser-source, #5c6370);
 
-  --rrw-border: var(--theater-line, rgba(255, 255, 255, 0.09));
-  --rrw-border-strong: var(--theater-line-strong, rgba(255, 255, 255, 0.20));
-  --rrw-grid: rgba(255, 255, 255, 0.11);
-  --rrw-grid-strong: rgba(255, 255, 255, 0.24);
-  --rrw-active-spoke: rgba(93, 139, 255, 0.72);
-  --rrw-point-outline: #09090b;
-  --rrw-tick: rgba(244, 244, 246, 0.68);
-  --rrw-tick-outline: #111114;
-  --rrw-hover: rgba(255, 255, 255, 0.08);
-  --rrw-hover-border: rgba(255, 255, 255, 0.28);
-  --rrw-axis-text: var(--ui-active-dark-ink, #09090b);
-  --rrw-axis-background: var(--ui-active-dark-bg, #f4f4f6);
-  --rrw-axis-border: var(--ui-active-dark-bg, #f4f4f6);
+  --rrw-border: var(--theater-line, rgba(17, 19, 24, 0.09));
+  --rrw-border-strong: var(--theater-line-strong, rgba(17, 19, 24, 0.20));
+  --rrw-grid: rgba(17, 19, 24, 0.10);
+  --rrw-grid-strong: rgba(17, 19, 24, 0.22);
+  --rrw-active-spoke: rgba(36, 82, 214, 0.65);
+  --rrw-point-outline: #ffffff;
+  --rrw-tick: rgba(17, 19, 24, 0.56);
+  --rrw-tick-outline: #ffffff;
+  --rrw-hover: rgba(17, 19, 24, 0.05);
+  --rrw-hover-border: rgba(17, 19, 24, 0.22);
+  --rrw-axis-text: #ffffff;
+  --rrw-axis-background: #141519;
+  --rrw-axis-border: #141519;
 
   background: var(--rrw-bg);
   color: var(--rrw-ink);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid var(--rrw-border);
+  border-bottom: 1px solid var(--rrw-border);
 }
 
 #recovery .section-heading {
@@ -68,8 +68,8 @@
   padding: 22px 20px 18px;
   border: 1px solid var(--rrw-border);
   border-radius: 16px;
-  background: radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.025) 0%, rgba(17, 17, 20, 0) 68%), var(--rrw-surface);
-  box-shadow: 0 22px 54px -30px rgba(0, 0, 0, 0.82);
+  background: var(--rrw-surface);
+  box-shadow: 0 12px 32px -20px rgba(17, 19, 24, 0.14);
 }
 
 .rrw-panel-heading {
@@ -137,7 +137,7 @@
   background: var(--ui-active-dark-bg, #f4f4f6);
   color: var(--ui-active-dark-ink, #09090b);
   font-weight: 600;
-  box-shadow: 0 2px 10px -2px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 2px 8px -2px rgba(17, 19, 24, 0.14);
 }
 
 .rrw-methods {
@@ -603,8 +603,8 @@
   padding: 20px;
   border: 1px solid var(--rrw-border);
   border-radius: 16px;
-  background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.02) 0%, rgba(17, 17, 20, 0) 60%), var(--rrw-surface);
-  box-shadow: 0 22px 54px -30px rgba(0, 0, 0, 0.82);
+  background: var(--rrw-surface);
+  box-shadow: 0 12px 32px -20px rgba(17, 19, 24, 0.14);
   display: grid;
   gap: 0;
 }
@@ -671,7 +671,7 @@
   left: 3px;
   border-radius: 999px;
   background: var(--ui-active-dark-bg, #f4f4f6);
-  box-shadow: 0 2px 10px -2px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 2px 8px -2px rgba(17, 19, 24, 0.14);
   pointer-events: none;
   z-index: 0;
   transition: transform .34s cubic-bezier(.32, 1.15, .56, 1), width .32s cubic-bezier(.22, 1, .36, 1), top .24s ease, height .24s ease, opacity .18s ease;
@@ -882,7 +882,7 @@
 
 .rrw-conduit-rail {
   fill: none;
-  stroke: rgba(255, 255, 255, 0.16);
+  stroke: rgba(17, 19, 24, 0.14);
   stroke-width: 1.8;
   stroke-linecap: round;
 }
@@ -1050,7 +1050,7 @@
   width: 100%;
   height: 4px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(17, 19, 24, 0.10);
   overflow: hidden;
   display: flex;
 }

@@ -7,115 +7,163 @@
   "use strict";
 
   /* =========================================================================
-   * 1. ALL-11 FAILURE TAXONOMY INTERACTIVE VIDEO WALL
+   * 1. ALL-11 FAILURE TAXONOMY — SINGLE-FOCUS SPOTLIGHT + RANKED SELECTOR
    * ========================================================================= */
   const FAIL11_ITEMS = [
-    { key: "spatial_alignment",     label: "Spatial misalignment",  pct: "33.3%", platform: "RoboTwin",  task: "turn_switch",              policy: "RDT",        onset: "f93" },
-    { key: "stagnation",            label: "Stalled progress",      pct: "24.8%", platform: "ManiSkill", task: "StackPyramid-v1",          policy: "π0-FAST",    onset: "f189" },
-    { key: "contact_instability",   label: "Grasp slippage",        pct: "14.6%", platform: "RoboTwin",  task: "place_bread_skillet",      policy: "FastWAM",    onset: "f136" },
-    { key: "gripper_control",       label: "Mistimed gripper",      pct: "7.6%",  platform: "ManiSkill", task: "StackCube-v1",             policy: "π0.5",       onset: "f194" },
-    { key: "motion_path",           label: "Motion path error",     pct: "5.9%",  platform: "ManiSkill", task: "PlugCharger-v1",           policy: "π0-FAST",    onset: "f217" },
-    { key: "grasp_miss",            label: "Grasp miss",            pct: "5.2%",  platform: "RoboTwin",  task: "click_alarmclock",         policy: "H-RDT",      onset: "f15" },
-    { key: "orientation",           label: "Orientation error",     pct: "3.8%",  platform: "ManiSkill", task: "PegInsertionSide-v1",      policy: "RDT",        onset: "f76" },
-    { key: "target_selection",      label: "Wrong target",          pct: "2.8%",  platform: "ManiSkill", task: "PlugCharger-v1",           policy: "LingBot-VA", onset: "f108" },
-    { key: "overshoot",             label: "Overshoot / collision", pct: "1.2%",  platform: "ManiSkill", task: "LiftPegUpright-v1",        policy: "π0.5",       onset: "f18" },
-    { key: "bimanual_coordination", label: "Bimanual coordination", pct: "1.0%",  platform: "RoboTwin",  task: "place_bread_skillet",      policy: "H-RDT",      onset: "f26" },
-    { key: "task_sequence",         label: "Task sequence error",   pct: "0.4%",  platform: "RoboLab",   task: "BananaThenRubiksCube",     policy: "π0.5",       onset: "f174" }
+    { key: "spatial_alignment",     label: "Spatial misalignment",  pct: 33.3, platform: "RoboTwin",  policy: "RDT" },
+    { key: "stagnation",            label: "Stalled progress",      pct: 24.8, platform: "ManiSkill", policy: "π0-FAST" },
+    { key: "contact_instability",   label: "Grasp slippage",        pct: 14.6, platform: "RoboTwin",  policy: "FastWAM" },
+    { key: "gripper_control",       label: "Mistimed gripper",      pct: 7.6,  platform: "ManiSkill", policy: "π0.5" },
+    { key: "motion_path",           label: "Motion path error",     pct: 5.9,  platform: "ManiSkill", policy: "π0-FAST" },
+    { key: "grasp_miss",            label: "Grasp miss",            pct: 5.2,  platform: "RoboTwin",  policy: "H-RDT" },
+    { key: "orientation",           label: "Orientation error",     pct: 3.8,  platform: "ManiSkill", policy: "RDT" },
+    { key: "target_selection",      label: "Wrong target",          pct: 2.8,  platform: "ManiSkill", policy: "LingBot-VA" },
+    { key: "overshoot",             label: "Overshoot / collision", pct: 1.2,  platform: "ManiSkill", policy: "π0.5" },
+    { key: "bimanual_coordination", label: "Bimanual coordination", pct: 1.0,  platform: "RoboTwin",  policy: "H-RDT" },
+    { key: "task_sequence",         label: "Task sequence error",   pct: 0.4,  platform: "RoboLab",   policy: "π0.5" }
   ];
 
   function initFail11Gallery() {
     const mount = document.getElementById("fail11-gallery-mount");
     if (!mount) return;
 
-    let activePlatform = "All";
-    let globalMode = "fail"; // 'fail' | 'rec'
+    let activeIdx = 0;
+    let activeBranch = "fail"; // 'fail' | 'rec'
 
     mount.innerHTML = `
-      <div class="fail11-bar">
-        <div class="viz-pill-group" role="tablist" aria-label="Filter failure taxonomy by platform" data-f11-filter>
-          <button type="button" class="viz-pill is-active" data-plat="All">All 11 types</button>
-          <button type="button" class="viz-pill" data-plat="RoboTwin">RoboTwin</button>
-          <button type="button" class="viz-pill" data-plat="ManiSkill">ManiSkill</button>
-          <button type="button" class="viz-pill" data-plat="RoboLab">RoboLab</button>
+      <div class="f11-spot-layout">
+        <div class="f11-spot-stage">
+          <div class="f11-spot-media">
+            <video data-f11-video autoplay muted loop playsinline preload="metadata" title="Click to pause / play"></video>
+            <span class="fail11-branch-pill" data-f11-pill>Failure</span>
+            <div class="f11-spot-branch-switch" role="group" aria-label="Switch branch">
+              <button type="button" class="f11-b-btn is-active" data-f11-branch="fail">Failure</button>
+              <button type="button" class="f11-b-btn" data-f11-branch="rec">Recovery ✓</button>
+            </div>
+          </div>
+          <div class="f11-spot-bar">
+            <div class="f11-spot-info">
+              <strong data-f11-title></strong>
+              <span data-f11-meta></span>
+            </div>
+            <div class="f11-spot-nav">
+              <button type="button" class="f11-nav-btn" data-f11-prev aria-label="Previous failure type">←</button>
+              <span class="f11-spot-count" data-f11-count>1 / 11</span>
+              <button type="button" class="f11-nav-btn" data-f11-next aria-label="Next failure type">→</button>
+            </div>
+          </div>
         </div>
-        <div class="viz-pill-group" role="group" aria-label="Toggle all cards between Failure and Recovery branch" data-f11-global>
-          <button type="button" class="viz-pill is-active" data-mode="fail">Show failures</button>
-          <button type="button" class="viz-pill" data-mode="rec">Show recoveries ✓</button>
+
+        <div class="f11-spot-list" role="listbox" aria-label="Select one of the 11 failure types" data-f11-list>
+          ${FAIL11_ITEMS.map((it, idx) => `
+            <button type="button" class="f11-list-row ${idx === 0 ? "is-active" : ""}" role="option" aria-selected="${idx === 0}" data-f11-idx="${idx}">
+              <span class="f11-row-rank">${String(idx + 1).padStart(2, "0")}</span>
+              <span class="f11-row-main">
+                <span class="f11-row-label">${it.label}</span>
+                <span class="f11-row-track"><i style="width:${Math.max(3, (it.pct / 33.3) * 100).toFixed(1)}%"></i></span>
+              </span>
+              <span class="f11-row-pct">${it.pct.toFixed(1)}%</span>
+            </button>
+          `).join("")}
         </div>
       </div>
-      <div class="fail11-grid" data-f11-grid></div>
     `;
 
-    const grid = mount.querySelector("[data-f11-grid]");
+    const video = mount.querySelector("[data-f11-video]");
+    const pill = mount.querySelector("[data-f11-pill]");
+    const titleEl = mount.querySelector("[data-f11-title]");
+    const metaEl = mount.querySelector("[data-f11-meta]");
+    const countEl = mount.querySelector("[data-f11-count]");
+    const branchBtns = [...mount.querySelectorAll("[data-f11-branch]")];
+    const rowBtns = [...mount.querySelectorAll("[data-f11-idx]")];
 
-    function renderGrid() {
-      const items = activePlatform === "All"
-        ? FAIL11_ITEMS
-        : FAIL11_ITEMS.filter((it) => it.platform === activePlatform);
+    function renderActive() {
+      const it = FAIL11_ITEMS[activeIdx];
+      const isRec = activeBranch === "rec";
+      const src = `static/videos/failures/${it.key}_${activeBranch}.mp4`;
+      if (video.getAttribute("src") !== src) {
+        video.setAttribute("src", src);
+        video.load();
+      }
+      video.play().catch(() => {});
+      video.setAttribute("aria-label", `${it.label} ${isRec ? "recovery" : "failure"} rollout`);
 
-      grid.innerHTML = items.map((it) => {
-        const isRec = globalMode === "rec";
-        const src = `static/videos/failures/${it.key}_${isRec ? "rec" : "fail"}.mp4`;
-        return `
-          <article class="fail11-card ${isRec ? "is-rec" : ""}" data-f11-card="${it.key}" data-branch="${isRec ? "rec" : "fail"}">
-            <div class="fail11-media">
-              <video autoplay muted loop playsinline preload="metadata" src="${src}" aria-label="${it.label} ${isRec ? "recovery" : "failure"} rollout on ${it.task}"></video>
-              <span class="fail11-branch-pill" data-pill>${isRec ? "Recovery ✓" : "Failure · " + it.onset}</span>
-              <button type="button" class="fail11-switch-btn" data-toggle>${isRec ? "View Failure" : "View Recovery →"}</button>
-            </div>
-            <div class="fail11-body">
-              <div class="fail11-top">
-                <span class="fail11-name">${it.label}</span>
-                <span class="fail11-pct">${it.pct}</span>
-              </div>
-              <span class="fail11-meta">${it.platform} · ${it.policy} · ${it.task}</span>
-            </div>
-          </article>
-        `;
-      }).join("");
+      pill.textContent = isRec ? "Recovery ✓" : "Failure";
+      pill.classList.toggle("is-rec", isRec);
+      titleEl.textContent = it.label;
+      metaEl.textContent = `${it.pct.toFixed(1)}% of corpus · ${it.platform} · ${it.policy}`;
+      countEl.textContent = `${activeIdx + 1} / ${FAIL11_ITEMS.length}`;
 
-      grid.querySelectorAll("[data-f11-card]").forEach((card) => {
-        const key = card.dataset.f11Card;
-        const item = FAIL11_ITEMS.find((x) => x.key === key);
-        const video = card.querySelector("video");
-        const pill = card.querySelector("[data-pill]");
-        const btn = card.querySelector("[data-toggle]");
-
-        btn.addEventListener("click", () => {
-          const next = card.dataset.branch === "fail" ? "rec" : "fail";
-          card.dataset.branch = next;
-          card.classList.toggle("is-rec", next === "rec");
-          video.src = `static/videos/failures/${key}_${next}.mp4`;
-          video.load();
-          video.play().catch(() => {});
-          pill.textContent = next === "rec" ? "Recovery ✓" : `Failure · ${item.onset}`;
-          btn.textContent = next === "rec" ? "View Failure" : "View Recovery →";
-        });
-
-        video.addEventListener("click", () => {
-          if (video.paused) video.play().catch(() => {});
-          else video.pause();
-        });
+      branchBtns.forEach((b) => b.classList.toggle("is-active", b.dataset.f11Branch === activeBranch));
+      rowBtns.forEach((b, i) => {
+        const active = i === activeIdx;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-selected", String(active));
       });
     }
 
-    mount.querySelectorAll("[data-f11-filter] .viz-pill").forEach((b) => {
+    rowBtns.forEach((b) => {
       b.addEventListener("click", () => {
-        activePlatform = b.dataset.plat;
-        mount.querySelectorAll("[data-f11-filter] .viz-pill").forEach((x) => x.classList.toggle("is-active", x === b));
-        renderGrid();
+        activeIdx = Number(b.dataset.f11Idx);
+        renderActive();
       });
     });
 
-    mount.querySelectorAll("[data-f11-global] .viz-pill").forEach((b) => {
+    branchBtns.forEach((b) => {
       b.addEventListener("click", () => {
-        globalMode = b.dataset.mode;
-        mount.querySelectorAll("[data-f11-global] .viz-pill").forEach((x) => x.classList.toggle("is-active", x === b));
-        renderGrid();
+        activeBranch = b.dataset.f11Branch;
+        renderActive();
       });
     });
 
-    renderGrid();
+    mount.querySelector("[data-f11-prev]").addEventListener("click", () => {
+      activeIdx = (activeIdx - 1 + FAIL11_ITEMS.length) % FAIL11_ITEMS.length;
+      renderActive();
+    });
+    mount.querySelector("[data-f11-next]").addEventListener("click", () => {
+      activeIdx = (activeIdx + 1) % FAIL11_ITEMS.length;
+      renderActive();
+    });
+
+    video.addEventListener("click", () => {
+      if (video.paused) video.play().catch(() => {});
+      else video.pause();
+    });
+
+    renderActive();
+  }
+
+  /* =========================================================================
+   * 1b. UNIFIED DATASET EXPLORER TABS
+   * ========================================================================= */
+  function initDataExplorerTabs() {
+    const shell = document.getElementById("data-explorer-shell");
+    if (!shell) return;
+    const tabs = [...shell.querySelectorAll("[data-dx-tab]")];
+    const panels = [...shell.querySelectorAll("[data-dx-panel]")];
+
+    function setTab(key) {
+      tabs.forEach((b) => {
+        const active = b.dataset.dxTab === key;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-selected", String(active));
+      });
+      panels.forEach((p) => {
+        const show = p.dataset.dxPanel === key;
+        p.hidden = !show;
+        p.querySelectorAll("video").forEach((v) => {
+          if (show) v.play().catch(() => {});
+          else v.pause();
+        });
+      });
+      if (key === "pointcloud") {
+        window.dispatchEvent(new Event("resize"));
+      }
+    }
+
+    tabs.forEach((btn) => {
+      btn.addEventListener("click", () => setTab(btn.dataset.dxTab));
+    });
   }
 
   /* =========================================================================
@@ -124,13 +172,13 @@
   const VWIPE_PAIRS = [
     {
       id: "ms",
-      label: "ManiSkill · PullCubeTool-v1",
+      label: "ManiSkill · Pull cube",
       orig: "static/videos/variants/ms_orig.mp4",
       bg: "static/videos/variants/ms_bg.mp4"
     },
     {
       id: "rl",
-      label: "RoboLab · BananaThenRubiksCube",
+      label: "RoboLab · Banana & cube",
       orig: "static/videos/variants/rl_orig.mp4",
       bg: "static/videos/variants/rl_bg.mp4"
     }
@@ -143,8 +191,8 @@
     mount.innerHTML = `
       <div class="viz-header">
         <div>
-          <h3>Live synchronized variant playback</h3>
-          <p class="viz-sub">Drag the divider while both videos play in lockstep (Original vs. Background randomization), alongside cross-embodiment rollouts.</p>
+          <h3>Synchronized variant comparison</h3>
+          <p class="viz-sub">Drag the divider to compare Original vs. Background randomization, alongside cross-embodiment rollouts.</p>
         </div>
         <div class="viz-pill-group" role="tablist" aria-label="Select synchronized video variant pair" data-vwipe-tabs>
           ${VWIPE_PAIRS.map((p, i) => `<button type="button" class="viz-pill ${i === 0 ? "is-active" : ""}" data-vw-idx="${i}">${p.label}</button>`).join("")}
@@ -157,8 +205,8 @@
           <div class="vwipe-before">
             <video data-vw-before autoplay muted loop playsinline preload="metadata" src="${VWIPE_PAIRS[0].orig}"></video>
           </div>
-          <span class="variant-wipe-badge is-left">Original · Live</span>
-          <span class="variant-wipe-badge is-right">Background Variant · Live</span>
+          <span class="variant-wipe-badge is-left">Original</span>
+          <span class="variant-wipe-badge is-right">Background</span>
           <div class="vwipe-divider" role="slider" tabindex="0" aria-label="Drag to compare Original and Background live video" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" data-vw-handle>
             <span class="vwipe-knob" aria-hidden="true">↔</span>
           </div>
@@ -166,12 +214,12 @@
 
         <div class="vwipe-emb-stack">
           <figure class="vwipe-emb-card">
-            <video autoplay muted loop playsinline preload="metadata" src="static/videos/variants/emb_xarm6.mp4" aria-label="xArm6 cross-embodiment rollout on PickCube"></video>
-            <figcaption><strong>xArm6</strong><span>Embodiment · PickCube</span></figcaption>
+            <video autoplay muted loop playsinline preload="metadata" src="static/videos/variants/emb_xarm6.mp4" aria-label="xArm6 cross-embodiment rollout"></video>
+            <figcaption><strong>xArm6</strong><span>Embodiment variant</span></figcaption>
           </figure>
           <figure class="vwipe-emb-card">
-            <video autoplay muted loop playsinline preload="metadata" src="static/videos/variants/emb_ur10e.mp4" aria-label="UR10e cross-embodiment rollout on PickCube"></video>
-            <figcaption><strong>UR10e</strong><span>Embodiment · PickCube</span></figcaption>
+            <video autoplay muted loop playsinline preload="metadata" src="static/videos/variants/emb_ur10e.mp4" aria-label="UR10e cross-embodiment rollout"></video>
+            <figcaption><strong>UR10e</strong><span>Embodiment variant</span></figcaption>
           </figure>
         </div>
       </div>
@@ -232,42 +280,38 @@
   const ARENA_CASES = [
     {
       id: "rw2",
-      label: "RoboTwin Case A · Astra vs. SFT",
-      summary: "Identical RoboTwin failure branch: both Astra (world-model planner) and Recovery-SFT execute from the exact same physical takeover state.",
+      label: "RoboTwin 1 · Astra vs. SFT",
       cols: [
-        { name: "Original Failure Prefix", tag: "Branch state", cls: "is-prefix", src: "static/videos/arena/rw2_prefix.mp4", note: "Source RFM reaches failure onset and hands off state." },
-        { name: "GPT-6 Astra", tag: "World-model repair", cls: "is-pass", winner: true, src: "static/videos/arena/rw2_astra.mp4", note: "Plans multi-step corrective re-grasp from branch state." },
-        { name: "Recovery-SFT", tag: "Imitation baseline", cls: "is-fail", src: "static/videos/arena/rw2_sft.mp4", note: "Direct visuomotor policy rollout from the same state." }
+        { name: "Failure Prefix", tag: "Branch state", cls: "is-prefix", src: "static/videos/arena/rw2_prefix.mp4" },
+        { name: "GPT-6 Astra", tag: "World-model repair", cls: "is-pass", winner: true, src: "static/videos/arena/rw2_astra.mp4" },
+        { name: "Recovery-SFT", tag: "Imitation baseline", cls: "is-fail", src: "static/videos/arena/rw2_sft.mp4" }
       ]
     },
     {
       id: "rw3",
-      label: "RoboTwin Case B · Astra vs. SFT",
-      summary: "Side-by-side Track 2 comparison on a second matched RoboTwin branch state showing paradigm-level behavioral differences.",
+      label: "RoboTwin 2 · Astra vs. SFT",
       cols: [
-        { name: "Original Failure Prefix", tag: "Branch state", cls: "is-prefix", src: "static/videos/arena/rw3_prefix.mp4", note: "Recorded source failure prefix up to takeover." },
-        { name: "GPT-6 Astra", tag: "World-model repair", cls: "is-pass", winner: true, src: "static/videos/arena/rw3_astra.mp4", note: "Deliberative corrective trajectory." },
-        { name: "Recovery-SFT", tag: "Imitation baseline", cls: "is-fail", src: "static/videos/arena/rw3_sft.mp4", note: "Reactive SFT rollout under the same initial contact." }
+        { name: "Failure Prefix", tag: "Branch state", cls: "is-prefix", src: "static/videos/arena/rw3_prefix.mp4" },
+        { name: "GPT-6 Astra", tag: "World-model repair", cls: "is-pass", winner: true, src: "static/videos/arena/rw3_astra.mp4" },
+        { name: "Recovery-SFT", tag: "Imitation baseline", cls: "is-fail", src: "static/videos/arena/rw3_sft.mp4" }
       ]
     },
     {
       id: "ms1",
-      label: "ManiSkill · LiftPegUpright (Phoenix vs. SFT)",
-      summary: "Matched ManiSkill LiftPegUpright-v1 failure state comparing Phoenix (semantic motion correction) against Recovery-SFT.",
+      label: "ManiSkill 1 · Phoenix vs. SFT",
       cols: [
-        { name: "Source Failure (π0-FAST)", tag: "Gripper control", cls: "is-prefix", src: "static/videos/arena/ms1_prefix.mp4", note: "Original π0-FAST failure on LiftPegUpright-v1." },
-        { name: "Phoenix", tag: "Motion correction", cls: "is-pass", src: "static/videos/arena/ms1_phoenix.mp4", note: "Semantic corrective primitives executed from branch state." },
-        { name: "Recovery-SFT", tag: "Imitation baseline", cls: "is-pass", winner: true, src: "static/videos/arena/ms1_sft.mp4", note: "Fine-tuned recovery policy from identical state." }
+        { name: "Failure Prefix", tag: "Branch state", cls: "is-prefix", src: "static/videos/arena/ms1_prefix.mp4" },
+        { name: "Phoenix", tag: "Motion correction", cls: "is-pass", src: "static/videos/arena/ms1_phoenix.mp4" },
+        { name: "Recovery-SFT", tag: "Imitation baseline", cls: "is-pass", winner: true, src: "static/videos/arena/ms1_sft.mp4" }
       ]
     },
     {
       id: "ms2",
-      label: "ManiSkill · Case B (Phoenix vs. SFT)",
-      summary: "Second matched ManiSkill branch comparing Phoenix and Recovery-SFT side by side.",
+      label: "ManiSkill 2 · Phoenix vs. SFT",
       cols: [
-        { name: "Source Failure", tag: "Branch state", cls: "is-prefix", src: "static/videos/arena/ms2_prefix.mp4", note: "Source policy failure trajectory." },
-        { name: "Phoenix", tag: "Motion correction", cls: "is-fail", src: "static/videos/arena/ms2_phoenix.mp4", note: "Phoenix rollout from the exact same simulator snapshot." },
-        { name: "Recovery-SFT", tag: "Imitation baseline", cls: "is-pass", winner: true, src: "static/videos/arena/ms2_sft.mp4", note: "Recovery-SFT rollout from the same snapshot." }
+        { name: "Failure Prefix", tag: "Branch state", cls: "is-prefix", src: "static/videos/arena/ms2_prefix.mp4" },
+        { name: "Phoenix", tag: "Motion correction", cls: "is-fail", src: "static/videos/arena/ms2_phoenix.mp4" },
+        { name: "Recovery-SFT", tag: "Imitation baseline", cls: "is-pass", winner: true, src: "static/videos/arena/ms2_sft.mp4" }
       ]
     }
   ];
@@ -282,8 +326,8 @@
       <div class="arena-shell">
         <div class="viz-header">
           <div>
-            <h3>Track 2 multi-method side-by-side arena</h3>
-            <p class="viz-sub" data-arena-summary></p>
+            <h3>Side-by-side recovery comparison</h3>
+            <p class="viz-sub">All three panels start from the exact same physical failure state snapshot.</p>
           </div>
           <div class="viz-pill-group" role="tablist" aria-label="Select matched Track 2 comparison case" data-arena-tabs>
             ${ARENA_CASES.map((c, i) => `<button type="button" class="viz-pill ${i === 0 ? "is-active" : ""}" data-arena-idx="${i}">${c.label}</button>`).join("")}
@@ -291,7 +335,7 @@
         </div>
         <div class="arena-grid" data-arena-grid></div>
         <div class="arena-footer">
-          <span>All three panels start from the exact same physical simulator state snapshot at failure onset.</span>
+          <span>Click any pair above to compare recovery paradigms from a shared onset anchor.</span>
           <div class="pc-hud-tools">
             <button type="button" class="pc-tool-btn" data-arena-sync>Sync Restart</button>
             <button type="button" class="pc-tool-btn" data-arena-pause>Pause All</button>
@@ -300,7 +344,6 @@
       </div>
     `;
 
-    const summaryEl = mount.querySelector("[data-arena-summary]");
     const gridEl = mount.querySelector("[data-arena-grid]");
     const syncBtn = mount.querySelector("[data-arena-sync]");
     const pauseBtn = mount.querySelector("[data-arena-pause]");
@@ -309,7 +352,6 @@
     function renderCase(idx) {
       activeIdx = idx;
       const c = ARENA_CASES[idx];
-      summaryEl.textContent = c.summary;
       mount.querySelectorAll("[data-arena-idx]").forEach((b, i) => b.classList.toggle("is-active", i === idx));
 
       gridEl.innerHTML = c.cols.map((col) => `
@@ -319,7 +361,6 @@
             <span class="arena-outcome ${col.cls}">${col.tag}</span>
           </div>
           <video autoplay muted loop playsinline preload="metadata" src="${col.src}" aria-label="${col.name} rollout"></video>
-          <figcaption>${col.note}</figcaption>
         </figure>
       `).join("");
       paused = false;
@@ -371,11 +412,267 @@
     });
   }
 
+  /* =========================================================================
+   * 4. REAL-ROBOT FRANKA SINGLE-FOCUS ROLLOUT SHOWCASE
+   * ========================================================================= */
+  const RR_GROUPS = {
+    single: {
+      label: "Single-arm Franka",
+      meanSummary: "60.0% Astra vs. 28.3% source",
+      tasks: [
+        {
+          id: "press_button",
+          title: "Press matching-color button",
+          capability: "Precise manipulation",
+          src: "static/videos/recovery/ax1_real_corr.mp4?v=1",
+          desc: "Deepens the under-stroked press to click the matching button cleanly.",
+          source: 66.7, sourceRatio: "10/15",
+          astra: 73.3, astraRatio: "11/15",
+          status: "success"
+        },
+        {
+          id: "stack_cups",
+          title: "Stack red cup on blue cup",
+          capability: "Displaced-object handling",
+          src: "static/videos/recovery/ax3_real_corr.mp4?v=1",
+          desc: "Rights the toppled red cup and stacks it cleanly onto the blue cup.",
+          source: 13.3, sourceRatio: "2/15",
+          astra: 66.7, astraRatio: "10/15",
+          status: "success"
+        },
+        {
+          id: "move_puff_plate",
+          title: "Move plate with puff",
+          capability: "High-level reasoning",
+          src: "static/videos/recovery/ax4_real_corr.mp4?v=1",
+          desc: "Retrieves the fallen puff back onto the plate before moving it to the target zone.",
+          source: 0.0, sourceRatio: "0/15",
+          astra: 40.0, astraRatio: "6/15",
+          status: "success"
+        },
+        {
+          id: "pour_juice",
+          title: "Pour juice",
+          capability: "Reorientation · Precise",
+          src: "static/videos/real-robot/single-pour-juice.mp4",
+          desc: "Tilts the misaligned bottle spout to pour smoothly into the glass.",
+          source: 33.3, sourceRatio: "5/15",
+          astra: 60.0, astraRatio: "9/15",
+          status: "success"
+        }
+      ]
+    },
+    dual: {
+      label: "Dual-arm Franka",
+      meanSummary: "26.7% Astra vs. 16.7% source",
+      tasks: [
+        {
+          id: "lift_pot",
+          title: "Lift pot",
+          capability: "Bimanual coordination",
+          src: "static/videos/real-robot/dual-lift-pot.mp4?v=2",
+          desc: "Grips both pot handles sequentially and coordinates a level two-arm lift.",
+          source: 0.0, sourceRatio: "0/15",
+          astra: 86.7, astraRatio: "13/15",
+          status: "success"
+        },
+        {
+          id: "arrange_flowers",
+          title: "Arrange flowers",
+          capability: "Bimanual coordination",
+          src: "static/videos/real-robot/dual-flower-arrangement.mp4?v=2",
+          desc: "Aligns and inserts the flower into the vase, though misread states limit reliability.",
+          source: 33.3, sourceRatio: "5/15",
+          astra: 20.0, astraRatio: "3/15",
+          status: "partial"
+        },
+        {
+          id: "bottle_handoff",
+          title: "Bottle handoff into box",
+          capability: "Bimanual coordination",
+          src: "static/videos/real-robot/dual-bottle-box.mp4?v=2",
+          desc: "Attempts to secure and re-grasp the bottle during handoff, but drops it between grippers.",
+          source: 33.3, sourceRatio: "5/15",
+          astra: 0.0, astraRatio: "0/15",
+          status: "fail"
+        },
+        {
+          id: "bag_tennis_ball",
+          title: "Bag tennis ball",
+          capability: "Timely intervention",
+          src: "static/videos/real-robot/dual-tennis-bag.mp4?v=2",
+          desc: "Moving tennis ball escapes reach in 0.6 s before Astra finishes reasoning and actuation.",
+          source: 0.0, sourceRatio: "0/15",
+          astra: 0.0, astraRatio: "0/15",
+          status: "fail"
+        }
+      ]
+    }
+  };
+
+  function initRealRobotShowcase() {
+    const mount = document.getElementById("rr-showcase-mount");
+    if (!mount) return;
+
+    let activeGroup = "single";
+    let activeTaskIdx = 0;
+
+    mount.innerHTML = `
+      <div class="rr-stage-shell">
+        <div class="rr-stage-topbar">
+          <div class="viz-pill-group" role="tablist" aria-label="Select Franka arm setup" data-rr-group-tabs>
+            <button type="button" class="viz-pill is-active" role="tab" aria-selected="true" data-rr-group="single">Single-arm Franka (4)</button>
+            <button type="button" class="viz-pill" role="tab" aria-selected="false" data-rr-group="dual">Dual-arm Franka (4)</button>
+          </div>
+          <span class="rr-stage-mean" data-rr-mean></span>
+        </div>
+
+        <div class="rr-stage-grid">
+          <div class="rr-stage-left">
+            <div class="rr-stage-media">
+              <video data-rr-video autoplay muted loop playsinline preload="metadata" title="Click to pause / play"></video>
+              <span class="rr-stage-pill" data-rr-pill>Single-arm Franka</span>
+              <button type="button" class="rr-stage-pause" data-rr-pause aria-label="Pause or play video">Pause</button>
+            </div>
+            <div class="rr-task-strip" role="tablist" aria-label="Select Franka task" data-rr-thumbs></div>
+          </div>
+
+          <aside class="rr-stage-meta">
+            <span class="rr-meta-cap" data-rr-cap></span>
+            <h3 class="rr-meta-title" data-rr-title></h3>
+            <p class="rr-meta-desc" data-rr-desc></p>
+
+            <div class="rr-meta-bars">
+              <div class="rr-bar-head">
+                <span>Stage Success Rate</span>
+                <span class="rr-meta-delta" data-rr-delta></span>
+              </div>
+              <div class="rr-bar-row">
+                <span class="rr-bar-lbl">Source π<sub>0.5</sub></span>
+                <div class="rr-bar-track"><i class="is-source" data-rr-src-bar></i></div>
+                <span class="rr-bar-val" data-rr-src-val></span>
+              </div>
+              <div class="rr-bar-row">
+                <span class="rr-bar-lbl is-strong">Astra</span>
+                <div class="rr-bar-track"><i class="is-astra" data-rr-ast-bar></i></div>
+                <span class="rr-bar-val is-strong" data-rr-ast-val></span>
+              </div>
+            </div>
+
+            <div class="rr-meta-foot">Replay-linked physical reset · 15 trials per method</div>
+          </aside>
+        </div>
+      </div>
+    `;
+
+    const video = mount.querySelector("[data-rr-video]");
+    const pill = mount.querySelector("[data-rr-pill]");
+    const pauseBtn = mount.querySelector("[data-rr-pause]");
+    const meanEl = mount.querySelector("[data-rr-mean]");
+    const thumbsEl = mount.querySelector("[data-rr-thumbs]");
+    const capEl = mount.querySelector("[data-rr-cap]");
+    const titleEl = mount.querySelector("[data-rr-title]");
+    const descEl = mount.querySelector("[data-rr-desc]");
+    const deltaEl = mount.querySelector("[data-rr-delta]");
+    const srcBar = mount.querySelector("[data-rr-src-bar]");
+    const srcVal = mount.querySelector("[data-rr-src-val]");
+    const astBar = mount.querySelector("[data-rr-ast-bar]");
+    const astVal = mount.querySelector("[data-rr-ast-val]");
+    const groupBtns = [...mount.querySelectorAll("[data-rr-group]")];
+
+    function renderGroup() {
+      const grp = RR_GROUPS[activeGroup];
+      meanEl.textContent = `Mean Stage SR: ${grp.meanSummary}`;
+      pill.textContent = grp.label;
+      groupBtns.forEach((b) => {
+        const active = b.dataset.rrGroup === activeGroup;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-selected", String(active));
+      });
+
+      thumbsEl.innerHTML = grp.tasks.map((t, i) => `
+        <button type="button" class="rr-task-chip ${i === activeTaskIdx ? "is-active" : ""}" role="tab" aria-selected="${i === activeTaskIdx}" data-rr-tidx="${i}">
+          <span class="rr-chip-title">${t.title}</span>
+          <span class="rr-chip-sr is-${t.status}">${t.astra.toFixed(1)}%</span>
+        </button>
+      `).join("");
+
+      thumbsEl.querySelectorAll("[data-rr-tidx]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeTaskIdx = Number(btn.dataset.rrTidx);
+          renderTask();
+        });
+      });
+
+      renderTask();
+    }
+
+    function renderTask() {
+      const grp = RR_GROUPS[activeGroup];
+      const t = grp.tasks[activeTaskIdx];
+      if (!t) return;
+
+      if (video.getAttribute("src") !== t.src) {
+        video.setAttribute("src", t.src);
+        video.load();
+      }
+      video.play().catch(() => {});
+      video.setAttribute("aria-label", `${grp.label} ${t.title} recovery rollout`);
+      pauseBtn.textContent = "Pause";
+
+      capEl.textContent = t.capability;
+      titleEl.textContent = t.title;
+      descEl.textContent = t.desc;
+
+      const d = t.astra - t.source;
+      const dText = `${d > 0 ? "+" : d < 0 ? "−" : ""}${Math.abs(d).toFixed(1)} pp`;
+      deltaEl.textContent = dText;
+      deltaEl.className = `rr-meta-delta ${d > 0 ? "is-pos" : d < 0 ? "is-neg" : "is-flat"}`;
+
+      srcBar.style.width = `${Math.max(t.source === 0 ? 1.5 : 0, t.source).toFixed(1)}%`;
+      srcVal.textContent = `${t.source.toFixed(1)}% (${t.sourceRatio})`;
+      astBar.style.width = `${Math.max(t.astra === 0 ? 1.5 : 0, t.astra).toFixed(1)}%`;
+      astBar.className = t.astra === 0 ? "is-zero" : "is-astra";
+      astVal.textContent = `${t.astra.toFixed(1)}% (${t.astraRatio})`;
+
+      thumbsEl.querySelectorAll("[data-rr-tidx]").forEach((b, i) => {
+        const active = i === activeTaskIdx;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-selected", String(active));
+      });
+    }
+
+    groupBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (activeGroup === btn.dataset.rrGroup) return;
+        activeGroup = btn.dataset.rrGroup;
+        activeTaskIdx = 0;
+        renderGroup();
+      });
+    });
+
+    const togglePause = () => {
+      if (video.paused) {
+        video.play().catch(() => {});
+        pauseBtn.textContent = "Pause";
+      } else {
+        video.pause();
+        pauseBtn.textContent = "Play";
+      }
+    };
+    pauseBtn.addEventListener("click", togglePause);
+    video.addEventListener("click", togglePause);
+
+    renderGroup();
+  }
+
   function boot() {
     initFail11Gallery();
+    initDataExplorerTabs();
     initVideoVariantWipe();
     initVariantModeTabs();
     initTrack2Arena();
+    initRealRobotShowcase();
   }
 
   if (document.readyState === "loading") {

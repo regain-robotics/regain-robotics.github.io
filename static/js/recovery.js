@@ -87,37 +87,36 @@
 
   // Exact Track 2 paired rollouts (0 -> t* prefix, t* -> * recovery), distinguishing onsetTime vs branchTime on replay-linked Franka demos.
   const YBRANCH_META = {
-    '0:maniskill': { task: 'LiftPegUpright', onsetTime: 1.5, branchTime: 1.5, cue: 'Peg lies flat at t* → regrasps and stands peg upright' },
-    '0:robotwin':  { task: 'place shoe', onsetTime: 51.5, branchTime: 51.5, cue: 'Shoe lands sideways off mat → reorients flat onto blue pad' },
-    '0:robolab':   { task: 'RedDishesInBin', onsetTime: 43.9, branchTime: 43.9, cue: 'Red dishes misaligned outside bin → reorients both into bin' },
-    '0:real':      { task: 'Move plate with puff', onsetTime: 26.3, branchTime: 26.3, speed: '5× / 20×', isReal: true, cue: 'Plate tips off-axis → re-levels plate and moves it to white zone' },
-    '1:maniskill': { task: 'PegInsertionSide', onsetTime: 16.0, branchTime: 16.0, cue: 'Peg misses box opening → fine-aligns and inserts peg into slot' },
-    '1:robotwin':  { task: 'hanging mug', onsetTime: 75.6, branchTime: 75.6, cue: 'Mug misses rack hook → aligns handle precisely onto stand hook' },
-    '1:robolab':   { task: 'FoodPacking1Cans', onsetTime: 22.8, branchTime: 22.8, cue: 'Can placement misses crate → aligns and places can inside crate' },
-    '1:real':      { task: 'Press matching-color button', onsetTime: 16.8, branchTime: 16.8, speed: '3.5× / 20×', isReal: true, cue: 'Press falls short of trigger depth → adjusts stroke to click button' },
-    '2:maniskill': { task: 'PushCube', onsetTime: 4.8, branchTime: 4.8, cue: 'Cube stalls short of target → sweeps across table onto bullseye' },
-    '2:robotwin':  { task: 'open laptop', onsetTime: 85.8, branchTime: 85.8, cue: 'Gripper loses lid edge → swings through full arc to open laptop' },
-    '2:robolab':   { task: 'ClampInRightBin', onsetTime: 15.3, branchTime: 15.3, cue: 'Arm stalls mid-reach → crosses table to drop clamp into bin' },
-    '2:real':      { task: 'Stack red cup on blue cup', onsetTime: 16.7, branchTime: 16.7, speed: '3.5× / 20×', isReal: true, cue: 'Red cup drops short of stack → lifts and stacks onto blue cup' },
-    '3:maniskill': { task: 'PokeCube', onsetTime: 1.6, branchTime: 1.6, cue: 'Block shifts off pose → adapts push trajectory to disturbed cube' },
-    '3:robotwin':  { task: 'place bread basket', onsetTime: 66.1, branchTime: 66.1, cue: 'Loaf slips crooked on rim → recovers disturbed bread into basket' },
-    '3:robolab':   { task: 'MustardInRightBin', onsetTime: 9.7, branchTime: 9.7, cue: 'Mustard bottle knocked aside → regrasps disturbed bottle into bin' },
-    '3:real':      { task: 'Stack red cup on blue cup', onsetTime: 25.4, branchTime: 28.3, speed: '5× / 80×', isReal: true, cue: 'Red cup topples over → recovers toppled cup upright onto blue cup' },
-    '4:maniskill': { task: 'PullCubeTool', onsetTime: 8.0, branchTime: 8.0, cue: 'Hook approaches wrong side → swings L-tool behind cube to pull it' },
-    '4:robotwin':  { task: 'stack blocks three', onsetTime: 59.2, branchTime: 59.2, cue: 'Places blue block first → clears it and stacks red–green–blue' },
-    '4:robolab':   { task: 'ClampInRightBin', onsetTime: 8.3, branchTime: 8.3, cue: 'Grabs wrong tool (red drill) → releases and places black spring clamp' },
-    '4:real':      { task: 'Move plate with puff', onsetTime: 16.3, branchTime: 24.7, speed: '5× / 100×', isReal: true, cue: 'Puff falls off plate → places puff back on plate before moving to zone' },
-    '5:robotwin':  { task: 'lift pot', onsetTime: 27.0, branchTime: 27.0, cue: 'Dual arms slip on pot handles → re-syncs both grippers to lift pot' },
+    '0:maniskill': { task: 'Lift peg upright', onsetTime: 1.5, branchTime: 1.5, cue: 'Peg lies flat at onset → regrasps and stands peg upright' },
+    '0:robotwin':  { task: 'Place shoe', onsetTime: 51.5, branchTime: 51.5, cue: 'Shoe lands sideways off mat → reorients flat onto blue pad' },
+    '0:robolab':   { task: 'Red dishes in bin', onsetTime: 43.9, branchTime: 43.9, cue: 'Red dishes misaligned outside bin → reorients both into bin' },
+    '0:real':      { task: 'Move plate with puff', onsetTime: 26.3, branchTime: 26.3, isReal: true, cue: 'Plate tips off-axis → re-levels plate and moves it to white zone' },
+    '1:maniskill': { task: 'Peg insertion', onsetTime: 16.0, branchTime: 16.0, cue: 'Peg misses box opening → fine-aligns and inserts peg into slot' },
+    '1:robotwin':  { task: 'Hanging mug', onsetTime: 75.6, branchTime: 75.6, cue: 'Mug misses rack hook → aligns handle precisely onto stand hook' },
+    '1:robolab':   { task: 'Pack cans', onsetTime: 22.8, branchTime: 22.8, cue: 'Can placement misses crate → aligns and places can inside crate' },
+    '1:real':      { task: 'Press matching-color button', onsetTime: 16.8, branchTime: 16.8, isReal: true, cue: 'Press falls short of trigger depth → adjusts stroke to click button' },
+    '2:maniskill': { task: 'Push cube', onsetTime: 4.8, branchTime: 4.8, cue: 'Cube stalls short of target → sweeps across table onto bullseye' },
+    '2:robotwin':  { task: 'Open laptop', onsetTime: 85.8, branchTime: 85.8, cue: 'Gripper loses lid edge → swings through full arc to open laptop' },
+    '2:robolab':   { task: 'Clamp in bin', onsetTime: 15.3, branchTime: 15.3, cue: 'Arm stalls mid-reach → crosses table to drop clamp into bin' },
+    '2:real':      { task: 'Stack red cup on blue cup', onsetTime: 16.7, branchTime: 16.7, isReal: true, cue: 'Red cup drops short of stack → lifts and stacks onto blue cup' },
+    '3:maniskill': { task: 'Poke cube', onsetTime: 1.6, branchTime: 1.6, cue: 'Block shifts off pose → adapts push trajectory to disturbed cube' },
+    '3:robotwin':  { task: 'Bread in basket', onsetTime: 66.1, branchTime: 66.1, cue: 'Loaf slips crooked on rim → recovers disturbed bread into basket' },
+    '3:robolab':   { task: 'Mustard in bin', onsetTime: 9.7, branchTime: 9.7, cue: 'Mustard bottle knocked aside → regrasps disturbed bottle into bin' },
+    '3:real':      { task: 'Stack red cup on blue cup', onsetTime: 25.4, branchTime: 28.3, isReal: true, cue: 'Red cup topples over → recovers toppled cup upright onto blue cup' },
+    '4:maniskill': { task: 'Pull cube with tool', onsetTime: 8.0, branchTime: 8.0, cue: 'Hook approaches wrong side → swings L-tool behind cube to pull it' },
+    '4:robotwin':  { task: 'Stack three blocks', onsetTime: 59.2, branchTime: 59.2, cue: 'Places blue block first → clears it and stacks red–green–blue' },
+    '4:robolab':   { task: 'Clamp in bin', onsetTime: 8.3, branchTime: 8.3, cue: 'Grabs wrong tool (red drill) → releases and places black spring clamp' },
+    '4:real':      { task: 'Move plate with puff', onsetTime: 16.3, branchTime: 24.7, isReal: true, cue: 'Puff falls off plate → places puff back on plate before moving to zone' },
+    '5:robotwin':  { task: 'Lift pot', onsetTime: 27.0, branchTime: 27.0, cue: 'Dual arms slip on pot handles → re-syncs both grippers to lift pot' },
     '5:robodojo':  {
       prefixSrc: 'static/videos/recovery/ax5_robodojo_prefix.mp4',
       corrSrc: 'static/videos/recovery/ax5_robodojo_corr.mp4',
-      task: 'match_and_pick_from_conveyor',
+      task: 'Pick from conveyor',
       onsetTime: 13.6,
       branchTime: 13.6,
-      speed: '2× / 1×',
-      cue: 'Right arm misses moving target at t* → bimanual recovery intercepts and grasps item on conveyor'
+      cue: 'Right arm misses moving target → bimanual recovery intercepts and grasps item on conveyor'
     },
-    '6:robotwin':  { task: 'handover block', onsetTime: 22.9, branchTime: 22.9, cue: 'Tall red block tips over → catches and hands over onto blue pad' }
+    '6:robotwin':  { task: 'Handover block', onsetTime: 22.9, branchTime: 22.9, cue: 'Tall red block tips over → catches and hands over onto blue pad' }
   };
 
   const PLATFORM_LABELS = {
@@ -200,7 +199,7 @@
         <circle class="rrw-conduit-pulse-rec" cx="29" cy="37" r="3"/>
         <circle class="rrw-conduit-shock" cx="27" cy="37" r="10"/>
         <circle class="rrw-conduit-core" cx="27" cy="37" r="10.5"/>
-        <text class="rrw-conduit-label" x="27" y="37">s*</text>
+        <text class="rrw-conduit-label" x="27" y="37">→</text>
       </svg>
       <svg class="rrw-conduit-svg is-vertical" viewBox="0 0 74 34" aria-hidden="true">
         <path class="rrw-conduit-rail" d="M 37 0 V 34"/>
@@ -208,7 +207,7 @@
         <path class="rrw-conduit-flow-rec" d="M 37 17 V 34"/>
         <circle class="rrw-conduit-shock" cx="37" cy="17" r="9"/>
         <circle class="rrw-conduit-core" cx="37" cy="17" r="10"/>
-        <text class="rrw-conduit-label" x="37" y="17">s*</text>
+        <text class="rrw-conduit-label" x="37" y="17">↓</text>
       </svg>
     `;
   }
@@ -229,10 +228,10 @@
           <span class="rrw-scrub-fill-pre" data-scrub-pre></span>
           <span class="rrw-scrub-fill-rec" data-scrub-rec></span>
         </div>
-        <span class="rrw-scrub-anchor" title="Branch anchor s* (t*)"></span>
+        <span class="rrw-scrub-anchor" title="Failure onset state"></span>
         <span class="rrw-scrub-thumb" data-scrub-thumb></span>
       </div>
-      <span class="rrw-scrub-time" data-scrub-time>0→t* · 0.0 s</span>
+      <span class="rrw-scrub-time" data-scrub-time>Prefix · 0.0 s</span>
     `;
     stageEl.after(scrubBar);
     scrubTrack = scrubBar.querySelector('.rrw-scrubber-track');
@@ -304,7 +303,7 @@
       const curV = activeRole === 'prefix' ? vPre : vCor;
       const curT = curV && Number.isFinite(curV.currentTime) ? curV.currentTime : 0;
       const curD = activeRole === 'prefix' ? dPre : dCor;
-      const phaseTag = activeRole === 'prefix' ? '0→t*' : 't*→*';
+      const phaseTag = activeRole === 'prefix' ? 'Prefix' : 'Recovery';
       const durText = curD > 0 ? ` / ${curD.toFixed(1)} s` : '';
       scrubTimeEl.textContent = `${phaseTag} · ${curT.toFixed(1)}${durText}`;
     }
@@ -420,15 +419,7 @@
 
   function formatTaskTiming(info) {
     if (!info || !info.task) return '';
-    if (!info.isReal) {
-      const speedSuffix = info.speed ? ` · ${info.speed}` : '';
-      return `${info.task} · t* = ${info.onsetTime.toFixed(1)} s${speedSuffix}`;
-    }
-    const diff = Math.abs(info.branchTime - info.onsetTime);
-    if (diff >= 0.2) {
-      return `${info.task} · onset t* = ${info.onsetTime.toFixed(1)} s · branch t = ${info.branchTime.toFixed(1)} s · ${info.speed}`;
-    }
-    return `${info.task} · onset/branch t* = ${info.onsetTime.toFixed(1)} s · ${info.speed}`;
+    return `${info.task} · onset ${info.onsetTime.toFixed(1)} s`;
   }
 
   function updateCarouselMeta() {
@@ -440,7 +431,7 @@
     if (realNoteEl) {
       realNoteEl.hidden = !info.isReal;
       if (info.isReal) {
-        realNoteEl.textContent = 'Replay-linked physical reset (hand-aligned state)';
+        realNoteEl.textContent = 'Replay-linked physical reset';
       }
     }
     if (carouselStatusEl) {
