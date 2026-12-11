@@ -838,8 +838,6 @@
         if (m.id === 'astra' && col.key === 'timely') {
           td.title = 'Astra Timely: 0.0% physical clock (8/21 = 38.1% paused physics)';
           td.classList.add('is-timely-zero');
-        } else if (m.id === 'failsafe' && col.key === 'timely') {
-          td.title = 'FailSafe Timely: 4.8% (denominator includes 8 technical holds)';
         }
         if (col.axisIndex !== null) {
           td.style.cursor = 'pointer';
@@ -859,7 +857,7 @@
 
     const note = document.createElement('p');
     note.className = 'rrw-heatmap-note';
-    note.textContent = 'Astra timely intervention: 0/21 (0.0%) under physical clock vs. 8/21 (38.1%) when physics pauses during reasoning. FailSafe timely denominator includes 8 technical holds. Click any capability column to sync the rollout stage.';
+    note.textContent = 'Astra timely intervention: 0/21 (0.0%) under physical clock vs. 8/21 (38.1%) when physics pauses during reasoning. The FailSafe denominator includes eight technical holds. Click any capability column to sync the rollout stage.';
 
     heatmapPanel.replaceChildren(wrap, note);
   }
@@ -1092,7 +1090,7 @@
     if (axisNoteEl) {
       axisNoteEl.hidden = selectedAxis !== 6;
       if (selectedAxis === 6) {
-        axisNoteEl.textContent = 'Timely intervention — Astra: 0.0% under physical clock (8/21 = 38.1% when physics pauses during reasoning) vs. Recovery-SFT 14.3%. FailSafe denominator includes 8 technical holds.';
+        axisNoteEl.textContent = 'Timely intervention — Astra: 0.0% under physical clock (8/21 = 38.1% when physics pauses during reasoning) vs. Recovery-SFT 14.3%.';
       }
     }
     if (animateValues && valuesEl && !reducedMotion.matches) {

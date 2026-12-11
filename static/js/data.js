@@ -218,16 +218,15 @@
     },
     {
       id: 'sft', name: 'SFT', displayName: 'Recovery-SFT', colorVar: '--ser-sft',
-      overall: 15.2, ratio: '114/750',
+      overall: 15.2,
       reorient: 16.8, precise: 11.7, large: 15.9, displaced: 12.1, reasoning: 9.3, bimanual: 8.2, timely: 14.3,
       note: 'Recovery-SFT leads on timely intervention (14.3%) under real physical time.'
     },
     {
       id: 'failsafe', name: 'FailSafe', displayName: 'FailSafe', colorVar: '--ser-failsafe',
-      overall: 14.5, ratio: '109/750',
+      overall: 14.5,
       reorient: 17.9, precise: 11.7, large: 9.7, displaced: 19.1, reasoning: 8.5, bimanual: 9.8, timely: 4.8,
-      timelyHolds: 8,
-      note: 'Anchored corrective policy; denominator on timely intervention includes eight technical holds.'
+      note: 'The FailSafe denominator includes eight technical holds.'
     },
     {
       id: 'baseline', name: 'Source cont.', displayName: 'Source cont.', colorVar: '--ser-source',
@@ -284,9 +283,9 @@
 
   const PLATFORMS = [
     { id: 'robotwin', name: 'RoboTwin', tasks: 19, arm: 'S+B', hasVariants: true },
-    { id: 'maniskill', name: 'ManiSkill', tasks: 9, arm: 'S+B', hasVariants: true },
-    { id: 'robolab', name: 'RoboLab', tasks: 5, arm: 'S+B', hasVariants: true },
-    { id: 'robodojo', name: 'RoboDojo', tasks: 5, arm: 'S+B', hasVariants: false }
+    { id: 'maniskill', name: 'ManiSkill', tasks: 9, arm: 'S', hasVariants: true },
+    { id: 'robolab', name: 'RoboLab', tasks: 5, arm: 'S', hasVariants: true },
+    { id: 'robodojo', name: 'RoboDojo', tasks: 5, arm: 'B', hasVariants: false }
   ];
 
   const AUGMENTATIONS = [
@@ -396,6 +395,12 @@
     ]
   };
 
+  function stageRecoveryGainPp(task) {
+    const [sourceSuccesses, sourceTrials] = task.sourceRatio.split('/').map(Number);
+    const [astraSuccesses, astraTrials] = task.astraRatio.split('/').map(Number);
+    return 100 * (astraSuccesses / astraTrials - sourceSuccesses / sourceTrials);
+  }
+
   function deepFreeze(obj) {
     if (!obj || typeof obj !== 'object') return obj;
     Object.freeze(obj);
@@ -404,6 +409,7 @@
   }
 
   window.REGAIN_DATA = deepFreeze({
+    stageRecoveryGainPp,
     TRACK1_META,
     TRACK1_MONITORS,
     TRACK2_CAPABILITIES,

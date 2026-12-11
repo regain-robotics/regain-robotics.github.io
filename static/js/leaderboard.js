@@ -3,6 +3,7 @@
   const DATA = window.REGAIN_DATA;
   if (!DATA) return;
 
+  const neverAlarmTwa = 100 * DATA.TRACK1_META.lambda;
   const TRACK1_DATA = DATA.TRACK1_MONITORS || [];
   const TRACK2_CAPS = DATA.TRACK2_CAPABILITIES || [];
   const TRACK2_DATA = DATA.TRACK2_METHODS || [];
@@ -58,7 +59,7 @@
       rail.setAttribute('aria-hidden', 'true');
       rail.title = `Baseline: ${baseline}% (never-alarm)`;
       const delta = Number(val) - baseline;
-      const pct = Math.min(50, (Math.abs(delta) / 30) * 50);
+      const pct = Math.min(50, (Math.abs(delta) / (delta >= 0 ? maxVal - baseline : baseline)) * 50);
       const bar = document.createElement('i');
       bar.className = delta >= 0 ? 'is-pos' : 'is-neg';
       if (delta >= 0) {
@@ -346,10 +347,11 @@
     controls.append(viewCtrl.el, familyCtrl.el);
     controlsMount.replaceChildren(controls);
 
-    if (!panel.querySelector('.board-protocol')) {
+    if (!panel.querySelector('[data-board-notes]')) {
       const protocol = document.createElement('details');
       protocol.className = 'board-protocol';
-      protocol.innerHTML = `<summary>Evaluation details &amp; footnotes</summary><p>TWA evaluates causal onset alignment (15 s half-width, 0.25 false-alarm weight) across 1,000 clean sequences and 500 background-randomized replays (1,500 total). FS denotes FailSafe; † marks Qwen adaptations. Hover or click any scatter point or table row to inspect crosshairs and cross-highlight.</p>`;
+      protocol.dataset.boardNotes = '';
+      protocol.innerHTML = `<summary>Evaluation details &amp; footnotes</summary><p>Table II pools 1,000 clean sequences and 500 background-randomized replays. TWA gives 25% weight to the true-negative rate and 75% to the timing-weighted failure score (τ = 15 s). A monitor that never alarms scores 25%. FS denotes FailSafe; † marks Qwen adaptations. Hover or click any scatter point or table row to inspect crosshairs and cross-highlight.</p>`;
       panel.append(protocol);
       window.REGAIN_RENDER_MATH?.(protocol);
     }
@@ -555,7 +557,7 @@
           x: pad.l + 10,
           y: pad.t + 16,
           class: 't1-sweet-label'
-        }, 'REAL-TIME SWEET SPOT (< 500 ms · > 65% TWA)')
+        }, '< 500 ms · > 65% TWA')
       );
 
       // Grid lines Y
@@ -783,19 +785,19 @@
         if (view === 'random') {
           tr.append(
             makeCell(fmt(item.clean.twa)),
-            makeScoreCell(item.random.twa, 'diverge', 50, 40, 2),
+            makeScoreCell(item.random.twa, 'diverge', neverAlarmTwa, 100, 2),
             makeDeltaBadgeCell(shiftDelta, 2),
             makeCell(fmt(item.clean.bacc)),
             makeCell(fmt(item.random.bacc))
           );
         } else if (view === 'clean') {
           const baccCell = makeCell(fmt(item.clean.bacc), item.clean.bacc >= 85.5 ? 'cell-best' : '');
-          const sc = makeScoreCell(item.clean.twa, 'diverge', 50, 40, 2);
+          const sc = makeScoreCell(item.clean.twa, 'diverge', neverAlarmTwa, 100, 2);
           if (item.clean.twa >= 74.1) sc.classList.add('cell-best');
           tr.append(baccCell, sc, makeLatencyCell(item.total.lat));
         } else {
           const baccCell = makeCell(fmt(item.total.bacc), item.total.bacc >= 85.3 ? 'cell-best' : '');
-          const sc = makeScoreCell(item.total.twa, 'diverge', 50, 40, 2);
+          const sc = makeScoreCell(item.total.twa, 'diverge', neverAlarmTwa, 100, 2);
           if (item.total.twa >= 71.7) sc.classList.add('cell-best');
           tr.append(
             baccCell,
@@ -850,10 +852,11 @@
     let sortKey = 'overall';
     let sortDir = 'desc';
 
-    if (!panel.querySelector('.board-protocol')) {
+    if (!panel.querySelector('[data-board-notes]')) {
       const protocol = document.createElement('details');
       protocol.className = 'board-protocol';
-      protocol.innerHTML = `<summary>Evaluation details &amp; footnotes</summary><p>Case-level Stage SR (%) across 750 common cases (500 clean + 250 background-randomized) grouped by required recovery capability. Astra's timely-intervention cell uses the physical clock (8/21 = 38.1% when physics pauses during reasoning); FailSafe's denominator includes eight technical holds. Click any numeric column header to sort.</p>`;
+      protocol.dataset.boardNotes = '';
+      protocol.innerHTML = `<summary>Evaluation details &amp; footnotes</summary><p>Figure 4 reports case-level Stage SR (%) across 750 common cases (500 clean + 250 background-randomized) grouped by required recovery capability. Astra's timely-intervention cell uses the physical clock (8/21 = 38.1% when physics pauses during reasoning); FailSafe's denominator includes eight technical holds. Click any numeric column header to sort.</p>`;
       panel.append(protocol);
     }
 
@@ -1015,7 +1018,7 @@
 
         const showRow = () => {
           t2RowEls.forEach(el => el.classList.toggle('is-active', el === g));
-          const extra = row.isTimely ? ' (8/21 paused physics · FailSafe includes 8 holds)' : '';
+          const extra = row.isTimely ? ' (Astra with paused physics: 8/21)' : '';
           readout.innerHTML = `<strong>${row.label} (${row.n})</strong> · Astra <b>${fmt(methodMap.astra[row.key], 1)}%</b> · SFT <b>${fmt(methodMap.sft[row.key], 1)}%</b> · FailSafe <b>${fmt(methodMap.failsafe[row.key], 1)}%</b> · Source cont. <b>${fmt(methodMap.baseline[row.key], 1)}%</b>${extra}`;
         };
         const clearRow = () => {
@@ -1065,7 +1068,7 @@
           '750 common cases (500 clean + 250 background-randomized)',
           [
             ['Overall Stage SR', `${fmt(item.overall, 1)}%`],
-            ['Success / cases', item.ratio],
+            ...(item.ratio ? [['Success / cases', item.ratio]] : []),
             ['Reorientation (n=457)', `${fmt(item.reorient, 1)}%`],
             ['Timely interv. (n=21)', `${fmt(item.timely, 1)}%`]
           ],
@@ -1117,10 +1120,11 @@
     controls.append(platCtrl.el);
     controlsMount.replaceChildren(controls);
 
-    if (!panel.querySelector('.board-protocol')) {
+    if (!panel.querySelector('[data-board-notes]')) {
       const protocol = document.createElement('details');
       protocol.className = 'board-protocol';
-      protocol.innerHTML = `<summary>Evaluation details &amp; footnotes</summary><p>Each system uses its own matched OFF baseline. OFF → ON counts task completions across paired starts; Rescue and Harm count pairs that flip in either direction; Net Gain is the percentage-point difference between Rescue and Harm. Click any bar or column header to inspect.</p>`;
+      protocol.dataset.boardNotes = '';
+      protocol.innerHTML = `<summary>Evaluation details &amp; footnotes</summary><p>Table IV uses a separate matched OFF baseline for each system and environment. OFF → ON counts task completions across paired starts; Rescue and Harm count pairs that flip in either direction; Net Gain is the percentage-point difference between Rescue and Harm. Click any bar or column header to inspect.</p>`;
       panel.append(protocol);
       window.REGAIN_RENDER_MATH?.(protocol);
     }

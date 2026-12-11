@@ -11,7 +11,7 @@
     {
       id: "full",
       label: "Full Overview",
-      caption: "Click any region on the figure to inspect it, or watch the guided walkthrough.",
+      caption: "",
       rect: null,
       color: "#2452d6",
       paths: []
@@ -112,7 +112,7 @@
             <div class="viz-pill-group" role="tablist" aria-label="Overview figure walkthrough steps" data-ov-tabs>
               ${STEPS.map((s, i) => `<button type="button" class="viz-pill ${i === 1 ? "is-active" : ""}" role="tab" aria-selected="${i === 1}" data-ov-step="${i}">${s.label}</button>`).join("")}
             </div>
-            <button type="button" class="ov-play-toggle" data-ov-play aria-pressed="true">Pause</button>
+            <button type="button" class="ov-play-toggle" data-ov-play aria-pressed="true" aria-label="Play or pause">⏸</button>
           </div>
           <p class="ov-fig-caption" data-ov-caption></p>
         </figcaption>
@@ -211,7 +211,7 @@
     tabs.forEach((btn) => {
       btn.addEventListener("click", () => {
         playing = false;
-        playBtn.textContent = "Play";
+        playBtn.textContent = "▶";
         playBtn.setAttribute("aria-pressed", "false");
         renderStep(Number(btn.dataset.ovStep));
       });
@@ -221,7 +221,7 @@
       hit.addEventListener("click", () => {
         const target = Number(hit.dataset.ovHit);
         playing = false;
-        playBtn.textContent = "Play";
+        playBtn.textContent = "▶";
         playBtn.setAttribute("aria-pressed", "false");
         renderStep(stepIdx === target ? 0 : target);
       });
@@ -229,7 +229,7 @@
 
     playBtn.addEventListener("click", () => {
       playing = !playing;
-      playBtn.textContent = playing ? "Pause" : "Play";
+      playBtn.textContent = playing ? "⏸" : "▶";
       playBtn.setAttribute("aria-pressed", String(playing));
     });
 

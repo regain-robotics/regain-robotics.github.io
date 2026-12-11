@@ -143,9 +143,6 @@
           else v.pause();
         });
       });
-      if (key === "pointcloud") {
-        window.dispatchEvent(new Event("resize"));
-      }
     }
 
     tabs.forEach((btn) => {
@@ -319,9 +316,9 @@
         <div class="arena-grid" data-arena-grid></div>
         <div class="arena-footer">
           <span>Click any pair above to compare recovery paradigms from a shared onset anchor.</span>
-          <div class="pc-hud-tools">
-            <button type="button" class="pc-tool-btn" data-arena-sync>Sync Restart</button>
-            <button type="button" class="pc-tool-btn" data-arena-pause>Pause All</button>
+          <div class="arena-tools">
+            <button type="button" class="arena-tool-btn" data-arena-sync>Sync Restart</button>
+            <button type="button" class="arena-tool-btn" data-arena-pause>Pause All</button>
           </div>
         </div>
       </div>
@@ -606,7 +603,7 @@
       titleEl.textContent = t.title;
       descEl.textContent = t.desc;
 
-      const d = t.astra - t.source;
+      const d = window.REGAIN_DATA.stageRecoveryGainPp(t);
       const dText = `${d > 0 ? "+" : d < 0 ? "−" : ""}${Math.abs(d).toFixed(1)} pp`;
       deltaEl.textContent = dText;
       deltaEl.className = `rr-meta-delta ${d > 0 ? "is-pos" : d < 0 ? "is-neg" : "is-flat"}`;

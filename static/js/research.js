@@ -52,7 +52,6 @@
     if ((!legacyMount && !chartSlot && !compMount) || !Array.isArray(DATA.FAILURE_TAXONOMY)) return;
 
     const taxonomy = DATA.FAILURE_TAXONOMY;
-    const platforms = DATA.PLATFORMS || [];
     const augmentations = DATA.AUGMENTATIONS || [];
     const families = DATA.RFM_FAMILIES || [];
     const meta = DATA.CORPUS_META || { totalRecords: 12368, totalTasks: 38, totalSourcePolicies: 9, top4Pct: 80.3, longTailPct: 19.7 };
@@ -205,26 +204,14 @@
       { name: 'X-VLA',        fam: 'VLA', count: 1362, pct: 11.4, color: 'var(--fam-vla)' },
       { name: 'LingBot-VA',   fam: 'WAM', count: 1350, pct: 11.3, color: 'var(--fam-wam)' },
       { name: 'H-RDT',        fam: 'RDT', count: 726,  pct: 6.1,  color: 'var(--fam-rdt)' },
-      { name: 'Cosmos3-Edge', fam: 'WAM', count: 342,  pct: 2.9,  color: 'var(--fam-wam)' },
-      { name: 'RoboDojo (+OpenWAM)', fam: 'Mix', count: 368, pct: 3.0, color: 'var(--sig-pre)' }
+      { name: 'Cosmos3-Edge', fam: 'WAM', count: 342,  pct: 2.9,  color: 'var(--fam-wam)' }
     ];
 
-    const variantStats = [
-      { name: 'Background', count: 6000, pct: 48.5, color: 'var(--ser-astra)' },
-      { name: 'Original',   count: 3368, pct: 27.2, color: 'var(--ink)' },
-      { name: 'Combined',   count: 2000, pct: 16.2, color: 'var(--sig-rec)' },
-      { name: 'Embodiment', count: 1000, pct: 8.1,  color: 'var(--sig-anchor)' }
-    ];
-
-    const capStats = [
-      { name: 'Reorientation', count: 457 },
-      { name: 'Large-range',   count: 207 },
-      { name: 'Displaced obj', count: 157 },
-      { name: 'Precision',     count: 128 },
-      { name: 'Reasoning',     count: 118 },
-      { name: 'Bimanual',      count: 61 },
-      { name: 'Timely',        count: 21 }
-    ];
+    const variantStats = augmentations.map(v => ({
+      ...v, name: v.label, color: 'var(--accent)'
+    }));
+    const capStats = [...DATA.TRACK2_CAPABILITIES].sort((a, b) => b.n - a.n)
+      .map(c => ({ name: c.label, count: c.n }));
 
     function buildBarList(items, maxVal, opts = {}) {
       const ul = el('ul', { className: 'stat-bars' });
@@ -261,14 +248,19 @@
       buildBarList(variantStats, 6000)
     );
 
-    // Col 2: Individual Source Policies (9 models)
+    // Appendix Table A.13 covers the original three-platform inventory.
     const col2 = el('div', { className: 'fig2-subblock' });
     const pHead = el('div', { className: 'stat-head-row' });
     pHead.append(
-      el('h4', {}, 'By Source RFM (9 Models)'),
-      el('span', { className: 'stat-fam-legend' }, 'VLA 50.2% · WAM 27.0% · RDT 22.9%')
+      el('h4', {}, 'By Source Policy (12,000)'),
+      el('span', { className: 'stat-fam-legend' }, 'ManiSkill, RoboTwin and RoboLab · Table A.13')
     );
-    col2.append(pHead, buildBarList(policyStats, 2583));
+    col2.append(
+      pHead, buildBarList(policyStats, 2583),
+      el('h4', { className: 'stat-subhead' }, 'By Model Family (12,368)'),
+      el('span', { className: 'stat-fam-legend' }, '9 source policies across 4 simulators, including OpenWAM on RoboDojo'),
+      buildBarList(families.map(f => ({ ...f, name: f.label, color: `var(${f.colorVar})` })), 6207)
+    );
 
     // Col 3: Recovery Capabilities (750-case cohort)
     const col3 = el('div', { className: 'fig2-subblock' });
@@ -1421,74 +1413,38 @@
   // --- 6. Real-Robot Evaluation: Dark Carbon Obsidian Fig. 6 Radar + Cross-Linked 8-Task Matrix ---
   function mountRealRobotCharts() {
     const rr = DATA.REAL_ROBOT_TASKS;
-    const astraSim = (DATA.TRACK2_METHODS || []).find(m => m.id === 'astra');
     if (!rr) return;
 
     const radarMount = document.getElementById('rr-fig6-radar-mount');
     const matrixMount = document.getElementById('rr-matrix-mount');
 
-    const taskAxisMap = {
-      pour_juice: 0,
-      press_button: 1,
-      stack_cups: 2,
-      move_puff_plate: 3,
-      bottle_handoff: 4,
-      arrange_flowers: 4,
-      lift_pot: 4,
-      bag_tennis_ball: 5
+    // Figure 6 uses task-averaged capability groups. Table V reports whole tasks.
+    const axes = [
+      { label: 'Reorientation', sim: 34.7, real: 50.0 },
+      { label: 'Precise', sim: 31.2, real: 42.222 },
+      { label: 'Large-range', sim: 22.5, real: 40.0 },
+      { label: 'Displaced', sim: 23.8, real: 32.5 },
+      { label: 'Reasoning', sim: 23.1, real: 40.0 },
+      { label: 'Bimanual', sim: 17.6, real: 35.556 },
+      { label: 'Timely', sim: 0.0, real: 0.0 }
+    ];
+    // Overlapping condition labels from Table D.2, with the representative axis first.
+    const taskAxes = {
+      pour_juice: [0, 1], press_button: [1], stack_cups: [3, 0, 1],
+      move_puff_plate: [4, 0, 1, 2, 3], bottle_handoff: [5, 1, 3],
+      arrange_flowers: [5, 0, 1, 3], lift_pot: [5], bag_tennis_ball: [6]
     };
 
     let highlightAxis = () => {};
     let linkMatrixAxis = () => {};
 
-    if (radarMount && astraSim) {
-      const bimanualTasks = rr.dualArm.filter(t => t.capability === 'Bimanual coordination');
-      const bimanualMean = bimanualTasks.reduce((s, t) => s + t.astra, 0) / Math.max(1, bimanualTasks.length);
-      const axes = [
-        {
-          label: 'Reorientation',
-          sim: astraSim.reorient,
-          real: rr.singleArm[0].astra,
-          taskNote: `${rr.singleArm[0].task}: ${rr.singleArm[0].astra.toFixed(1)}% (${rr.singleArm[0].astraRatio})`
-        },
-        {
-          label: 'Precise',
-          sim: astraSim.precise,
-          real: rr.singleArm[1].astra,
-          taskNote: `${rr.singleArm[1].task}: ${rr.singleArm[1].astra.toFixed(1)}% (${rr.singleArm[1].astraRatio})`
-        },
-        {
-          label: 'Displaced',
-          sim: astraSim.displaced,
-          real: rr.singleArm[2].astra,
-          taskNote: `${rr.singleArm[2].task}: ${rr.singleArm[2].astra.toFixed(1)}% (${rr.singleArm[2].astraRatio})`
-        },
-        {
-          label: 'Reasoning',
-          sim: astraSim.reasoning,
-          real: rr.singleArm[3].astra,
-          taskNote: `${rr.singleArm[3].task}: ${rr.singleArm[3].astra.toFixed(1)}% (${rr.singleArm[3].astraRatio})`
-        },
-        {
-          label: 'Bimanual',
-          sim: astraSim.bimanual,
-          real: bimanualMean,
-          taskNote: `3 dual-arm tasks mean ${bimanualMean.toFixed(1)}% (0.0% / 20.0% / 86.7%)`
-        },
-        {
-          label: 'Timely',
-          sim: astraSim.timely,
-          real: rr.dualArm[3].astra,
-          taskNote: `${rr.dualArm[3].task}: ${rr.dualArm[3].astra.toFixed(1)}% (${rr.dualArm[3].astraRatio})`
-        }
-      ];
-
+    if (radarMount) {
       const wrap = el('div', { className: 'rr-fig6' });
       const head = el('div', { className: 'rr-fig6-head' });
       head.append(
         el('div', {}, [
           el('h3', {}, 'Sim-vs-real Astra capability profile'),
-          el('span', { className: 'rr-fig6-sub' }, 'Sim 0–40% vs. Franka 0–80%')
+          el('span', { className: 'rr-fig6-sub' }, 'Fig. 6 · Stage recovery (%)')
         ].reduce((f, c) => (f.appendChild(c), f), document.createDocumentFragment()))
       );
 
@@ -1505,8 +1461,8 @@
       const sectorWedge = svgEl('polygon', { class: 'rr-fig6-sector', points: `${cx},${cy}` });
       svg.appendChild(sectorWedge);
 
-      // Rings (25%, 50%, 75%, 100%)
-      [0.25, 0.5, 0.75, 1.0].forEach(frac => {
+      // Figure 6 uses a common 0–60% scale.
+      [1 / 3, 2 / 3, 1].forEach(frac => {
         const ringPts = axes.map((_, i) => ptAt(i, frac).map(v => v.toFixed(1)).join(',')).join(' ');
         svg.appendChild(svgEl('polygon', {
           points: ringPts, fill: 'none',
@@ -1514,8 +1470,8 @@
           'stroke-width': frac === 1 ? '1.2' : '1'
         }));
       });
-      svg.appendChild(svgEl('text', { x: cx + 4, y: cy - R * 0.5 - 2, class: 'twa-svg-tick' }, '20% / 40%'));
-      svg.appendChild(svgEl('text', { x: cx + 4, y: cy - R - 2, class: 'twa-svg-tick' }, '40% / 80%'));
+      svg.appendChild(svgEl('text', { x: cx + 4, y: cy - R / 3 - 2, class: 'twa-svg-tick' }, '20%'));
+      svg.appendChild(svgEl('text', { x: cx + 4, y: cy - R - 2, class: 'twa-svg-tick' }, '60%'));
 
       const spokeEls = [];
       const lblEls = [];
@@ -1539,14 +1495,14 @@
         lblEls.push(lbl);
       });
 
-      // Sim polygon (0-40% scale, Luminous Teal dashed)
-      const simPts = axes.map((ax, i) => ptAt(i, Math.min(1, ax.sim / 40)).map(v => v.toFixed(1)).join(',')).join(' ');
+      // Sim polygon (0–60% scale, Luminous Teal dashed)
+      const simPts = axes.map((ax, i) => ptAt(i, Math.min(1, ax.sim / 60)).map(v => v.toFixed(1)).join(',')).join(' ');
       svg.appendChild(svgEl('polygon', {
         points: simPts, fill: 'rgba(42, 212, 170, 0.13)', stroke: 'var(--sig-rec-dark, #2ad4aa)', 'stroke-width': '2', 'stroke-dasharray': '5 3'
       }));
 
-      // Physical polygon (0-80% scale, Luminous Cobalt solid)
-      const physPts = axes.map((ax, i) => ptAt(i, Math.min(1, ax.real / 80)).map(v => v.toFixed(1)).join(',')).join(' ');
+      // Physical polygon (0–60% scale, Luminous Cobalt solid)
+      const physPts = axes.map((ax, i) => ptAt(i, Math.min(1, ax.real / 60)).map(v => v.toFixed(1)).join(',')).join(' ');
       svg.appendChild(svgEl('polygon', {
         points: physPts, fill: 'rgba(93, 139, 255, 0.18)', stroke: 'var(--accent-dark, #5d8bff)', 'stroke-width': '2.4'
       }));
@@ -1561,8 +1517,8 @@
       const sDots = [];
 
       axes.forEach((ax, i) => {
-        const [sx, sy] = ptAt(i, Math.min(1, ax.sim / 40));
-        const [rx, ry] = ptAt(i, Math.min(1, ax.real / 80));
+        const [sx, sy] = ptAt(i, Math.min(1, ax.sim / 60));
+        const [rx, ry] = ptAt(i, Math.min(1, ax.real / 60));
         const sDot = svgEl('circle', { cx: sx.toFixed(1), cy: sy.toFixed(1), r: '3.5', fill: 'var(--sig-rec-dark, #2ad4aa)' });
         const rDot = svgEl('circle', {
           cx: rx.toFixed(1), cy: ry.toFixed(1), r: '4.5',
@@ -1613,18 +1569,18 @@
 
         const suffix = taskObj
           ? `${taskObj.task}: ${taskObj.astra.toFixed(1)}% (${taskObj.astraRatio})`
-          : ax.taskNote;
+          : '';
         detail.innerHTML = '';
         detail.append(
           el('strong', {}, ax.label),
-          el('span', {}, `Sim Astra: ${ax.sim.toFixed(1)}% · Physical Franka: ${ax.real.toFixed(1)}% (${suffix})`)
+          el('span', {}, `Sim Astra: ${ax.sim.toFixed(1)}% · Physical Franka: ${ax.real.toFixed(1)}%${suffix ? ` · Task: ${suffix}` : ''}`)
         );
       };
 
       const legend = el('div', { className: 'rr-fig6-legend' });
       legend.append(
-        el('span', { className: 'qa2-leg' }, [el('i', { className: 'is-sim-swatch' }), document.createTextNode('Simulation Track 2 (0–40%)')].reduce((f, c) => (f.appendChild(c), f), document.createDocumentFragment())),
-        el('span', { className: 'qa2-leg' }, [el('i', { style: 'background:var(--accent-dark, #5d8bff)' }), document.createTextNode('Physical Franka (0–80%)')].reduce((f, c) => (f.appendChild(c), f), document.createDocumentFragment()))
+        el('span', { className: 'qa2-leg' }, [el('i', { className: 'is-sim-swatch' }), document.createTextNode('Simulation')].reduce((f, c) => (f.appendChild(c), f), document.createDocumentFragment())),
+        el('span', { className: 'qa2-leg' }, [el('i', { style: 'background:var(--accent-dark, #5d8bff)' }), document.createTextNode('Physical Franka')].reduce((f, c) => (f.appendChild(c), f), document.createDocumentFragment()))
       );
 
       if ('IntersectionObserver' in window) {
@@ -1635,7 +1591,7 @@
         fig6Obs.observe(wrap);
       }
 
-      highlightAxis(0, rr.singleArm[0]);
+      highlightAxis(0);
       wrap.append(head, svg, legend, detail);
       radarMount.innerHTML = '';
       radarMount.appendChild(wrap);
@@ -1656,9 +1612,9 @@
 
       const matrixRows = [];
       linkMatrixAxis = axisIdx => {
-        matrixRows.forEach(({ row, axis }) => {
+        matrixRows.forEach(({ row, axesForTask }) => {
           row.classList.remove('is-active');
-          row.classList.toggle('is-linked', axis === axisIdx);
+          row.classList.toggle('is-linked', axesForTask.includes(axisIdx));
         });
       };
 
@@ -1672,8 +1628,8 @@
         grp.appendChild(gHead);
 
         tasks.forEach(t => {
-          const delta = t.astra - t.source;
-          const axisIdx = taskAxisMap[t.id] ?? 0;
+          const delta = DATA.stageRecoveryGainPp(t);
+          const axesForTask = taskAxes[t.id];
           const row = el('div', {
             className: 'rr-matrix-row',
             tabindex: '0',
@@ -1708,7 +1664,7 @@
               item.row.classList.remove('is-linked');
               item.row.classList.toggle('is-active', item.row === row);
             });
-            highlightAxis(axisIdx, t);
+            highlightAxis(axesForTask[0], t);
           };
 
           row.addEventListener('mouseenter', activateRow);
@@ -1720,7 +1676,7 @@
 
           row.append(info, bars, deltaEl);
           grp.appendChild(row);
-          matrixRows.push({ row, axis: axisIdx });
+          matrixRows.push({ row, axesForTask });
         });
         return grp;
       };
