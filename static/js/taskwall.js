@@ -86,74 +86,135 @@
             <span class="tw-legend-item is-${p.id}"><i></i><strong>${p.label}</strong> ${p.count}</span>
           `).join('')}
         </div>
+        <div class="tw-tabs" role="group" aria-label="Filter tasks by platform">
+          ${PLATFORMS.map(p => `
+            <button type="button" class="tw-tab" data-tw-platform="${p.id}" aria-controls="task-grid">
+              ${p.label} <span>${p.count}</span>
+            </button>
+          `).join('')}
+        </div>
       </div>
-      <div class="tw-grid" data-tw-grid></div>
+      <div class="tw-grid" id="task-grid" data-tw-grid></div>
+      <button type="button" class="tw-expand-btn" aria-controls="task-grid" hidden></button>
     </div>
   `;
 
   const gridEl = mount.querySelector('[data-tw-grid]');
+  const filters = [...mount.querySelectorAll('[data-tw-platform]')];
+  const expand = mount.querySelector('.tw-expand-btn');
+  const compact = matchMedia('(max-width: 960px)');
+  let platform = 'all';
+  let expanded = false;
+  let stopPreview;
+  const previews = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting && target.getAttribute('aria-pressed') === 'true') stopPreview?.();
+    }
+  }) : null;
 
-  function attachHoverVideo(card, videoSrc) {
+  function attachHoverVideo(card, task) {
     const media = card.querySelector('.tw-media');
     let vid = null;
-    let playing = false;
+    card.tabIndex = 0;
+    card.setAttribute('role', 'button');
+    card.setAttribute('aria-label', `${task.name} · ${PLATFORM_LABEL[task.p]} · ${task.arm}-arm rollout`);
+    card.setAttribute('aria-pressed', 'false');
 
     function start() {
-      if (playing) return;
-      playing = true;
-      card.classList.add('is-playing');
+      if (stopPreview === stop) return;
+      stopPreview?.();
+      stopPreview = stop;
+      card.setAttribute('aria-pressed', 'true');
+      previews?.observe(card);
       if (!vid) {
         vid = document.createElement('video');
         vid.className = 'tw-video';
-        vid.src = videoSrc;
+        vid.src = task.video;
         vid.muted = true;
         vid.loop = true;
         vid.playsInline = true;
-        vid.preload = 'auto';
+        vid.addEventListener('playing', () => {
+          if (stopPreview === stop) card.classList.add('is-playing');
+        });
         media.appendChild(vid);
       }
-      vid.play().catch(() => {});
+      vid.play().catch(stop);
     }
 
     function stop() {
-      if (!playing) return;
-      playing = false;
+      if (stopPreview !== stop) return;
+      stopPreview = null;
+      previews?.unobserve(card);
+      card.setAttribute('aria-pressed', 'false');
       card.classList.remove('is-playing');
-      if (vid) vid.pause();
+      vid?.pause();
     }
 
-    card.addEventListener('mouseenter', start);
-    card.addEventListener('mouseleave', stop);
-    card.addEventListener('click', () => {
-      if (playing) stop();
-      else start();
+    // A touch can synthesize mouseenter just before click. Only hover with a mouse.
+    card.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') start(); });
+    card.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') stop(); });
+    card.addEventListener('click', () => stopPreview === stop ? stop() : start());
+    card.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        card.click();
+      }
     });
   }
+
+  const cards = new Map(TASKS.map(task => {
+    const card = document.createElement('figure');
+    card.className = 'tw-card' + (task.video ? ' has-video' : '');
+    card.innerHTML = `
+      <div class="tw-media">
+        <img src="static/images/tasks/${task.img}" alt="${task.name} (${PLATFORM_LABEL[task.p]})" loading="lazy" width="480" height="300">
+        ${task.video ? '<span class="tw-play" aria-hidden="true">▶</span>' : ''}
+        <span class="tw-plat-badge is-${task.p}">${PLATFORM_LABEL[task.p]}</span>
+      </div>
+      <figcaption class="tw-cap">
+        <strong>${task.name}</strong>
+        <span>${task.arm}-arm</span>
+      </figcaption>
+    `;
+    if (task.video) attachHoverVideo(card, task);
+    return [task, card];
+  }));
+
+  // Keep all platforms represented before expanding the phone gallery.
+  const samples = PLATFORMS.slice(1).flatMap(({ id }) =>
+    TASKS.filter(t => t.p === id && t.featured).slice(0, id === 'real' ? 2 : 1)
+  );
+  const allTasks = samples.concat(TASKS.filter(t => !samples.includes(t)));
 
   function render() {
-    gridEl.innerHTML = '';
-    const frag = document.createDocumentFragment();
-
-    TASKS.forEach((task) => {
-      const card = document.createElement('figure');
-      card.className = 'tw-card' + (task.video ? ' has-video' : '');
-      card.innerHTML = `
-        <div class="tw-media">
-          <img src="static/images/tasks/${task.img}" alt="${task.name} (${PLATFORM_LABEL[task.p]})" loading="lazy" width="480" height="300">
-          ${task.video ? '<span class="tw-play" aria-label="Hover or click to play rollout">▶</span>' : ''}
-          <span class="tw-plat-badge is-${task.p}">${PLATFORM_LABEL[task.p]}</span>
-        </div>
-        <figcaption class="tw-cap">
-          <strong>${task.name}</strong>
-          <span>${task.arm}-arm</span>
-        </figcaption>
-      `;
-      if (task.video) attachHoverVideo(card, task.video);
-      frag.appendChild(card);
+    stopPreview?.();
+    let visible = TASKS;
+    if (compact.matches) {
+      visible = expanded ? allTasks : samples;
+      if (platform !== 'all') visible = TASKS.filter(t => t.p === platform);
+    }
+    gridEl.replaceChildren(...visible.map(task => cards.get(task)));
+    filters.forEach(btn => {
+      const active = btn.dataset.twPlatform === platform;
+      btn.setAttribute('aria-pressed', String(active));
+      btn.classList.toggle('is-active', active);
     });
-
-    gridEl.appendChild(frag);
+    expand.hidden = !compact.matches || platform !== 'all';
+    expand.setAttribute('aria-expanded', String(expanded));
+    expand.textContent = expanded ? 'Show fewer tasks' : `Show all ${TASKS.length} tasks`;
   }
 
+  filters.forEach(btn => btn.addEventListener('click', () => {
+    platform = btn.dataset.twPlatform;
+    expanded = false;
+    render();
+  }));
+  expand.addEventListener('click', () => {
+    expanded = !expanded;
+    render();
+    if (!expanded) mount.scrollIntoView({ block: 'start', behavior: 'instant' });
+  });
+  compact.addEventListener('change', render);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stopPreview?.(); });
   render();
 })();

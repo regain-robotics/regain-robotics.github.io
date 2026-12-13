@@ -20,7 +20,7 @@
   --rrw-border-strong: var(--theater-line-strong, rgba(17, 19, 24, 0.20));
   --rrw-grid: rgba(17, 19, 24, 0.10);
   --rrw-grid-strong: rgba(17, 19, 24, 0.22);
-  --rrw-active-spoke: rgba(36, 82, 214, 0.65);
+  --rrw-active-spoke: rgba(36, 82, 214, 0.45);
   --rrw-point-outline: #ffffff;
   --rrw-tick: rgba(17, 19, 24, 0.56);
   --rrw-tick-outline: #ffffff;
@@ -259,26 +259,9 @@
 }
 
 .rrw-sweep-arm {
+  fill: var(--accent-soft);
   transform-origin: 0 0;
   transition: transform .52s cubic-bezier(.22, 1, .36, 1);
-  will-change: transform;
-}
-
-.rrw-sweep-sector {
-  fill: rgba(93, 139, 255, 0.14);
-}
-
-.rrw-sweep-spoke {
-  stroke: var(--rrw-blue);
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  opacity: .9;
-}
-
-.rrw-sweep-tip {
-  fill: #ffffff;
-  stroke: var(--rrw-blue);
-  stroke-width: 2;
 }
 
 .rrw-profile-glow {
@@ -295,7 +278,6 @@
   stroke: var(--rrw-series);
   stroke-width: 2.1;
   stroke-linejoin: round;
-  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--rrw-series) 45%, transparent));
   transition: opacity .22s ease;
 }
 
@@ -353,8 +335,9 @@
   color: var(--rrw-body);
   font-family: var(--font-sans, "Inter", sans-serif);
   font-size: 11.5px;
+  font-weight: 500;
   line-height: 1.25;
-  transition: transform .28s cubic-bezier(.22, 1, .36, 1), background-color .22s ease, border-color .22s ease, color .22s ease, box-shadow .28s ease;
+  transition: background-color .22s ease, border-color .22s ease, color .22s ease, box-shadow .28s ease;
 }
 
 .rrw-axis-labels button:hover {
@@ -366,9 +349,7 @@
   color: var(--rrw-axis-text);
   background: var(--rrw-axis-background);
   border-color: var(--rrw-axis-border);
-  font-weight: 600;
-  transform: translate(-50%, -50%) scale(1.045);
-  box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.72);
+  box-shadow: var(--shadow-sm);
 }
 
 /* 7x7 Luminance Matrix (#rrw-heatmap-panel) */
@@ -744,6 +725,8 @@
 }
 
 .rrw-play-btn {
+  min-width: 32px;
+  justify-content: center;
   color: var(--rrw-ink);
   border-color: var(--rrw-border-strong);
   background: var(--rrw-elev);
@@ -1295,16 +1278,31 @@
   .rrw-play-btn {
     min-height: 44px;
   }
+  .rrw-play-btn { min-width: 44px; }
 }
 
-@media (max-width: 390px) {
-  .rrw-chart { padding-inline: 10px; }
-  .rrw-axis-labels button { font-size: 10.5px; }
-  .rrw-yhead-top { flex-direction: column; align-items: stretch; }
-  .rrw-head-actions { justify-content: flex-end; }
+@media (max-width: 480px) {
+  #recovery { padding-inline: 14px; }
+  .insight-card .rrw-chart {
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .rrw-panel-heading h3 { font-size: 16px; }
+  .rrw-methods button,
+  .rrw-fixed { padding-inline: 6px; font-size: 11px; }
+  .rrw-radar {
+    margin-inline: -10px;
+    width: calc(100% + 20px);
+    height: clamp(234px, 70vw, 280px);
+  }
+  .rrw-axis-labels button { padding-inline: 4px; font-size: 10.5px; }
+  .rrw-values strong { flex-basis: 100%; text-align: center; }
+  .rrw-platforms { width: 100%; }
+  .rrw-platforms button { flex: 1 0 40%; }
 }
 
-@media (pointer: coarse) {
+@media (pointer: coarse), (max-width: 700px) {
   .rrw-axis-labels button,
   .rrw-methods button,
   .rrw-view-toggle button,

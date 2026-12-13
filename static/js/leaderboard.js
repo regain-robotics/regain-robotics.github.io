@@ -10,6 +10,7 @@
   const TRACK3_DATA = DATA.TRACK3_RESCUE || [];
 
   const SVG_NS = 'http://www.w3.org/2000/svg';
+  const compactCharts = matchMedia('(max-width: 700px)');
   const fmt = (val, digits = 2) => (val === null || val === undefined ? '—' : Number(val).toFixed(digits));
   const fmtSigned = (val, digits = 2) => {
     if (val === null || val === undefined) return '—';
@@ -514,9 +515,10 @@
       const svgWrap = document.createElement('div');
       svgWrap.className = 'lb-svg-wrap';
 
-      const W = 760;
+      const compact = compactCharts.matches;
+      const W = compact ? 340 : 760;
       const H = 300;
-      const pad = { l: 54, r: 24, t: 20, b: 44 };
+      const pad = { l: 54, r: 24, t: compact ? 32 : 20, b: 44 };
       const plotW = W - pad.l - pad.r;
       const plotH = H - pad.t - pad.b;
 
@@ -537,7 +539,7 @@
       const svg = svgEl('svg', {
         class: 'lb-scatter-svg',
         viewBox: `0 0 ${W} ${H}`,
-        role: 'img',
+        role: 'group',
         'aria-label': `Scatter plot of query latency in log milliseconds versus ${regimeLabel} TWA percentage across monitors`
       });
 
@@ -554,8 +556,8 @@
           rx: 4
         }),
         svgEl('text', {
-          x: pad.l + 10,
-          y: pad.t + 16,
+          x: pad.l + (compact ? 0 : 10),
+          y: compact ? 16 : pad.t + 16,
           class: 't1-sweet-label'
         }, '< 500 ms · > 65% TWA')
       );
@@ -666,7 +668,7 @@
         g.append(hit, glyph);
 
         const cInfo = callouts[item.name];
-        if (cInfo) {
+        if (cInfo && !compact) {
           g.append(svgEl('text', {
             x: cx + cInfo.dx,
             y: cy + cInfo.dy,
@@ -684,7 +686,20 @@
         g.addEventListener('focus', activate);
         g.addEventListener('mouseleave', clear);
         g.addEventListener('blur', clear);
-        g.addEventListener('click', () => {
+        g.addEventListener('click', event => {
+          // Touch targets can intersect in dense clusters. Pick the closest datum
+          // and keep the chart in view while the reader compares points.
+          if (compact) {
+            if (!event.detail) return activate();
+            const tap = new DOMPoint(event.clientX, event.clientY).matrixTransform(svg.getScreenCTM().inverse());
+            let closest = item.name, distance = Infinity;
+            pointCoords.forEach(({ cx, cy }, name) => {
+              const d = Math.hypot(tap.x - cx, tap.y - cy);
+              if (d < distance) { closest = name; distance = d; }
+            });
+            setLinkedMonitor(closest);
+            return;
+          }
           setLinkedMonitor(item.name);
           const ref = rowRefs.get(item.name);
           if (ref) {
@@ -727,6 +742,7 @@
       const view = viewCtrl.value;
       const family = familyCtrl.value;
       let rows = TRACK1_DATA.filter(item => family === 'all' || item.family === family);
+      if (!rows.some(item => item.name === activeMonitor)) activeMonitor = null;
 
       const colsByView = {
         random: [
@@ -775,7 +791,9 @@
           const th = document.createElement('th');
           th.colSpan = colSpan;
           th.scope = 'rowgroup';
-          th.textContent = item.group;
+          const familyLabel = document.createElement('span');
+          familyLabel.textContent = item.group;
+          th.append(familyLabel);
           groupRow.append(th);
           tbody.append(groupRow);
         }
@@ -833,6 +851,11 @@
       if (activeMonitor) setLinkedMonitor(activeMonitor);
     }
 
+    compactCharts.addEventListener('change', () => {
+      const visible = TRACK1_DATA.filter(item => rowRefs.has(item.name));
+      renderScatter(visible, viewCtrl.value);
+      if (activeMonitor) setLinkedMonitor(activeMonitor);
+    });
     render();
   }
 
@@ -904,9 +927,10 @@
         ...TRACK2_CAPS.map(c => ({ key: c.key, label: c.shortLabel, n: c.n, isTimely: c.key === 'timely' }))
       ];
 
-      const W = 760;
-      const rowH = 28;
-      const pad = { l: 132, r: 164, t: 24, b: 30 };
+      const compact = compactCharts.matches;
+      const W = compact ? 340 : 760;
+      const rowH = compact ? 48 : 28;
+      const pad = { l: compact ? 92 : 132, r: compact ? 54 : 164, t: 24, b: 30 };
       const H = pad.t + pad.b + rowsMeta.length * rowH;
       const plotW = W - pad.l - pad.r;
       const maxVal = 40;
@@ -915,7 +939,7 @@
       const svg = svgEl('svg', {
         class: 'lb-dumbbell-svg',
         viewBox: `0 0 ${W} ${H}`,
-        role: 'img',
+        role: 'group',
         'aria-label': 'Dumbbell comparison of Astra, SFT, FailSafe, and Source continuation across overall and seven recovery capabilities'
       });
 
@@ -967,11 +991,12 @@
         }));
 
         g.append(svgEl('text', {
-          x: pad.l - 12,
-          y: y + 4,
-          'text-anchor': 'end',
+          x: compact ? 8 : pad.l - 12,
+          y: y + (compact ? -2 : 4),
+          'text-anchor': compact ? 'start' : 'end',
           class: `t2-row-label${row.isOverall ? ' is-overall' : row.isTimely ? ' is-timely' : ''}`
-        }, `${row.label} (${row.n})`));
+        }, compact ? row.label : `${row.label} (${row.n})`));
+        if (compact) g.append(svgEl('text', { x: 8, y: y + 13, class: 'lb-axis-tick' }, `n=${row.n}`));
 
         const vals = compareIds.map(id => ({ id, val: methodMap[id][row.key] }));
         const minV = Math.min(...vals.map(v => v.val));
@@ -1011,7 +1036,7 @@
         // Right-side peak value label
         const peakVal = row.isTimely ? methodMap.sft[row.key] : methodMap.astra[row.key];
         g.append(svgEl('text', {
-          x: W - pad.r + 12,
+          x: W - pad.r + (compact ? 10 : 12),
           y: y + 4,
           class: `t2-val-label${row.isTimely ? ' is-timely' : ''}`
         }, `${fmt(peakVal, 1)}%`));
@@ -1027,6 +1052,10 @@
         };
         g.addEventListener('mouseenter', showRow);
         g.addEventListener('focus', showRow);
+        g.addEventListener('click', showRow);
+        g.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showRow(); }
+        });
         g.addEventListener('mouseleave', clearRow);
         g.addEventListener('blur', clearRow);
 
@@ -1041,6 +1070,7 @@
       dumbbellMount.replaceChildren(card);
     }
 
+    compactCharts.addEventListener('change', renderDumbbell);
     renderDumbbell();
 
     function render() {
@@ -1183,9 +1213,10 @@
         </div>
       `;
 
-      const W = 760;
-      const rowH = 30;
-      const pad = { l: 158, r: 92, t: 20, b: 30 };
+      const compact = compactCharts.matches;
+      const W = compact ? 340 : 760;
+      const rowH = compact ? 52 : 30;
+      const pad = { l: compact ? 24 : 158, r: compact ? 24 : 92, t: compact ? 4 : 20, b: 30 };
       const H = pad.t + pad.b + filtered.length * rowH;
       const plotW = W - pad.l - pad.r;
       const minCount = -24;
@@ -1196,7 +1227,7 @@
       const svg = svgEl('svg', {
         class: 'lb-diverging-svg',
         viewBox: `0 0 ${W} ${H}`,
-        role: 'img',
+        role: 'group',
         'aria-label': 'Diverging butterfly bar chart of Rescue versus Harm counts and net delta percentage points'
       });
 
@@ -1218,7 +1249,9 @@
 
       filtered.forEach((item, idx) => {
         const key = itemKey(item);
-        const y = pad.t + idx * rowH + rowH / 2;
+        const rowTop = pad.t + idx * rowH;
+        const y = rowTop + (compact ? 36 : rowH / 2);
+        const labelY = compact ? rowTop + 16 : y + 4;
         const barH = 14;
         const g = svgEl('g', {
           class: 't3-row-g',
@@ -1228,12 +1261,12 @@
           'aria-label': `${item.system} ${item.env}: ${item.rescue} rescued, ${item.harm} harmed, net ${fmtSigned(item.delta, 1)} pp`
         });
 
-        g.append(svgEl('rect', { x: 4, y: y - rowH / 2 + 1, width: W - 8, height: rowH - 2, rx: 4, class: 't3-row-bg' }));
+        g.append(svgEl('rect', { x: 4, y: rowTop + 1, width: W - 8, height: rowH - 2, rx: 4, class: 't3-row-bg' }));
 
         g.append(svgEl('text', {
-          x: pad.l - 10,
-          y: y + 4,
-          'text-anchor': 'end',
+          x: compact ? 10 : pad.l - 10,
+          y: labelY,
+          'text-anchor': compact ? 'start' : 'end',
           class: 't3-sys-label'
         }, `${item.system} · ${item.env}`));
 
@@ -1249,7 +1282,7 @@
             class: 't3-bar-harm'
           }));
           g.append(svgEl('text', {
-            x: xHarm - 5,
+            x: xHarm - (item.rescue ? 5 : 10),
             y: y + 3.5,
             'text-anchor': 'end',
             class: 't3-cnt-harm'
@@ -1268,7 +1301,7 @@
             class: 't3-bar-rescue'
           }));
           g.append(svgEl('text', {
-            x: xRes + 5,
+            x: xRes + (item.harm ? 5 : 10),
             y: y + 3.5,
             'text-anchor': 'start',
             class: 't3-cnt-rescue'
@@ -1293,7 +1326,7 @@
         // Right-column delta (pp)
         g.append(svgEl('text', {
           x: W - 12,
-          y: y + 4,
+          y: labelY,
           'text-anchor': 'end',
           class: `t3-delta-txt ${stateCls}`
         }, `${fmtSigned(item.delta, 1)} pp`));
@@ -1306,6 +1339,7 @@
         g.addEventListener('blur', clear);
         g.addEventListener('click', () => {
           setLinkedItem(key);
+          if (compact) return;
           const ref = rowRefs.get(key);
           if (ref) {
             if (ref.btn.getAttribute('aria-expanded') !== 'true') ref.btn.click();
@@ -1342,6 +1376,7 @@
       const plat = platCtrl.value;
       buildSortableHeader(thead, cols, sortKey, sortDir, onSort);
       let filtered = TRACK3_DATA.filter(d => plat === 'all' || d.env === plat);
+      if (!filtered.some(item => itemKey(item) === activeKey)) activeKey = null;
       if (sortKey) {
         const mult = sortDir === 'asc' ? 1 : -1;
         filtered = [...filtered].sort((a, b) => (a[sortKey] - b[sortKey]) * mult);
@@ -1388,6 +1423,11 @@
       if (activeKey) setLinkedItem(activeKey);
     }
 
+    compactCharts.addEventListener('change', () => {
+      const byKey = new Map(TRACK3_DATA.map(item => [itemKey(item), item]));
+      renderDiverging([...rowRefs.keys()].map(key => byKey.get(key)));
+      if (activeKey) setLinkedItem(activeKey);
+    });
     render();
   }
 

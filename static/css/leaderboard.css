@@ -252,6 +252,8 @@
 }
 
 /* Track 1 Scatter + Crosshairs + Floating Telemetry Card */
+[data-t1-crosshair][hidden] { display: none; }
+
 .t1-chart-stage {
   position: relative;
 }

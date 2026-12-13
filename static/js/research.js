@@ -4,6 +4,7 @@
   if (!DATA) return;
 
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const narrowChart = matchMedia('(max-width: 600px)');
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
   const el = (tag, attrs = {}, text = null) => {
@@ -98,7 +99,7 @@
       const isRarest3 = item.count <= 100;
       const row = el('li', {
         className: `fig2-row${isTop4 ? ' is-top4' : isRarest3 ? ' is-rarest' : ' is-tail'}${activeItem === item ? ' is-selected' : ''}`,
-        tabindex: '0'
+        tabindex: '0', role: 'button'
       });
 
       const metaRow = el('div', { className: 'fig2-row-meta' });
@@ -125,6 +126,12 @@
       row.addEventListener('mouseenter', () => selectItem(false));
       row.addEventListener('focus', () => selectItem(false));
       row.addEventListener('click', () => selectItem(true));
+      row.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          selectItem(true);
+        }
+      });
       barsWrap.appendChild(row);
       return { item, row, valEl, fill, clipTag };
     });
@@ -753,13 +760,14 @@
     if (offsetMount) {
       const sft = offsetData.sft;
       const astra = offsetData.astra;
-      const W = 540, H = 210;
-      const xL = 56, xR = 502, yTop = 26, yBot = 166;
+      const compact = narrowChart.matches;
+      const W = compact ? 332 : 540, H = 210;
+      const xL = compact ? 38 : 56, xR = W - (compact ? 20 : 38), yTop = 26, yBot = 166;
       const xOf = t => xL + ((t + 2) / 4) * (xR - xL); // strictly linear [-2..+2]
       const yOf = sr => yBot - (sr / 20) * (yBot - yTop);
 
       const offsets = [-2, -1, -0.5, 0, 0.5, 1, 2];
-      let selectedOffset = 0;
+      let selectedOffset = Number(offsetMount.dataset.offset || 0);
 
       const wrap = el('div', { className: 'qa3-offset' });
       const head = el('div', { className: 'qa3-head' });
@@ -771,7 +779,7 @@
         ].reduce((f, c) => (f.appendChild(c), f), document.createDocumentFragment()))
       );
 
-      const svg = svgEl('svg', { className: 'qa3-svg', viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Linear-scale takeover offset curve from minus 2 to plus 2 seconds' });
+      const svg = svgEl('svg', { class: 'qa3-svg', viewBox: `0 0 ${W} ${H}`, role: 'group', 'aria-label': 'Linear-scale takeover offset curve from minus 2 to plus 2 seconds' });
 
       // Horizontal gridlines 0, 5, 10, 15, 20%
       [0, 5, 10, 15, 20].forEach(pct => {
@@ -790,13 +798,13 @@
           'stroke-width': isZero ? '1.4' : '1',
           'stroke-dasharray': isZero ? '4 3' : null
         }));
-        const label = t === 0 ? '0s (onset)' : `${t > 0 ? '+' : '−'}${Math.abs(t)}s`;
+        const label = t === 0 ? (compact ? '0' : '0s (onset)') : `${t > 0 ? '+' : '−'}${Math.abs(t)}${compact ? '' : 's'}`;
         svg.appendChild(svgEl('text', {
           x: x.toFixed(1), y: yBot + 17, 'text-anchor': 'middle',
           class: isZero ? 'qa3-onset-tick' : 'twa-svg-tick'
         }, label));
       });
-      svg.appendChild(svgEl('text', { x: ((xL + xR) / 2).toFixed(1), y: H - 4, 'text-anchor': 'middle', class: 'svg-axis-label' }, 'Takeover offset relative to failure onset (linear seconds)'));
+      svg.appendChild(svgEl('text', { x: ((xL + xR) / 2).toFixed(1), y: H - 7, 'text-anchor': 'middle', class: 'svg-axis-label' }, compact ? 'Takeover offset from onset (s)' : 'Takeover offset relative to failure onset (linear seconds)'));
 
       // Polylines
       const sftPts = sft.points.map(pt => `${xOf(pt.offset).toFixed(1)},${yOf(pt.sr).toFixed(1)}`).join(' ');
@@ -830,10 +838,12 @@
       });
 
       // Interactive hit columns for each offset
-      offsets.forEach(t => {
+      offsets.forEach((t, i) => {
         const x = xOf(t);
+        const left = i === 0 ? x - 18 : (xOf(offsets[i - 1]) + x) / 2;
+        const right = i === offsets.length - 1 ? x + 18 : (x + xOf(offsets[i + 1])) / 2;
         const hit = svgEl('rect', {
-          x: (x - 18).toFixed(1), y: yTop, width: '36', height: yBot - yTop + 18,
+          x: left, y: yTop, width: right - left, height: yBot - yTop + 18,
           fill: 'transparent', style: 'cursor:pointer', tabindex: '0', role: 'button',
           'aria-label': `Inspect offset ${t} seconds`
         });
@@ -850,6 +860,7 @@
       const readout = el('div', { className: 'qa3-readout', 'aria-live': 'polite' });
 
       function updateOffsetReadout() {
+        offsetMount.dataset.offset = selectedOffset;
         activeGuide.setAttribute('x1', xOf(selectedOffset).toFixed(1));
         activeGuide.setAttribute('x2', xOf(selectedOffset).toFixed(1));
         offsets.forEach(t => {
@@ -1056,6 +1067,7 @@
   }
 
   // --- 5. Research Q&A 04: Proportional Handoff Bottleneck Sankey / Flow SVG ---
+  let funnelObserver;
   function mountQa4Funnel() {
     const mount = document.getElementById('qa4-funnel-mount');
     const f = DATA.HANDOFF_FUNNEL;
@@ -1064,36 +1076,37 @@
     const wrap = el('div', { className: 'qa4-funnel' });
     wrap.appendChild(el('div', { className: 'qa-vis-title' }, 'Handoff bottleneck flow by Astra'));
 
-    const W = 600, H = 228;
-    const svg = svgEl('svg', { className: 'qa4-sankey-svg', viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Proportional Sankey flow of 750 cases through Astra stage repair and handoff back to source policy' });
+    const compact = narrowChart.matches;
+    const W = compact ? 340 : 600, H = 228;
+    const svg = svgEl('svg', { class: 'qa4-sankey-svg', viewBox: `0 0 ${W} ${H}`, role: 'group', 'aria-label': 'Proportional Sankey flow of 750 cases through Astra stage repair and handoff back to source policy' });
 
-    const totalH = 166;
-    const y0 = 28;
+    const totalH = compact ? 148 : 166;
+    const y0 = compact ? 48 : 28;
     const scale = totalH / f.totalCases;
     const hRep = f.repaired * scale;
     const hUnrep = f.unrepaired * scale;
     const gap1 = 12;
 
     // Col 1: 750 total
-    const c1x = 16, c1w = 14;
+    const c1x = compact ? 8 : 16, c1w = compact ? 10 : 14;
     // Col 2: 248 repaired (top), 502 unrepaired (bottom)
-    const c2x = 142, c2w = 14;
+    const c2x = compact ? 82 : 142, c2w = c1w;
     const yRep2 = y0;
     const yUnrep2 = y0 + hRep + gap1;
     const hFin = f.finishAtHandoff * scale;
     const hHand = f.handedBack * scale;
 
     // Col 3: 193 handed back to π_src
-    const c3x = 282, c3w = 14;
-    const yHand3 = 64;
+    const c3x = compact ? 150 : 282, c3w = c1w;
+    const yHand3 = compact ? 94 : 64;
 
     // Col 4: All 3 terminal outcomes aligned cleanly with 160px label room on right
-    const c4x = 424, c4w = 14;
+    const c4x = compact ? 210 : 424, c4w = c1w;
     const hComp = f.sourceCompletes * scale;
     const hFail = f.postHandoffFail * scale;
     const yFin4 = 24;
-    const yComp4 = 58;
-    const yFail4 = 96;
+    const yComp4 = compact ? 82 : 58;
+    const yFail4 = compact ? 144 : 96;
 
     const ribbonPath = (x1, y1Top, y1Bot, x2, y2Top, y2Bot) => {
       const mx = (x1 + x2) / 2;
@@ -1107,7 +1120,8 @@
       return `M ${x1},${yc1.toFixed(1)} C ${mx},${yc1.toFixed(1)} ${mx},${yc2.toFixed(1)} ${x2},${yc2.toFixed(1)}`;
     };
 
-    const summary = el('div', { className: 'qa4-funnel-summary', 'aria-live': 'polite' }, '');
+    const summary = el('div', { className: 'qa4-funnel-summary', 'aria-live': 'polite' },
+      `${f.totalCompletions} of ${f.totalCases} cases completed (${f.totalCompletionsPctOfTotal}%).`);
 
     const flows = [
       {
@@ -1151,11 +1165,15 @@
     flows.forEach(fl => {
       const p = svgEl('path', {
         d: fl.d, fill: fl.fill, opacity: fl.opacity,
-        class: 'qa4-flow-ribbon', tabindex: '0'
+        class: 'qa4-flow-ribbon', tabindex: '0', role: 'button', 'aria-label': fl.info
       });
       const show = () => { summary.textContent = fl.info; };
       p.addEventListener('mouseenter', show);
       p.addEventListener('focus', show);
+      p.addEventListener('click', show);
+      p.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(); }
+      });
       svg.appendChild(p);
       svg.appendChild(svgEl('path', {
         d: fl.stream, stroke: fl.fill, class: 'qa4-flow-stream'
@@ -1178,7 +1196,15 @@
 
     // Labels — terminal labels placed cleanly to the right of Col 4 bars with zero overlap (Inter text + JetBrains Mono numbers)
     const monoSpan = v => svgEl('tspan', { class: 'svg-mono' }, String(v));
-    const labels = [
+    const labels = compact ? [
+      { x: c1x, y: 36, parts: [monoSpan(f.totalCases), ' cases'], cls: 'qa4-lbl-strong' },
+      { x: c2x, y: 36, parts: [monoSpan(f.repaired), ' repaired'], cls: 'qa4-lbl-astra' },
+      { x: c2x + 18, y: 188, parts: [monoSpan(f.unrepaired), ' unrepaired'], cls: 'qa4-lbl-muted' },
+      { x: c3x, y: 76, anchor: 'middle', parts: [monoSpan(f.handedBack), ' to source'], cls: 'qa4-lbl-astra' },
+      { x: c4x + 16, y: yFin4 + 10, parts: [monoSpan(f.finishAtHandoff), ' at handoff'], cls: 'qa4-lbl-rec' },
+      { x: c4x + 16, y: yComp4 + 11, parts: [monoSpan(f.sourceCompletes), ' completed'], cls: 'qa4-lbl-rec' },
+      { x: c4x + 16, y: yFail4 + 16, parts: [monoSpan(f.postHandoffFail), ' failed'], cls: 'qa4-lbl-fail' }
+    ] : [
       { x: c1x, y: y0 - 9, anchor: 'start', parts: [monoSpan(f.totalCases), ' Cases'], cls: 'qa4-lbl-strong' },
       { x: c2x + c2w / 2, y: yRep2 - 9, anchor: 'middle', parts: [monoSpan(f.repaired), ' Repaired (', monoSpan(`${f.repairedPct}%`), ')'], cls: 'qa4-lbl-astra' },
       { x: c2x + c2w + 8, y: yUnrep2 + hUnrep / 2 + 4, anchor: 'start', parts: [monoSpan(f.unrepaired), ' Unrepaired (', monoSpan(`${f.unrepairedPct}%`), ')'], cls: 'qa4-lbl-muted' },
@@ -1187,18 +1213,27 @@
       { x: c4x + c4w + 8, y: yComp4 + hComp / 2 + 3.5, anchor: 'start', parts: [monoSpan(f.sourceCompletes), ' Complete (', monoSpan(`${f.sourceCompletesPctOfHandedBack}%`), ')'], cls: 'qa4-lbl-rec' },
       { x: c4x + c4w + 8, y: yFail4 + hFail / 2 + 3.5, anchor: 'start', parts: [monoSpan(f.postHandoffFail), ' Post-handoff fail'], cls: 'qa4-lbl-fail' }
     ];
-    labels.forEach(lb => {
-      svg.appendChild(svgEl('text', {
+    // Match each node label to its incoming ribbon, in the same order as nodes.
+    const incoming = [null, flows[0], flows[1], flows[3], flows[2], flows[4], flows[5]];
+    labels.forEach((lb, i) => {
+      const label = svgEl('text', {
         x: lb.x, y: lb.y.toFixed(1), 'text-anchor': lb.anchor, class: `qa4-lbl ${lb.cls}`
-      }, lb.parts));
+      }, lb.parts);
+      const flow = incoming[i];
+      if (flow) {
+        label.style.cursor = 'pointer';
+        label.addEventListener('click', () => { summary.textContent = flow.info; });
+      }
+      svg.appendChild(label);
     });
 
     if ('IntersectionObserver' in window) {
-      const funnelObs = new IntersectionObserver(entries => {
+      funnelObserver?.disconnect();
+      funnelObserver = new IntersectionObserver(entries => {
         const vis = entries.some(e => e.isIntersecting);
         svg.classList.toggle('is-paused', !vis || document.hidden);
       }, { threshold: 0.05 });
-      funnelObs.observe(wrap);
+      funnelObserver.observe(wrap);
     }
 
     wrap.append(svg, summary);
@@ -1410,7 +1445,7 @@
     setEnv((initialBtn && initialBtn.dataset.t3VideoEnv) || 'maniskill');
   }
 
-  // --- 6. Real-Robot Evaluation: Dark Carbon Obsidian Fig. 6 Radar + Cross-Linked 8-Task Matrix ---
+  // --- 6. Real-Robot Evaluation: Fig. 6 radar and linked task matrix ---
   function mountRealRobotCharts() {
     const rr = DATA.REAL_ROBOT_TASKS;
     if (!rr) return;
@@ -1448,8 +1483,8 @@
         ].reduce((f, c) => (f.appendChild(c), f), document.createDocumentFragment()))
       );
 
-      const W = 420, H = 290, cx = 210, cy = 148, R = 96;
-      const svg = svgEl('svg', { className: 'rr-fig6-svg', viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Simulation versus physical Franka capability profile radar with Spearman rho 0.775' });
+      const W = 400, H = 276, cx = W / 2, cy = 142, R = 96;
+      const svg = svgEl('svg', { class: 'rr-fig6-svg', viewBox: `0 0 ${W} ${H}`, role: 'group', 'aria-label': 'Simulation versus physical Franka capability profile radar with Spearman rho 0.775' });
 
       const angleOf = i => -Math.PI / 2 + (i * 2 * Math.PI) / axes.length;
       const ptAt = (i, norm) => {
@@ -1457,21 +1492,24 @@
         return [cx + Math.cos(a) * R * norm, cy + Math.sin(a) * R * norm];
       };
 
-      // Highlighted capability sector wedge
-      const sectorWedge = svgEl('polygon', { class: 'rr-fig6-sector', points: `${cx},${cy}` });
+      // Halfway between spokes the grid ends at the midpoint of an edge.
+      const edgeRadius = Math.cos(Math.PI / axes.length);
+      const sectorWedge = svgEl('polygon', { class: 'rr-fig6-sector' });
       svg.appendChild(sectorWedge);
 
       // Figure 6 uses a common 0–60% scale.
-      [1 / 3, 2 / 3, 1].forEach(frac => {
+      [20, 40, 60].forEach(value => {
+        const frac = value / 60;
         const ringPts = axes.map((_, i) => ptAt(i, frac).map(v => v.toFixed(1)).join(',')).join(' ');
         svg.appendChild(svgEl('polygon', {
           points: ringPts, fill: 'none',
           stroke: frac === 1 ? 'rgba(17, 19, 24, 0.22)' : 'rgba(17, 19, 24, 0.09)',
           'stroke-width': frac === 1 ? '1.2' : '1'
         }));
+        svg.appendChild(svgEl('text', {
+          x: cx - 7, y: cy - R * frac - 1, 'text-anchor': 'end', class: 'twa-svg-tick'
+        }, `${value}%`));
       });
-      svg.appendChild(svgEl('text', { x: cx + 4, y: cy - R / 3 - 2, class: 'twa-svg-tick' }, '20%'));
-      svg.appendChild(svgEl('text', { x: cx + 4, y: cy - R - 2, class: 'twa-svg-tick' }, '60%'));
 
       const spokeEls = [];
       const lblEls = [];
@@ -1484,7 +1522,7 @@
         svg.appendChild(sp);
         spokeEls.push(sp);
 
-        const [lx, ly] = ptAt(i, 1.24);
+        const [lx, ly] = ptAt(i, i === 0 ? 1.26 : 1.16);
         const anchor = Math.abs(Math.cos(angleOf(i))) < 0.2 ? 'middle' : Math.cos(angleOf(i)) > 0 ? 'start' : 'end';
         const lbl = svgEl('text', {
           x: lx.toFixed(1), y: (ly + 4).toFixed(1), 'text-anchor': anchor,
@@ -1507,74 +1545,66 @@
         points: physPts, fill: 'rgba(93, 139, 255, 0.18)', stroke: 'var(--accent-dark, #5d8bff)', 'stroke-width': '2.4'
       }));
 
-      // Glowing beacon ring & active dot
-      const beaconRing = svgEl('circle', { class: 'rr-fig6-beacon-ring', r: '10', cx: cx, cy: cy });
-      const beaconSimDot = svgEl('circle', { r: '5', fill: 'var(--sig-rec-dark, #2ad4aa)', stroke: '#ffffff', 'stroke-width': '1.5', cx: cx, cy: cy });
-      svg.append(beaconRing, beaconSimDot);
-
+      // Let a tap anywhere in the sector select it. Draw the markers on top
+      // so a zero at the shared center still selects its own capability.
+      const sectors = axes.map((_, i) => {
+        const points = [[cx, cy], ptAt(i - 0.5, edgeRadius), ptAt(i, 1), ptAt(i + 0.5, edgeRadius)];
+        const area = svgEl('polygon', {
+          points: points.join(' '), fill: 'transparent', cursor: 'pointer', 'aria-hidden': 'true'
+        });
+        svg.appendChild(area);
+        return area;
+      });
       const detail = el('div', { className: 'rr-fig6-detail', 'aria-live': 'polite' });
-      const rDots = [];
-      const sDots = [];
-
-      axes.forEach((ax, i) => {
+      const dots = axes.map((ax, i) => {
         const [sx, sy] = ptAt(i, Math.min(1, ax.sim / 60));
         const [rx, ry] = ptAt(i, Math.min(1, ax.real / 60));
-        const sDot = svgEl('circle', { cx: sx.toFixed(1), cy: sy.toFixed(1), r: '3.5', fill: 'var(--sig-rec-dark, #2ad4aa)' });
+        const sDot = svgEl('circle', {
+          cx: sx.toFixed(1), cy: sy.toFixed(1), fill: 'var(--sig-rec-dark, #2ad4aa)'
+        });
         const rDot = svgEl('circle', {
-          cx: rx.toFixed(1), cy: ry.toFixed(1), r: '4.5',
-          fill: 'var(--accent-dark, #5d8bff)', stroke: '#ffffff', 'stroke-width': '1.6',
-          style: 'cursor:pointer', tabindex: '0'
+          cx: rx.toFixed(1), cy: ry.toFixed(1), fill: 'var(--accent-dark, #5d8bff)'
         });
         svg.append(sDot, rDot);
-        sDots.push({ el: sDot, x: sx, y: sy });
-        rDots.push({ el: rDot, x: rx, y: ry });
 
         const onSelectAxis = () => {
           highlightAxis(i, null);
           linkMatrixAxis(i);
         };
-        rDot.addEventListener('mouseenter', onSelectAxis);
-        rDot.addEventListener('focus', onSelectAxis);
-        rDot.addEventListener('click', onSelectAxis);
-        lblEls[i].addEventListener('mouseenter', onSelectAxis);
+        sectors[i].addEventListener('click', onSelectAxis);
+        [sDot, rDot, lblEls[i]].forEach(target => {
+          target.addEventListener('mouseenter', onSelectAxis);
+          target.addEventListener('click', onSelectAxis);
+        });
         lblEls[i].addEventListener('focus', onSelectAxis);
-        lblEls[i].addEventListener('click', onSelectAxis);
         lblEls[i].addEventListener('keydown', e => {
           if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelectAxis(); }
         });
+        return { sDot, rDot };
       });
 
       highlightAxis = (axisIdx, taskObj = null) => {
         const idx = Math.max(0, Math.min(axes.length - 1, axisIdx));
         const ax = axes[idx];
-        const aMid = angleOf(idx);
-        const halfSpread = Math.PI / axes.length;
-        const p1 = [cx + Math.cos(aMid - halfSpread) * R, cy + Math.sin(aMid - halfSpread) * R];
-        const p2 = [cx + Math.cos(aMid + halfSpread) * R, cy + Math.sin(aMid + halfSpread) * R];
-        sectorWedge.setAttribute('points', `${cx},${cy} ${p1[0].toFixed(1)},${p1[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`);
+        sectorWedge.setAttribute('points', sectors[idx].getAttribute('points'));
 
-        spokeEls.forEach((sp, i) => {
-          sp.setAttribute('stroke', i === idx ? 'var(--accent, #2452d6)' : 'rgba(17, 19, 24, 0.10)');
-          sp.setAttribute('stroke-width', i === idx ? '2' : '1');
+        dots.forEach(({ sDot, rDot }, i) => {
+          const active = i === idx;
+          spokeEls[i].classList.toggle('is-active', active);
+          lblEls[i].setAttribute('aria-pressed', String(active));
+          sDot.setAttribute('r', active ? '5' : '3.7');
+          rDot.setAttribute('r', active ? '6' : '4.2');
         });
-        lblEls.forEach((lbl, i) => lbl.classList.toggle('is-active', i === idx));
-        rDots.forEach((d, i) => d.el.setAttribute('r', i === idx ? '6.2' : '4.2'));
 
-        const activeR = rDots[idx];
-        const activeS = sDots[idx];
-        beaconRing.setAttribute('cx', activeR.x.toFixed(1));
-        beaconRing.setAttribute('cy', activeR.y.toFixed(1));
-        beaconSimDot.setAttribute('cx', activeS.x.toFixed(1));
-        beaconSimDot.setAttribute('cy', activeS.y.toFixed(1));
-
-        const suffix = taskObj
-          ? `${taskObj.task}: ${taskObj.astra.toFixed(1)}% (${taskObj.astraRatio})`
-          : '';
-        detail.innerHTML = '';
-        detail.append(
+        detail.replaceChildren(
           el('strong', {}, ax.label),
-          el('span', {}, `Sim Astra: ${ax.sim.toFixed(1)}% · Physical Franka: ${ax.real.toFixed(1)}%${suffix ? ` · Task: ${suffix}` : ''}`)
+          el('span', {}, `Sim Astra: ${ax.sim.toFixed(1)}%`),
+          el('span', {}, `Physical Franka: ${ax.real.toFixed(1)}%`)
         );
+        if (taskObj) {
+          detail.append(el('span', { className: 'rr-fig6-task' },
+            `${taskObj.task} · ${taskObj.astra.toFixed(1)}% (${taskObj.astraRatio})`));
+        }
       };
 
       const legend = el('div', { className: 'rr-fig6-legend' });
@@ -1582,14 +1612,6 @@
         el('span', { className: 'qa2-leg' }, [el('i', { className: 'is-sim-swatch' }), document.createTextNode('Simulation')].reduce((f, c) => (f.appendChild(c), f), document.createDocumentFragment())),
         el('span', { className: 'qa2-leg' }, [el('i', { style: 'background:var(--accent-dark, #5d8bff)' }), document.createTextNode('Physical Franka')].reduce((f, c) => (f.appendChild(c), f), document.createDocumentFragment()))
       );
-
-      if ('IntersectionObserver' in window) {
-        const fig6Obs = new IntersectionObserver(entries => {
-          const vis = entries.some(e => e.isIntersecting);
-          svg.classList.toggle('is-paused', !vis || document.hidden);
-        }, { threshold: 0.05 });
-        fig6Obs.observe(wrap);
-      }
 
       highlightAxis(0);
       wrap.append(head, svg, legend, detail);
@@ -1696,6 +1718,10 @@
   mountQa2Capability();
   mountQa3OffsetAndChunk();
   mountQa4Funnel();
+  narrowChart.addEventListener('change', () => {
+    mountQa3OffsetAndChunk();
+    mountQa4Funnel();
+  });
   mountT3EnvSwitcher();
   mountRealRobotCharts();
 })();

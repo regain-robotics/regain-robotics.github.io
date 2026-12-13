@@ -129,8 +129,8 @@
 
   let selectedPlatform = 'maniskill';
   let autoAdvance = !reducedMotion.matches;
-  let userPaused = false;
-  let isInView = true;
+  let userPaused = reducedMotion.matches;
+  let isInView = !('IntersectionObserver' in window);
 
   const viewer = document.getElementById('rrw-rollout-preview') || root.querySelector('.rrw-yviewer');
   if (!viewer) return;
@@ -700,7 +700,7 @@
         if (!video) return;
         expectedSrc[role] = src;
         video.pause();
-        markVideoReady(video, role, src);
+        if (isInView) markVideoReady(video, role, src);
       });
       if (slots.prefix && slots.prefix.readyState >= 2) {
         playPrefixPhase(token, true);
@@ -981,9 +981,18 @@
       const nextVisible = entries.some(entry => entry.isIntersecting);
       if (nextVisible === isInView) return;
       isInView = nextVisible;
+      if (isInView) {
+        // Select the latest pair only once the reader reaches the player.
+        for (const [role, src] of Object.entries(expectedSrc)) {
+          const video = slots[role];
+          if (src && video && video.getAttribute('src') !== src) {
+            markVideoReady(video, role, src);
+          }
+        }
+      }
       syncPlayback();
     }, { threshold: 0.15 });
-    obs.observe(root);
+    obs.observe(viewer);
   }
 
   document.addEventListener('visibilitychange', syncPlayback);
@@ -1008,10 +1017,13 @@
     radar.setAttribute('viewBox', `0 0 ${width} ${height}`);
     const centerX = width / 2;
     const centerY = height / 2 + 4;
-    const radius = Math.min(132, width * 0.26, height * 0.33);
+    // Leave room for the two widest side labels on narrow screens.
+    const sideRoom = Math.max(axisButtons[2]?.offsetWidth || 0, axisButtons[5]?.offsetWidth || 0) + 8;
+    const radius = Math.min(132, width * 0.26, height * 0.33, Math.max(width * 0.2, centerX - sideRoom));
+    const vertices = angles.map(a => [Math.cos(a) * radius, Math.sin(a) * radius]);
     const point = (axis, fraction) => [
-      centerX + Math.cos(angles[axis]) * radius * fraction,
-      centerY + Math.sin(angles[axis]) * radius * fraction
+      centerX + vertices[axis][0] * fraction,
+      centerY + vertices[axis][1] * fraction
     ];
     const rings = [10, 20, 30, 40].map(value => {
       const corners = angles.map((_, axis) => point(axis, value / MAX_VALUE).join(',')).join(' ');
@@ -1044,25 +1056,22 @@
         : `<polygon class="rrw-profile-glow" points="${ptsAttr}"></polygon>`;
       return `<g class="${profile.style}">${glow}<polygon class="rrw-profile" points="${ptsAttr}"></polygon>${markers.join('')}</g>`;
     });
-    const ticks = [10, 20, 30, 40].map(value => {
+    // The innermost tick would cover the timely intervention markers at phone size.
+    const tickValues = radius < 75 || visibleOverlays.has('sft') ? [20, 40] : [10, 20, 30, 40];
+    const ticks = tickValues.map(value => {
       const [x, y] = point(0, value / MAX_VALUE);
-      return `<text class="rrw-tick" x="${x + 7}" y="${y + 4}">${value}%</text>`;
+      return `<text class="rrw-tick" x="${x - 7}" y="${y + 3}" text-anchor="end">${value}%</text>`;
     });
     if (sweepGroup) {
       sweepGroup.setAttribute('transform', `translate(${centerX} ${centerY})`);
-      if (!sweepArm || Math.abs(radius - lastSweepRadius) > 0.5) {
+      if (!sweepArm || radius !== lastSweepRadius) {
         lastSweepRadius = radius;
-        const halfRad = (14 * Math.PI) / 180;
-        const x1 = (Math.sin(-halfRad) * radius).toFixed(2);
-        const y1 = (-Math.cos(-halfRad) * radius).toFixed(2);
-        const x2 = (Math.sin(halfRad) * radius).toFixed(2);
-        const y2 = (-Math.cos(halfRad) * radius).toFixed(2);
-        const rStr = radius.toFixed(2);
+        // Keep the grid clip stationary while the highlight rotates between axes.
+        const halfWidth = radius * Math.tan(Math.PI / angles.length);
         sweepGroup.innerHTML =
-          `<g class="rrw-sweep-arm">` +
-            `<path class="rrw-sweep-sector" d="M0,0 L${x1},${y1} A${rStr},${rStr} 0 0,1 ${x2},${y2} Z"></path>` +
-            `<line class="rrw-sweep-spoke" x1="0" y1="0" x2="0" y2="-${rStr}"></line>` +
-            `<circle class="rrw-sweep-tip" cx="0" cy="-${rStr}" r="3.4"></circle>` +
+          `<clipPath id="rrw-sweep-bounds"><polygon points="${vertices.join(' ')}"></polygon></clipPath>` +
+          `<g clip-path="url(#rrw-sweep-bounds)">` +
+            `<path class="rrw-sweep-arm" d="M0,0 L${-halfWidth},${-radius} H${halfWidth} Z"></path>` +
           `</g>`;
         sweepArm = sweepGroup.querySelector('.rrw-sweep-arm');
         if (sweepArm) sweepArm.style.transform = `rotate(${sweepDeg}deg)`;
@@ -1072,8 +1081,8 @@
 
     const horizontal = [0.5, 0.86, 0.89, 0.73, 0.27, 0.11, 0.14];
     const vertical = [
-      centerY - radius - 26, point(1, 1)[1] - 12, point(2, 1)[1] + 10,
-      centerY + radius + 20, centerY + radius + 20, point(5, 1)[1] + 10, point(6, 1)[1] - 12
+      centerY - radius - 28, point(1, 1)[1] - 18, point(2, 1)[1] + 6,
+      centerY + radius + 23, centerY + radius + 23, point(5, 1)[1] + 6, point(6, 1)[1] - 18
     ];
     axisButtons.forEach((button, axis) => {
       const bounds = button.getBoundingClientRect();

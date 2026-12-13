@@ -656,6 +656,22 @@
     }
   });
 
+  // Fetch the seven below-fold clips shortly before the reader reaches them.
+  // The individual players still control playback and respect manual pauses.
+  const demos = document.querySelectorAll('.t1-live-video, .rrw-demo-video, .t3-pair-videos video');
+  if ('IntersectionObserver' in window) {
+    const prepare = new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        prepare.unobserve(target);
+        target.preload = 'auto';
+      }
+    }, { rootMargin: '400px 0px' });
+    demos.forEach(video => prepare.observe(video));
+  } else {
+    demos.forEach(video => { video.preload = 'auto'; });
+  }
+
   // --- 5. Track 1 Live Streaming Detection Alarm Sync (1.5× speed: 6.70s clip for 10s rollout) ---
   // Rollout timeline: t* = 2.9s, RoboMeter -1.2s (1.7s), LLaVA-OV-7B FS +1.1s (4.0s), ActProbe +1.6s (4.5s), STAC +4.6s (7.5s)
   const t1Live = document.querySelector('[data-t1-live]');
@@ -685,13 +701,14 @@
         fill.style.transform = `scaleX(${p.toFixed(5)})`;
         const railW = seekBar ? seekBar.clientWidth : 0;
         const px = (p * railW).toFixed(2);
-        if (knob) knob.style.transform = `translate3d(${px}px, -50%, 0)`;
+        if (knob) knob.style.transform = `translate3d(calc(${px}px - 50%), 0, 0)`;
         if (needle) needle.style.transform = `translate3d(${px}px, 0, 0)`;
         if (clock) {
           const nextClock = `${(p * ROLLOUT_DURATION_S).toFixed(1)} s`;
           if (nextClock !== lastClock) {
             lastClock = nextClock;
             clock.textContent = nextClock;
+            seekBar?.setAttribute('aria-valuenow', (p * ROLLOUT_DURATION_S).toFixed(1));
           }
         }
         if (gtPin) {
@@ -762,12 +779,21 @@
         if (!seekBar.hasAttribute('tabindex')) seekBar.setAttribute('tabindex', '0');
         if (!seekBar.hasAttribute('role')) seekBar.setAttribute('role', 'slider');
         seekBar.setAttribute('aria-label', 'Seek 10-second rollout timeline (1.5x playback)');
-        seekBar.addEventListener('click', e => {
+        seekBar.setAttribute('aria-valuemin', '0');
+        seekBar.setAttribute('aria-valuemax', String(ROLLOUT_DURATION_S));
+        const seek = e => {
           if (!vid.duration) return;
           const rect = seekBar.getBoundingClientRect();
           const frac = rect.width > 0 ? clamp((e.clientX - rect.left) / rect.width, 0, 1) : 0;
           vid.currentTime = frac * vid.duration;
           renderT1();
+        };
+        seekBar.addEventListener('click', seek);
+        seekBar.addEventListener('pointerdown', e => {
+          if (e.isPrimary) seekBar.setPointerCapture(e.pointerId);
+        });
+        seekBar.addEventListener('pointermove', e => {
+          if (seekBar.hasPointerCapture(e.pointerId)) seek(e);
         });
         seekBar.addEventListener('keydown', e => {
           if (!vid.duration) return;

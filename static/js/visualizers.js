@@ -6,6 +6,57 @@
 (function () {
   "use strict";
 
+  // Load the two long-page showcases only as they approach the viewport.
+  // Scrolling away must not undo a pause the reader chose.
+  function rolloutPlayer(video, button) {
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    let inView = !("IntersectionObserver" in window);
+    let paused = motion.matches;
+    let source;
+    function sync() {
+      if (!source || !inView || document.hidden) {
+        video.pause();
+        return;
+      }
+      if (source !== video.getAttribute("src")) {
+        video.src = source;
+        video.load();
+      }
+      if (paused) video.pause();
+      else video.play().catch(updateControl);
+    }
+    function updateControl() {
+      if (!button) return;
+      button.textContent = video.paused ? "▶" : "⏸";
+      button.setAttribute("aria-label", video.paused ? "Play rollout" : "Pause rollout");
+    }
+    function toggle() {
+      paused = !video.paused;
+      sync();
+    }
+    if (!inView) {
+      const observer = new IntersectionObserver(([entry]) => {
+        inView = entry.isIntersecting;
+        sync();
+      }, { rootMargin: "120px 0px" });
+      observer.observe(video);
+    }
+    video.addEventListener("click", toggle);
+    video.addEventListener("play", updateControl);
+    video.addEventListener("pause", updateControl);
+    button?.addEventListener("click", toggle);
+    document.addEventListener("visibilitychange", sync);
+    motion.addEventListener("change", () => {
+      paused = motion.matches;
+      sync();
+    });
+    return src => {
+      source = src;
+      sync();
+      updateControl();
+    };
+  }
+
   /* =========================================================================
    * 1. ALL-11 FAILURE TAXONOMY — UNIFIED VIDEO SPOTLIGHT + DISTRIBUTION CHART
    * ========================================================================= */
@@ -34,7 +85,8 @@
       <div class="f11-spot-layout f11-unified-layout">
         <div class="f11-spot-stage">
           <div class="f11-spot-media">
-            <video data-f11-video autoplay muted loop playsinline preload="metadata" title="Click to pause / play"></video>
+            <video data-f11-video muted loop playsinline preload="metadata" title="Click to pause / play"></video>
+            <button type="button" class="rr-stage-pause" data-f11-pause aria-label="Play rollout">▶</button>
             <span class="fail11-branch-pill" data-f11-pill>Failure</span>
             <div class="f11-spot-branch-switch" role="group" aria-label="Switch branch">
               <button type="button" class="f11-b-btn is-active" data-f11-branch="fail">Failure</button>
@@ -59,6 +111,7 @@
     `;
 
     const video = mount.querySelector("[data-f11-video]");
+    const setVideo = rolloutPlayer(video, mount.querySelector("[data-f11-pause]"));
     const pill = mount.querySelector("[data-f11-pill]");
     const titleEl = mount.querySelector("[data-f11-title]");
     const metaEl = mount.querySelector("[data-f11-meta]");
@@ -69,11 +122,7 @@
       const it = FAIL11_ITEMS[activeIdx];
       const isRec = activeBranch === "rec";
       const src = `static/videos/failures/${it.key}_${activeBranch}.mp4?v=hd2`;
-      if (video.getAttribute("src") !== src) {
-        video.setAttribute("src", src);
-        video.load();
-      }
-      video.play().catch(() => {});
+      setVideo(src);
       video.setAttribute("aria-label", `${it.label} ${isRec ? "recovery" : "failure"} rollout`);
 
       pill.textContent = isRec ? "Recovery ✓" : "Failure";
@@ -82,7 +131,11 @@
       metaEl.textContent = `${it.count.toLocaleString("en-US")} records (${it.pct.toFixed(1)}%) · ${it.platform} · ${it.policy}`;
       countEl.textContent = `${activeIdx + 1} / ${FAIL11_ITEMS.length}`;
 
-      branchBtns.forEach((b) => b.classList.toggle("is-active", b.dataset.f11Branch === activeBranch));
+      branchBtns.forEach((b) => {
+        const active = b.dataset.f11Branch === activeBranch;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-pressed", String(active));
+      });
       if (broadcast) {
         window.dispatchEvent(new CustomEvent("regain:fail11-changed", { detail: { index: activeIdx } }));
       }
@@ -110,11 +163,6 @@
     mount.querySelector("[data-f11-next]").addEventListener("click", () => {
       activeIdx = (activeIdx + 1) % FAIL11_ITEMS.length;
       renderActive(true);
-    });
-
-    video.addEventListener("click", () => {
-      if (video.paused) video.play().catch(() => {});
-      else video.pause();
     });
 
     renderActive(false);
@@ -509,7 +557,7 @@
         <div class="rr-stage-grid">
           <div class="rr-stage-left">
             <div class="rr-stage-media">
-              <video data-rr-video autoplay muted loop playsinline preload="metadata" title="Click to pause / play"></video>
+              <video data-rr-video muted loop playsinline preload="metadata" title="Click to pause / play"></video>
               <span class="rr-stage-pill" data-rr-pill>Single-arm Franka</span>
               <button type="button" class="rr-stage-pause" data-rr-pause aria-label="Pause or play video">⏸</button>
             </div>
@@ -547,6 +595,7 @@
     const video = mount.querySelector("[data-rr-video]");
     const pill = mount.querySelector("[data-rr-pill]");
     const pauseBtn = mount.querySelector("[data-rr-pause]");
+    const setVideo = rolloutPlayer(video, pauseBtn);
     const meanEl = mount.querySelector("[data-rr-mean]");
     const thumbsEl = mount.querySelector("[data-rr-thumbs]");
     const capEl = mount.querySelector("[data-rr-cap]");
@@ -591,13 +640,8 @@
       const t = grp.tasks[activeTaskIdx];
       if (!t) return;
 
-      if (video.getAttribute("src") !== t.src) {
-        video.setAttribute("src", t.src);
-        video.load();
-      }
-      video.play().catch(() => {});
+      setVideo(t.src);
       video.setAttribute("aria-label", `${grp.label} ${t.title} recovery rollout`);
-      pauseBtn.textContent = "⏸";
 
       capEl.textContent = t.capability;
       titleEl.textContent = t.title;
@@ -629,18 +673,6 @@
         renderGroup();
       });
     });
-
-    const togglePause = () => {
-      if (video.paused) {
-        video.play().catch(() => {});
-        pauseBtn.textContent = "⏸";
-      } else {
-        video.pause();
-        pauseBtn.textContent = "▶";
-      }
-    };
-    pauseBtn.addEventListener("click", togglePause);
-    video.addEventListener("click", togglePause);
 
     renderGroup();
   }

@@ -10,24 +10,25 @@
 <link rel="icon" type="image/svg+xml" href="static/images/favicon.svg">
 <link rel="stylesheet" href="static/vendor/katex/katex.min.css">
 <link rel="stylesheet" href="static/css/tokens.css?v=20261210b">
-<link rel="stylesheet" href="static/css/base.css?v=20261212teaserfit">
+<link rel="stylesheet" href="static/css/base.css?v=20261214mobile">
 <link rel="stylesheet" href="static/css/overview-fig.css?v=20261212">
-<link rel="stylesheet" href="static/css/diagrams.css?v=20261209n">
-<link rel="stylesheet" href="static/css/recovery.css?v=20261209n">
-<link rel="stylesheet" href="static/css/leaderboard.css">
+<link rel="stylesheet" href="static/css/diagrams.css?v=20261214mobile">
+<link rel="stylesheet" href="static/css/recovery.css?v=20261214mobile">
+<link rel="stylesheet" href="static/css/leaderboard.css?v=20261214mobile">
 <link rel="stylesheet" href="static/css/visualizers.css?v=20261212a">
+<link rel="stylesheet" href="static/css/mobile.css?v=20261214mobile">
 <script src="static/vendor/katex/katex.min.js" defer></script>
 <script src="static/vendor/katex/auto-render.min.js" defer></script>
 <script src="static/js/math.js?v=20261209" defer></script>
 <script src="static/js/data.js?v=20261212audit" defer></script>
-<script src="static/js/scroll.js?v=20261210f" defer></script>
-<script src="static/js/navigation.js?v=20261209" defer></script>
-<script src="static/js/animations.js?v=20261209" defer></script>
-<script src="static/js/recovery.js?v=20261212audit" defer></script>
-<script src="static/js/leaderboard.js?v=20261212audit" defer></script>
-<script src="static/js/visualizers.js?v=20261212audit" defer></script>
-<script src="static/js/research.js?v=20261212audit" defer></script>
-<script src="static/js/taskwall.js?v=20261210e" defer></script>
+<script src="static/js/scroll.js?v=20261214mobile" defer></script>
+<script src="static/js/navigation.js?v=20261214mobile" defer></script>
+<script src="static/js/animations.js?v=20261214mobile" defer></script>
+<script src="static/js/recovery.js?v=20261214mobile" defer></script>
+<script src="static/js/leaderboard.js?v=20261214mobile" defer></script>
+<script src="static/js/visualizers.js?v=20261214mobile" defer></script>
+<script src="static/js/research.js?v=20261214mobile" defer></script>
+<script src="static/js/taskwall.js?v=20261214mobile" defer></script>
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:fixed;left:-9999px;top:-9999px;pointer-events:none;">
@@ -62,13 +63,21 @@
     </svg>
     <span>REGAIN</span>
   </a>
-  <nav aria-label="Page sections">
+  <button type="button" class="section-toggle" aria-controls="section-nav" aria-expanded="false">
+    <span>Sections</span>
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+      <path d="m3 6 5 5 5-5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </button>
+  <nav id="section-nav" aria-label="Page sections">
     <span class="nav-indicator" aria-hidden="true"></span>
+    <a class="mobile-section" href="#teaser">Teaser</a>
     <a href="#overview">Overview</a>
     <a href="#dataset">Dataset</a>
     <a href="#insights">Insights</a>
     <a href="#leaderboard">Leaderboard</a>
     <a href="#real-robot">Real Robot</a>
+    <a class="mobile-section" href="#takeaways">Conclusion</a>
     <a href="#citation">Citation</a>
   </nav>
   <span class="topbar-progress" aria-hidden="true"></span>
@@ -182,6 +191,11 @@
           <span class="section-kicker">01 · Overview · Fig. 3</span>
           <h2 id="overview-title">Overview of REGAIN</h2>
         </div>
+        <button type="button" class="figure-open" aria-label="Enlarge overview figure" aria-haspopup="dialog" aria-controls="figure-viewer" hidden>
+          <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5"/>
+          </svg>
+        </button>
       </div>
 
       <figure class="overview-figure">
@@ -190,6 +204,14 @@
                alt="Figure 3. REGAIN pairs a failed rollout with a correction from the same state, labels seven recovery capabilities, and evaluates failure detection, stage recovery, and online rescue.">
         </a>
       </figure>
+      <dialog class="figure-viewer" id="figure-viewer" aria-label="Overview of REGAIN">
+        <form method="dialog">
+          <strong>Fig. 3</strong>
+          <button type="button" data-figure-fit>Fit to screen</button>
+          <button type="submit" autofocus>Close</button>
+        </form>
+        <div class="figure-pan" tabindex="0" aria-label="Scroll to inspect the figure"></div>
+      </dialog>
     </div>
   </section>
 
@@ -337,7 +359,7 @@
             </div>
             <div class="t1-live-grid">
               <div class="t1-live-video-wrap">
-                <video id="t1-demo-video" class="t1-live-video" autoplay muted loop playsinline preload="auto" title="Click to pause / play" aria-label="ManiSkill PickCube-v1 failure rollout for streaming detection">
+                <video id="t1-demo-video" class="t1-live-video" muted loop playsinline preload="none" title="Click to pause / play" aria-label="ManiSkill PickCube-v1 failure rollout for streaming detection">
                   <source src="static/videos/tracks/t1_detection_demo.mp4" type="video/mp4">
                 </video>
               </div>
@@ -477,7 +499,7 @@
                 <figure class="rrw-ycard is-prefix">
                   <figcaption><span class="rrw-ybadge is-prefix">Prefix</span>Before onset</figcaption>
                   <div class="rrw-placeholder" data-y-slot="prefix">
-                    <video class="rrw-demo-video" muted playsinline preload="auto" aria-label="Shared prefix up to failure state"></video>
+                    <video class="rrw-demo-video" muted playsinline preload="none" aria-label="Shared prefix up to failure state"></video>
                     <span class="rrw-vbar" aria-hidden="true"><i data-progress="prefix"></i></span>
                   </div>
                 </figure>
@@ -490,7 +512,7 @@
                 <figure class="rrw-ycard is-corr">
                   <figcaption><span class="rrw-ybadge is-corr">Recovery</span>Stage repair</figcaption>
                   <div class="rrw-placeholder" data-y-slot="corrective">
-                    <video class="rrw-demo-video" muted playsinline preload="auto" aria-label="Stage recovery from failure state"></video>
+                    <video class="rrw-demo-video" muted playsinline preload="none" aria-label="Stage recovery from failure state"></video>
                     <span class="rrw-vbar" aria-hidden="true"><i data-progress="corrective"></i></span>
                   </div>
                 </figure>
@@ -560,11 +582,11 @@
                   <div class="t3-pair-head"><span class="t3-tag is-rescue">Rescue (R)</span><span data-t3-task="rescue">Banana &amp; Cube</span></div>
                   <div class="t3-pair-videos">
                     <figure>
-                      <video autoplay muted loop playsinline preload="auto" title="Click to pause / play" aria-label="RoboLab Rescue OFF baseline fails"><source src="static/videos/tracks/t3_robolab_rescue_off.mp4" type="video/mp4"></video>
+                      <video muted loop playsinline preload="none" title="Click to pause / play" aria-label="RoboLab Rescue OFF baseline fails"><source src="static/videos/tracks/t3_robolab_rescue_off.mp4" type="video/mp4"></video>
                       <figcaption class="is-fail" data-t3-cap="rescue-off">OFF · × Fail</figcaption>
                     </figure>
                     <figure>
-                      <video autoplay muted loop playsinline preload="auto" title="Click to pause / play" aria-label="RoboLab Rescue ON intervention rescues"><source src="static/videos/tracks/t3_robolab_rescue_on.mp4" type="video/mp4"></video>
+                      <video muted loop playsinline preload="none" title="Click to pause / play" aria-label="RoboLab Rescue ON intervention rescues"><source src="static/videos/tracks/t3_robolab_rescue_on.mp4" type="video/mp4"></video>
                       <figcaption class="is-pass" data-t3-cap="rescue-on">ON · ✓ Pass</figcaption>
                     </figure>
                   </div>
@@ -573,11 +595,11 @@
                   <div class="t3-pair-head"><span class="t3-tag is-harm">Online Harm (H)</span><span data-t3-task="harm">Banana &amp; Cube</span></div>
                   <div class="t3-pair-videos">
                     <figure>
-                      <video autoplay muted loop playsinline preload="auto" title="Click to pause / play" aria-label="RoboLab Online Harm OFF baseline passes"><source src="static/videos/tracks/t3_robolab_harm_off.mp4" type="video/mp4"></video>
+                      <video muted loop playsinline preload="none" title="Click to pause / play" aria-label="RoboLab Online Harm OFF baseline passes"><source src="static/videos/tracks/t3_robolab_harm_off.mp4" type="video/mp4"></video>
                       <figcaption class="is-pass" data-t3-cap="harm-off">OFF · ✓ Pass</figcaption>
                     </figure>
                     <figure>
-                      <video autoplay muted loop playsinline preload="auto" title="Click to pause / play" aria-label="RoboLab Online Harm ON false alarm fails"><source src="static/videos/tracks/t3_robolab_harm_on.mp4" type="video/mp4"></video>
+                      <video muted loop playsinline preload="none" title="Click to pause / play" aria-label="RoboLab Online Harm ON false alarm fails"><source src="static/videos/tracks/t3_robolab_harm_on.mp4" type="video/mp4"></video>
                       <figcaption class="is-fail" data-t3-cap="harm-on">ON · × Fail</figcaption>
                     </figure>
                   </div>

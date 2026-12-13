@@ -3,8 +3,6 @@
   const root = document.documentElement;
   const hero = document.querySelector('.hero');
   const heroCopy = document.querySelector('.hero-copy');
-  const heroH1 = heroCopy?.querySelector('h1');
-  const heroTitle = heroCopy?.querySelector('.hero-title');
   const hyCanvas = document.querySelector('.hero-y-canvas');
   const hyPocket = document.querySelector('[data-hy-pocket]');
   const hyArcTop = document.querySelector('[data-hy-arc-top]');
@@ -16,17 +14,16 @@
   const hyNode = document.querySelector('[data-hy-node]');
   const hyNodeLabel = document.querySelector('[data-hy-node-label]');
   const hyTpTop = document.querySelector('[data-hy-tp-top]');
+  const hyTpBottom = document.querySelector('textPath[href="#hy-arc-bot"]');
   const hyUppers = [...document.querySelectorAll('[data-hy-upper]')];
   const hyLowers = [...document.querySelectorAll('[data-hy-lower]')];
   const topbar = document.querySelector('.topbar');
   if (!hero || !heroCopy || !topbar) return;
 
-  let copyDocCenterY = 0;
-  let coreDocCenterY = 0;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const compactView = matchMedia('(max-width: 700px), (max-width: 960px) and (max-height: 520px)');
   let morphFrame = 0;
   let heroHeight = 0;
-  let currentScroll = scrollY;
   const darkBands = [...document.querySelectorAll('.takeaway-section, .teaser-player')];
   const altBands = [...document.querySelectorAll('.section.is-alt, .section.leaderboard-band')];
   let lastNavTone = '';
@@ -44,29 +41,31 @@
     return 'light';
   }
 
-  function documentTop(el) {
-    let top = 0;
-    let node = el;
-    while (node) {
-      top += node.offsetTop;
-      node = node.offsetParent;
-    }
-    return top;
+  function updateProgress() {
+    const maxDocScroll = Math.max(1, root.scrollHeight - innerHeight);
+    root.style.setProperty('--page-progress', Math.max(0, Math.min(1, scrollY / maxDocScroll)).toFixed(4));
   }
 
-  function documentCenterY(el) {
-    return documentTop(el) + el.offsetHeight / 2;
+  // The phone hero scrolls with the document. Its SVG only needs rebuilding on resize.
+  function drawCompactNav() {
+    morphFrame = 0;
+    const hidden = hero.getBoundingClientRect().bottom > 64;
+    if (topbar.inert !== hidden) {
+      topbar.inert = hidden;
+      topbar.setAttribute('aria-hidden', String(hidden));
+    }
+    root.classList.toggle('nav-settled', !hidden);
+    updateProgress();
   }
 
   function drawMorph() {
     morphFrame = 0;
-    const mobile = innerWidth <= 600;
-    const inset = mobile ? 12 : 24;
-    const navHeight = mobile ? 76 : 64;
+    const mobile = compactView.matches;
+    const inset = 24;
+    const navHeight = 64;
     const distance = Math.max(320, Math.min(720, heroHeight * 0.68));
-    const target = Math.max(0, Math.min(distance, scrollY));
-    currentScroll = target;
-    const raw = Math.max(0, Math.min(1, currentScroll / distance));
+    const target = mobile ? 0 : Math.max(0, Math.min(distance, scrollY));
+    const raw = target / distance;
     const progress = reducedMotion.matches
       ? (raw >= 0.5 ? 1 : 0)
       : raw * raw * raw * (raw * (raw * 6 - 15) + 10);
@@ -81,7 +80,7 @@
     const expand = reducedMotion.matches ? (progress >= 0.25 ? 1 : 0) : smooth(progress / 0.36);
     const collapse = reducedMotion.matches ? (progress >= 0.5 ? 1 : 0) : smooth((progress - 0.36) / 0.64);
     const lerp = (start, end, t) => start + (end - start) * t;
-    const shellTopPx = lerp(0, mobile ? 12 : 16, collapse);
+    const shellTopPx = lerp(0, 16, collapse);
     const shellLeftPx = lerp(0, (vw - finalWidth) / 2, collapse);
     const shellWidthPx = lerp(vw, finalWidth, collapse);
     const shellHeightPx = lerp(heroHeight, navHeight, collapse);
@@ -90,14 +89,14 @@
     root.style.setProperty('--shell-left', `${shellLeftPx}px`);
     root.style.setProperty('--shell-width', `${shellWidthPx}px`);
     root.style.setProperty('--shell-height', `${shellHeightPx}px`);
-    root.style.setProperty('--shell-radius', `${lerp(0, mobile ? 16 : 18, collapse)}px`);
+    root.style.setProperty('--shell-radius', `${lerp(0, 18, collapse)}px`);
     root.style.setProperty('--nav-height', `${navHeight}px`);
 
     const W = Math.max(1, shellWidthPx);
     const H = Math.max(1, shellHeightPx);
     const midY = H / 2;
     const copyBaseHalfH = heroCopy.offsetHeight / 2;
-    const portrait = W <= 900 || W < H * 0.92;
+    const portrait = mobile || W <= 900 || W < H * 0.92;
     root.classList.toggle('hero-portrait', portrait);
     root.classList.toggle('hero-compact', !portrait && W < 1160);
 
@@ -156,16 +155,17 @@
       if (hyTpTop) hyTpTop.setAttribute('startOffset', '52%');
       if (hyArcBot) {
         const axR = Math.min(W, rightX + 14);
-        hyArcBot.setAttribute('d', `M ${(cx + 12).toFixed(1)} ${(ny - 12).toFixed(1)} C ${rightCtrlX.toFixed(1)} ${(ny - 12).toFixed(1)}, ${axR.toFixed(1)} ${by.toFixed(1)}, ${axR.toFixed(1)} ${fy.toFixed(1)} V ${yBot.toFixed(1)}`);
+        hyArcBot.setAttribute('d', `M ${(cx + 12).toFixed(1)} ${(ny - 12).toFixed(1)} C ${rightCtrlX.toFixed(1)} ${(ny - 12).toFixed(1)}, ${axR.toFixed(1)} ${by.toFixed(1)}, ${axR.toFixed(1)} ${fy.toFixed(1)}`);
       }
+      if (hyTpBottom) hyTpBottom.setAttribute('startOffset', '48%');
       if (hyLabelPrefix) {
         hyLabelPrefix.setAttribute('text-anchor', 'start');
         hyLabelPrefix.setAttribute('x', (cx + 18).toFixed(1));
-        hyLabelPrefix.setAttribute('y', Math.max(24, ny - 14).toFixed(1));
+        hyLabelPrefix.setAttribute('y', Math.max(20, ny - 32).toFixed(1));
       }
       if (hyNodeLabel) {
         hyNodeLabel.setAttribute('x', '-14');
-        hyNodeLabel.setAttribute('y', '-12');
+        hyNodeLabel.setAttribute('y', '-32');
         hyNodeLabel.setAttribute('text-anchor', 'end');
       }
       if (hyNode) {
@@ -226,6 +226,7 @@
         hyArcTop.setAttribute('d', `M ${nx.toFixed(1)} ${(midY - 16).toFixed(1)} C ${nx.toFixed(1)} ${(cyUp - 16).toFixed(1)}, ${bx.toFixed(1)} ${(yUp - 16).toFixed(1)}, ${fx.toFixed(1)} ${(yUp - 16).toFixed(1)} H ${W.toFixed(1)}`);
       }
       if (hyTpTop) hyTpTop.setAttribute('startOffset', '22%');
+      if (hyTpBottom) hyTpBottom.setAttribute('startOffset', '22%');
       if (hyArcBot) {
         hyArcBot.setAttribute('d', `M ${nx.toFixed(1)} ${(midY + 22).toFixed(1)} C ${nx.toFixed(1)} ${(cyLo + 22).toFixed(1)}, ${bx.toFixed(1)} ${(yLo + 22).toFixed(1)}, ${fx.toFixed(1)} ${(yLo + 22).toFixed(1)} H ${W.toFixed(1)}`);
       }
@@ -254,6 +255,13 @@
       copyOffsetX = Math.max(0, pocketCenter - W / 2) * (1 - expand);
     }
 
+    if (mobile) {
+      heroCopy.inert = false;
+      lastNavTone = root.dataset.navTone = 'light';
+      drawCompactNav();
+      return;
+    }
+
     const fitMargin = Math.min(32, midY * 0.14);
     const collapseFit = Math.min(1, Math.max(0, (midY - fitMargin) / Math.max(1, copyBaseHalfH)));
     const idleFit = Math.min(1, Math.max(0.64, (maxIdleHalf - 14) / Math.max(1, copyBaseHalfH)));
@@ -276,8 +284,7 @@
     root.style.setProperty('--shell-alpha', (1 - glass * 0.78).toFixed(3));
     root.style.setProperty('--glass-blur', `${(glass * 2.5).toFixed(2)}px`);
     root.style.setProperty('--glass-strength', glass.toFixed(3));
-    const maxDocScroll = Math.max(1, root.scrollHeight - innerHeight);
-    root.style.setProperty('--page-progress', Math.max(0, Math.min(1, scrollY / maxDocScroll)).toFixed(4));
+    updateProgress();
     topbar.inert = collapse < 0.72;
     topbar.setAttribute('aria-hidden', String(collapse < 0.72));
     heroCopy.inert = collapse > 0.45;
@@ -290,17 +297,14 @@
   }
 
   function queueMorph() {
-    if (!morphFrame) morphFrame = requestAnimationFrame(drawMorph);
+    if (!morphFrame) morphFrame = requestAnimationFrame(compactView.matches ? drawCompactNav : drawMorph);
   }
 
   function measureMorph() {
+    root.classList.toggle('compact-layout', compactView.matches);
     heroHeight = hero.offsetHeight;
-    copyDocCenterY = documentCenterY(heroCopy);
-    coreDocCenterY = (heroH1 && heroTitle)
-      ? (documentTop(heroH1) + documentTop(heroTitle) + heroTitle.offsetHeight) / 2
-      : copyDocCenterY;
-    currentScroll = Math.max(0, Math.min(Math.max(320, Math.min(720, heroHeight * 0.68)), scrollY));
-    queueMorph();
+    cancelAnimationFrame(morphFrame);
+    morphFrame = requestAnimationFrame(drawMorph);
   }
 
   root.classList.add('has-morph');
@@ -385,6 +389,11 @@
   addEventListener('pageshow', measureMorph);
   reducedMotion.addEventListener('change', queueMorph);
   document.fonts.ready.then(measureMorph);
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(() => {
+      if (compactView.matches && hero.offsetHeight !== heroHeight) measureMorph();
+    }).observe(hero);
+  }
 
   // Elastic hinge at the upper boundary of the hero
   let edgePosition = 0;
@@ -425,7 +434,7 @@
   }
 
   function pullHeroEdge(delta, event) {
-    if (reducedMotion.matches || scrollY > 1 || delta >= 0) return false;
+    if (compactView.matches || reducedMotion.matches || scrollY > 1 || delta >= 0) return false;
     event.preventDefault();
     edgeGoal = Math.min(40, edgeGoal + Math.min(10, Math.abs(delta) * 0.15));
     if (!edgeFrame) edgeFrame = requestAnimationFrame(settleEdge);
@@ -448,36 +457,12 @@
     paintEdge();
   });
 
-  addEventListener('touchend', releaseEdge, { passive: true });
-  addEventListener('touchcancel', releaseEdge, { passive: true });
-
   addEventListener('wheel', (event) => {
     if (event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
     if (event.target.closest('.table-wrap,video,input,textarea,select')) return;
     const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1;
     if (pullHeroEdge(event.deltaY * unit, event)) return;
     if (event.deltaY > 0) releaseEdge();
-  }, { passive: false });
-
-  let touchY = 0;
-  let touchX = 0;
-  addEventListener('touchstart', (event) => {
-    if (event.touches.length !== 1) return;
-    touchY = event.touches[0].clientY;
-    touchX = event.touches[0].clientX;
-  }, { passive: true });
-
-  addEventListener('touchmove', (event) => {
-    if (event.touches.length !== 1 || event.target.closest('.table-wrap,video,input,textarea,select')) return;
-    const point = event.touches[0];
-    const delta = touchY - point.clientY;
-    const horizontal = touchX - point.clientX;
-    touchY = point.clientY;
-    touchX = point.clientX;
-    if (Math.abs(delta) >= Math.abs(horizontal)) {
-      if (pullHeroEdge(delta, event)) return;
-      if (delta > 0) releaseEdge();
-    }
   }, { passive: false });
 
   // Offset-aware smooth anchor scrolling so fixed .topbar never overlaps section <h2>
@@ -488,8 +473,8 @@
     }
     const target = document.querySelector(href);
     if (!target) return false;
-    const heading = target.querySelector('h2:not(.sr-only)') || target;
-    const clearance = 96;
+    const heading = target.querySelector('.section-header, h2:not(.sr-only)') || target;
+    const clearance = compactView.matches ? 82 : 96;
     const destination = Math.max(0, scrollY + heading.getBoundingClientRect().top - clearance);
     scrollTo({ top: destination, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
     return true;
@@ -504,14 +489,6 @@
       event.preventDefault();
       if (history.pushState) history.pushState(null, '', href);
     }
-  });
-
-  // Click-to-pause / play on showcase videos
-  document.querySelectorAll('.sim-video, .t1-live-video, .t3-pair-videos video').forEach((video) => {
-    video.addEventListener('click', () => {
-      if (video.paused) video.play().catch(() => {});
-      else video.pause();
-    });
   });
 
   // One-click BibTeX copy

@@ -126,15 +126,47 @@
   // Topbar section-spy pill
   const sectionNav = document.querySelector('.topbar nav');
   const navIndicator = document.querySelector('.nav-indicator');
+  const sectionToggle = document.querySelector('.section-toggle');
+  const sectionLabel = sectionToggle?.querySelector('span');
   const sectionLinks = sectionNav ? [...sectionNav.querySelectorAll('a[href^="#"]')] : [];
   let navAnimation;
   let currentSectionLink;
   let navFrame = 0;
 
+  function closeSections() {
+    if (sectionToggle?.getAttribute('aria-expanded') === 'true') {
+      sectionToggle.setAttribute('aria-expanded', 'false');
+    }
+  }
+
+  if (sectionToggle && sectionNav) {
+    const header = sectionToggle.closest('.topbar');
+    sectionToggle.addEventListener('click', () => {
+      const open = sectionToggle.getAttribute('aria-expanded') !== 'true';
+      sectionToggle.setAttribute('aria-expanded', String(open));
+    });
+    header.addEventListener('click', event => {
+      if (event.target.closest('a')) closeSections();
+    });
+    document.addEventListener('pointerdown', event => {
+      if (!header.contains(event.target)) closeSections();
+    });
+    header.addEventListener('focusout', event => {
+      if (event.relatedTarget && !header.contains(event.relatedTarget)) closeSections();
+    });
+    header.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && sectionToggle.getAttribute('aria-expanded') === 'true') {
+        closeSections();
+        sectionToggle.focus();
+      }
+    });
+  }
+
   function syncSectionNav(animate = true) {
     navFrame = 0;
     if (!sectionNav || !navIndicator || !sectionLinks.length) return;
-    const marker = (innerWidth <= 600 ? 84 : 96) + 64;
+    const compact = document.documentElement.classList.contains('compact-layout');
+    const marker = (compact ? 82 : 96) + 64;
     let active;
     sectionLinks.forEach(link => {
       const target = document.querySelector(link.getAttribute('href'));
@@ -142,12 +174,23 @@
         active = link;
       }
     });
+    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) {
+      active = sectionLinks[sectionLinks.length - 1];
+    }
     sectionLinks.forEach(link => {
       if (link === active) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     });
-    navIndicator.style.opacity = active ? '1' : '0';
-    if (active && (active !== currentSectionLink || !animate)) {
+    if (compact && sectionLabel) {
+      if (sectionToggle.closest('.topbar').inert) closeSections();
+      const label = active?.textContent || 'Sections';
+      if (sectionLabel.textContent !== label) {
+        sectionLabel.textContent = label;
+        sectionToggle.setAttribute('aria-label', `Page sections, currently ${label}`);
+      }
+    }
+    navIndicator.style.opacity = active && !compact ? '1' : '0';
+    if (active && !compact && (active !== currentSectionLink || !animate)) {
       navAnimation = moveFluidIndicator(sectionNav, navIndicator, active, navAnimation, animate && !!currentSectionLink);
       const left = Math.max(
         0,
@@ -167,9 +210,59 @@
 
   if (sectionNav) {
     addEventListener('scroll', queueSectionNav, { passive: true });
-    addEventListener('resize', () => syncSectionNav(false));
+    addEventListener('resize', () => {
+      if (!document.documentElement.classList.contains('compact-layout')) closeSections();
+      syncSectionNav(false);
+    });
     document.fonts.ready.then(() => syncSectionNav(false));
     syncSectionNav(false);
+  }
+
+  // On a phone, inspect the original figure without losing the reading position.
+  const figureLink = document.querySelector('.overview-figure a');
+  const openFigure = document.querySelector('.figure-open');
+  const viewer = document.getElementById('figure-viewer');
+  if (viewer?.showModal && figureLink && openFigure) {
+    const pane = viewer.querySelector('.figure-pan');
+    const fit = viewer.querySelector('[data-figure-fit]');
+    const setFit = fitted => {
+      pane.classList.toggle('is-fitted', fitted);
+      fit.textContent = fitted ? 'Zoom in' : 'Fit to screen';
+      pane.scrollTo(0, 0);
+    };
+    openFigure.hidden = false;
+    openFigure.addEventListener('click', () => {
+      if (!pane.firstChild) pane.append(figureLink.querySelector('img').cloneNode());
+      viewer.showModal();
+      setFit(false);
+    });
+    fit.addEventListener('click', () => setFit(!pane.classList.contains('is-fitted')));
+    figureLink.addEventListener('click', event => {
+      if (!openFigure.offsetWidth || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      openFigure.click();
+    });
+  }
+
+  // The leaderboard is rebuilt on filter changes. Observe the table as well as
+  // its viewport so the scroll hint is only present when columns are offscreen.
+  if ('ResizeObserver' in window) {
+    const tableSizes = new ResizeObserver(entries => {
+      for (const { target } of entries) {
+        const wrap = target.closest('.table-wrap');
+        const scrollable = wrap.scrollWidth > wrap.clientWidth + 1;
+        wrap.classList.toggle('has-overflow', scrollable);
+        if (scrollable) wrap.tabIndex = 0;
+        else wrap.removeAttribute('tabindex');
+      }
+    });
+    document.querySelectorAll('.table-wrap table').forEach(table => {
+      const wrap = table.closest('.table-wrap');
+      wrap.setAttribute('role', 'region');
+      wrap.setAttribute('aria-label', table.caption?.textContent || 'Results table');
+      tableSizes.observe(wrap);
+      tableSizes.observe(table);
+    });
   }
 
   // --- Magnetic Hero Pill CTAs ---
