@@ -10,25 +10,25 @@
 <link rel="icon" type="image/svg+xml" href="static/images/favicon.svg">
 <link rel="stylesheet" href="static/vendor/katex/katex.min.css">
 <link rel="stylesheet" href="static/css/tokens.css?v=20261210b">
-<link rel="stylesheet" href="static/css/base.css?v=20261214mobile">
-<link rel="stylesheet" href="static/css/overview-fig.css?v=20261212">
-<link rel="stylesheet" href="static/css/diagrams.css?v=20261214mobile">
+<link rel="stylesheet" href="static/css/base.css?v=20261214guide">
+<link rel="stylesheet" href="static/css/overview-fig.css?v=20261214guide">
+<link rel="stylesheet" href="static/css/diagrams.css?v=20261214guide">
 <link rel="stylesheet" href="static/css/recovery.css?v=20261214mobile">
-<link rel="stylesheet" href="static/css/leaderboard.css?v=20261214mobile">
+<link rel="stylesheet" href="static/css/leaderboard.css?v=20261214guide">
 <link rel="stylesheet" href="static/css/visualizers.css?v=20261212a">
-<link rel="stylesheet" href="static/css/mobile.css?v=20261214mobile">
+<link rel="stylesheet" href="static/css/mobile.css?v=20261214guide">
 <script src="static/vendor/katex/katex.min.js" defer></script>
 <script src="static/vendor/katex/auto-render.min.js" defer></script>
 <script src="static/js/math.js?v=20261209" defer></script>
 <script src="static/js/data.js?v=20261212audit" defer></script>
-<script src="static/js/scroll.js?v=20261214mobile" defer></script>
-<script src="static/js/navigation.js?v=20261214mobile" defer></script>
+<script src="static/js/scroll.js?v=20261214guide" defer></script>
+<script src="static/js/navigation.js?v=20261214guide" defer></script>
 <script src="static/js/animations.js?v=20261214mobile" defer></script>
 <script src="static/js/recovery.js?v=20261214mobile" defer></script>
-<script src="static/js/leaderboard.js?v=20261214mobile" defer></script>
+<script src="static/js/leaderboard.js?v=20261214guide" defer></script>
 <script src="static/js/visualizers.js?v=20261214mobile" defer></script>
-<script src="static/js/research.js?v=20261214mobile" defer></script>
-<script src="static/js/taskwall.js?v=20261214mobile" defer></script>
+<script src="static/js/research.js?v=20261214guide" defer></script>
+<script src="static/js/taskwall.js?v=20261214guide" defer></script>
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:fixed;left:-9999px;top:-9999px;pointer-events:none;">
@@ -39,7 +39,7 @@
     </filter>
   </defs>
 </svg>
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#teaser">Skip to content</a>
 
 <header class="topbar wrap">
   <a class="wordmark" href="#top" aria-label="REGAIN home">
@@ -74,9 +74,10 @@
     <a class="mobile-section" href="#teaser">Teaser</a>
     <a href="#overview">Overview</a>
     <a href="#dataset">Dataset</a>
-    <a href="#insights">Insights</a>
+    <a href="#insights">Findings</a>
     <a href="#leaderboard">Leaderboard</a>
-    <a href="#real-robot">Real Robot</a>
+    <a href="#research">Q&amp;A</a>
+    <a href="#real-robot">Real robot</a>
     <a class="mobile-section" href="#takeaways">Conclusion</a>
     <a href="#citation">Citation</a>
   </nav>
@@ -159,10 +160,10 @@
         </div>
         <div class="hero-bottom">
           <nav class="links" aria-label="Project resources">
-            <a class="button primary" href="#teaser">Video <span aria-hidden="true">↗</span></a>
+            <a class="button primary" href="#teaser"><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor" aria-hidden="true"><path d="M1 1 11 7 1 13Z"/></svg>Teaser</a>
             <a class="button" href="#leaderboard">Leaderboard <span aria-hidden="true">↓</span></a>
-            <span class="button button-muted" aria-disabled="true">Paper · Code · Dataset · Coming soon</span>
           </nav>
+          <p class="resource-status">Paper, code and dataset coming soon</p>
         </div>
       </div>
       <a class="hero-scroll-cue" href="#teaser" aria-label="Scroll to teaser video">Scroll to explore ↓</a>
@@ -173,7 +174,8 @@
   <section class="teaser-section" id="teaser" aria-labelledby="teaser-title">
     <div class="wrap">
       <div class="teaser-head">
-        <h2 id="teaser-title">Teaser</h2>
+        <h2 id="teaser-title">Project video</h2>
+        <span><time datetime="PT2M36S">2 min 36 s</time></span>
       </div>
       <div class="teaser-player">
         <video class="teaser-video" controls loop playsinline preload="metadata" poster="static/videos/teaser-poster.jpg?v=8b9bd3e739" aria-label="REGAIN teaser overview video with narration and captions">
@@ -188,8 +190,8 @@
     <div class="wrap">
       <div class="section-header">
         <div>
-          <span class="section-kicker">01 · Overview · Fig. 3</span>
-          <h2 id="overview-title">Overview of REGAIN</h2>
+          <span class="section-kicker">01 · Overview</span>
+          <h2 id="overview-title">Can a robot finish a task after a mistake?</h2>
         </div>
         <button type="button" class="figure-open" aria-label="Enlarge overview figure" aria-haspopup="dialog" aria-controls="figure-viewer" hidden>
           <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -198,6 +200,20 @@
         </button>
       </div>
 
+      <nav class="track-guide" aria-label="Jump to results by evaluation track">
+        <a href="#board-detection">
+          <strong>Track 1 · Detection</strong>
+          <span>How close is the first alarm to the error?</span>
+        </a>
+        <a href="#board-recovery">
+          <strong>Track 2 · Recovery</strong>
+          <span>Can the robot repair the failed step?</span>
+        </a>
+        <a href="#board-rescue">
+          <strong>Track 3 · Rescue</strong>
+          <span>Does intervention improve task completion?</span>
+        </a>
+      </nav>
       <figure class="overview-figure">
         <a href="static/images/regain-arxiv-overview.webp" aria-label="Open Figure 3 at full resolution">
           <img src="static/images/regain-arxiv-overview.webp" width="3200" height="1140" loading="lazy"
@@ -220,35 +236,38 @@
     <div class="wrap">
       <div class="section-header">
         <div>
-          <span class="section-kicker">02 · Dataset Construction</span>
-          <h2 id="dataset-title">12,368 Y-Shaped Failure–Recovery Records</h2>
+          <span class="section-kicker">02 · Data generation</span>
+          <h2 id="dataset-title">12,368 Y-shaped failure and recovery records</h2>
+          <p class="section-lead">Each record follows the robot up to its first visible error. From that state, one path follows the original policy to failure and the other shows a verified correction.</p>
         </div>
       </div>
 
       <div class="subsection-head">
-        <h3>Task Suite</h3>
+        <h3>Task gallery</h3>
+        <span>38 simulation tasks across four platforms · 8 physical Franka tasks</span>
       </div>
       <div id="task-wall-mount" aria-label="Interactive 46-task visual gallery across four simulators and physical Franka"></div>
 
-      <!-- Stacked Dataset Blocks (no hidden tabs or hidden charts) -->
       <div class="dataset-stack">
         <div class="dataset-block">
           <div class="subsection-head">
-            <h3>Corpus Composition</h3>
+            <h3>Dataset composition</h3>
+            <span>9 source policies · 11 failure types · 7 recovery capabilities</span>
           </div>
           <div id="corpus-composition-mount" aria-label="Simulators, variants, and source RFM families breakdown"></div>
         </div>
 
         <div class="dataset-block">
           <div class="subsection-head">
-            <h3>11 Failure Types</h3>
+            <h3>Failure types</h3>
+            <span>Select a failure to compare it with its correction.</span>
           </div>
           <div id="fail11-gallery-mount"></div>
         </div>
 
         <div class="dataset-block">
           <div class="subsection-head">
-            <h3>Visual &amp; Embodiment Variants</h3>
+            <h3>Visual and embodiment variants</h3>
           </div>
           <div class="var4-grid" aria-label="Same-scene Original, Background, and Embodiment variants">
             <figure class="var4-card">
@@ -256,28 +275,28 @@
                 <img src="static/images/variants/original.jpg" alt="Original clean StackCube scene with Franka arm" loading="lazy" width="640" height="360">
                 <span class="var4-badge">Original</span>
               </div>
-              <figcaption><strong>Original records</strong><span>3,368</span></figcaption>
+              <figcaption><strong>Original setup</strong><span>3,368 (27.2%)</span></figcaption>
             </figure>
             <figure class="var4-card">
               <div class="var4-media">
                 <img src="static/images/variants/background.jpg" alt="Background randomized StackCube scene with pink table and green backdrop" loading="lazy" width="640" height="360">
                 <span class="var4-badge is-bg">Background</span>
               </div>
-              <figcaption><strong>Surface + Backdrop</strong><span>6,000</span></figcaption>
+              <figcaption><strong>New background</strong><span>6,000 (48.5%)</span></figcaption>
             </figure>
             <figure class="var4-card">
               <div class="var4-media">
                 <img src="static/images/variants/embodiment.jpg" alt="Embodiment variant with UR10e arm on identical scene" loading="lazy" width="640" height="360">
                 <span class="var4-badge is-emb">Embodiment</span>
               </div>
-              <figcaption><strong>Embodiment variants</strong><span>1,000</span></figcaption>
+              <figcaption><strong>New robot</strong><span>1,000 (8.1%)</span></figcaption>
             </figure>
             <figure class="var4-card">
               <div class="var4-media">
                 <img src="static/images/variants/combined.jpg" alt="Cross-embodiment xArm6 on identical scene" loading="lazy" width="640" height="360">
                 <span class="var4-badge is-comb">Combined</span>
               </div>
-              <figcaption><strong>Combined variants</strong><span>2,000</span></figcaption>
+              <figcaption><strong>Both changes</strong><span>2,000 (16.2%)</span></figcaption>
             </figure>
           </div>
         </div>
@@ -286,7 +305,7 @@
       <!-- Benchmark Comparison -->
       <div class="benchmark-compare">
         <div class="subsection-head">
-          <h3>Benchmark Comparison</h3>
+          <h3>Benchmark comparison</h3>
         </div>
         <div class="table-wrap">
           <table>
@@ -326,35 +345,35 @@
     </div>
   </section>
 
-  <!-- 5. Evaluation Insight -->
+  <!-- 5. Recovery in practice -->
   <section class="section is-alt" id="insights" aria-labelledby="insights-title">
     <div class="wrap">
       <div class="section-header">
         <div>
-          <span class="section-kicker">03 · Evaluation Insight</span>
-          <h2 id="insights-title">Four Empirical Findings Across the Closed Loop</h2>
+          <span class="section-kicker">03 · Recovery in practice</span>
+          <h2 id="insights-title">Four findings from detection to handoff</h2>
         </div>
       </div>
 
       <div class="insights-stack">
         <!-- Insight 01: Detection -->
-        <article class="insight-card is-t1">
+        <article class="insight-card is-t1" id="detection">
           <div class="insight-head">
             <div class="insight-title-col">
               <div class="insight-meta">
                 <span class="insight-index">01</span>
                 <span class="insight-track-tag">Streaming Detection</span>
               </div>
-              <h3>Accurate ≠ on time</h3>
+              <h3>Accurate monitors can raise late alarms</h3>
             </div>
             <div>
-              <p class="insight-body">Prefix <strong>GPT 6.1 Sol</strong> leads in bACC (<strong>85.33%</strong>) yet reaches only <strong>60.08 TWA</strong> at 5.46 s/query. Window queries push its FPR from <strong>9.9% to 89.3%</strong>; background shift drops <strong>LLaVA-OV-7B FS</strong> from 74.16 to 66.79 TWA.</p>
+              <p class="insight-body">With frames sampled from the full history, <strong>GPT 6.1 Sol</strong> achieves the highest balanced accuracy (85.33%). Its timing score is <strong>60.08 TWA</strong>, and each query takes 5.46 seconds. Showing only recent frames raises its false alarm rate from 9.9% to 89.3%.</p>
             </div>
           </div>
 
           <div class="t1-live-demo" data-t1-live aria-label="Streaming failure detection example on ManiSkill PickCube-v1 with real monitor alarm timestamps">
             <div class="qa-vis-title">
-              <span>Streaming detection</span>
+              <span>First alarms on ManiSkill · Pick cube</span>
               <span class="speed-badge" aria-label="Playback speed 1.5x">1.5×</span>
             </div>
             <div class="t1-live-grid">
@@ -426,7 +445,7 @@
               <h3>Astra repairs one in three failure states</h3>
             </div>
             <div>
-              <p class="insight-body"><strong>GPT-6 Astra</strong> repairs <strong>33.1% (248/750)</strong> of cases and leads in six of seven capabilities, yet solves <strong>0/21</strong> time-sensitive cases under physical clock (vs. <strong>38.1%</strong> paused, <strong>SFT 14.3%</strong> real-time) and <strong>14.8% (9/61)</strong> bimanual.</p>
+              <p class="insight-body"><strong>GPT-6 Astra</strong> repairs <strong>248 of 750 cases (33.1%)</strong> and leads in six of seven capability groups. It repairs 9 of 61 bimanual cases. In the 21 time-sensitive cases, Astra repairs eight when simulation pauses during reasoning and none when the clock keeps running.</p>
             </div>
           </div>
 
@@ -526,45 +545,45 @@
         </article>
 
         <!-- Insight 03: Takeover Timing -->
-        <article class="insight-card is-t2">
+        <article class="insight-card is-t2" id="timing">
           <div class="insight-head">
             <div class="insight-title-col">
               <div class="insight-meta">
                 <span class="insight-index">03</span>
                 <span class="insight-track-tag">Takeover Timing</span>
               </div>
-              <h3>Both early and late interventions degrade recovery</h3>
+              <h3>Recovery peaks at the first sign of error</h3>
             </div>
             <div>
-              <p class="insight-body">Both <strong>Recovery-SFT</strong> (<strong>16.0%</strong> at 0 s vs. 13.3% at −2 s) and <strong>Astra</strong> (<strong>13.3%</strong> at 0 s) peak at onset and drop on either side.</p>
+              <p class="insight-body">At error onset, <strong>Recovery-SFT</strong> repairs 16.0% of cases and <strong>Astra</strong> repairs 13.3%. Both rates drop when control changes hands earlier or later. For Recovery-SFT, taking over two seconds early lowers the rate to 13.3%.</p>
             </div>
           </div>
 
           <div class="insight-split">
             <div id="qa3-offset-mount" aria-label="Takeover offset curve for Recovery-SFT and Astra"></div>
             <aside class="insight-callout-box">
-              <span class="insight-callout-kicker">Action-Chunk Truncation</span>
-              <p>Across <strong>40 matched BGR alarms</strong> in RoboTwin, <strong>2 of 4</strong> failures rescued by a separate recoverer also succeed simply by truncating the active action chunk and re-querying the source policy.</p>
+              <span class="insight-callout-kicker">Replanning at the alarm</span>
+              <p>At 40 matched BGR alarms in RoboTwin, a separate recovery policy rescued four runs. We replayed the alarms, stopped the current action sequence and asked the original policy for a new one.</p>
               <div class="insight-callout-stat">
                 <strong>2 / 4</strong>
-                <span>rescued via chunk truncation alone</span>
+                <span>of those runs also succeeded with replanning alone</span>
               </div>
             </aside>
           </div>
         </article>
 
         <!-- Insight 04: Handoff & Online Harm -->
-        <article class="insight-card is-t3">
+        <article class="insight-card is-t3" id="handoff">
           <div class="insight-head">
             <div class="insight-title-col">
               <div class="insight-meta">
                 <span class="insight-index">04</span>
                 <span class="insight-track-tag">Online Task Rescue</span>
               </div>
-              <h3>Local repair ≠ task completion</h3>
+              <h3>Many tasks still fail after a successful repair</h3>
             </div>
             <div>
-              <p class="insight-body">Of <strong>248</strong> Astra repairs, <strong>55</strong> finish at handoff and the source policy completes <strong>73 / 193 (37.8%)</strong>, leaving <strong>120</strong> post-handoff failures. Online, false triggers cause harm (<strong>BGR −22.0 pp</strong> MS vs. <strong>Spotter + Astra +2.3 pp</strong> RT).</p>
+              <p class="insight-body">Of Astra’s <strong>248 repairs</strong>, 55 complete the task immediately. The original policy resumes the remaining 193 runs and finishes <strong>73 (37.8%)</strong>. The other 120 fail after the handoff.</p>
             </div>
           </div>
 
@@ -614,13 +633,18 @@
     </div>
   </section>
 
-  <!-- 6. Leaderboard (Stacked 3-Track Hub: Signature Chart + Full Table) -->
+  <!-- 6. Leaderboard -->
   <section class="section leaderboard-band" id="leaderboard" aria-labelledby="leaderboard-title">
     <div class="wrap">
       <div class="section-header">
         <div>
           <span class="section-kicker">04 · Leaderboard</span>
-          <h2 id="leaderboard-title">Benchmark Results Across Three Tracks</h2>
+          <h2 id="leaderboard-title">Results by evaluation track</h2>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Evaluation track" hidden>
+          <button type="button" role="tab" id="tab-detection" aria-controls="board-detection" aria-selected="true">Detection</button>
+          <button type="button" role="tab" id="tab-recovery" aria-controls="board-recovery" aria-selected="false" tabindex="-1">Recovery</button>
+          <button type="button" role="tab" id="tab-rescue" aria-controls="board-rescue" aria-selected="false" tabindex="-1">Rescue</button>
         </div>
       </div>
 
@@ -629,6 +653,7 @@
         <div id="board-detection" class="board-card">
           <div class="board-intro">
             <h3><span class="board-track-badge is-t1">Track 1</span> Streaming failure detection</h3>
+            <span>25 monitors · 1,500 sequences</span>
           </div>
           <div id="t1-controls-mount" class="board-mount"></div>
           <div id="t1-scatter-mount" class="board-mount"></div>
@@ -686,6 +711,7 @@
         <div id="board-recovery" class="board-card">
           <div class="board-intro">
             <h3><span class="board-track-badge is-t2">Track 2</span> State-conditioned stage recovery</h3>
+            <span>7 methods · 750 failure states</span>
           </div>
           <div id="t2-dumbbell-mount" class="board-mount"></div>
           <div class="table-wrap">
@@ -721,6 +747,7 @@
         <div id="board-rescue" class="board-card">
           <div class="board-intro">
             <h3><span class="board-track-badge is-t3">Track 3</span> Online task rescue</h3>
+            <span>7 systems · 3 simulators</span>
           </div>
           <div id="t3-controls-mount" class="board-mount"></div>
           <div id="t3-diverging-mount" class="board-mount"></div>
@@ -757,15 +784,50 @@
     </div>
   </section>
 
-  <!-- 7. Real Robot -->
+  <!-- 7. Research Q&A -->
+  <section class="section research-qa" id="research" aria-labelledby="research-title">
+    <div class="wrap qa-layout">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">05 · Research Q&amp;A</span>
+          <h2 id="research-title">Reading the results</h2>
+        </div>
+      </div>
+      <div class="qa-questions">
+        <details>
+          <summary>How does alarm timing affect the score?</summary>
+          <p>Track 1 assigns 25% of its timing score (TWA) to avoiding false alarms on successful runs. The remaining 75% rewards the first alarm on failed runs. An alarm at error onset earns full credit for that failure, an alarm 15 seconds early or late earns half, and a missed failure earns zero.</p>
+          <div id="twa-explorer-mount"></div>
+          <a href="#board-detection">Compare monitors</a>
+        </details>
+        <details>
+          <summary>Why do background changes matter?</summary>
+          <p>Changing the scene tests whether a monitor can recognize the same error in different surroundings. LLaVA-OV-7B FailSafe drops from 74.16 TWA on clean replays to 66.79 on randomized backgrounds. RoboMeter and Robo-Dopamine each change by at most two points.</p>
+          <a href="#detection">See the first alarms</a>
+        </details>
+        <details>
+          <summary>Why do the capability counts add up to more than 750?</summary>
+          <p>A single failure can require several skills, such as reorienting an object and placing it precisely. Track 2 counts each case once in the overall rate and once in each relevant capability group.</p>
+          <a href="#board-recovery">Compare recovery methods</a>
+        </details>
+        <details>
+          <summary>What counts as a rescue or a harm?</summary>
+          <p>Track 3 runs the same task twice from a matched start. A rescue turns a failure with intervention off into a success with it on. A harm reverses that outcome. On RoboTwin, Spotter with Astra rescued eight runs and disrupted four, for a net gain of four completions across 172 pairs.</p>
+          <a href="#board-rescue">Compare online results</a>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. Real robot -->
   <section class="section is-alt real-robot" id="real-robot" aria-labelledby="real-robot-title">
     <div class="wrap">
       <div class="section-header">
         <div>
-          <span class="section-kicker">05 · Real Robot</span>
-          <h2 id="real-robot-title">Physical Franka Validation</h2>
+          <span class="section-kicker">06 · Real robot</span>
+          <h2 id="real-robot-title">From simulation to Franka robots</h2>
         </div>
-        <p class="section-lead">8 physical Franka tasks (4 single-arm, 4 dual-arm) with π<sub>0.5</sub>.</p>
+        <p class="section-lead">4 single-arm and 4 dual-arm tasks with π<sub>0.5</sub></p>
       </div>
 
       <div class="real-agreement">
@@ -789,7 +851,7 @@
       </div>
 
       <p class="protocol-inline">
-        <strong>Physical Anchor Protocol (Hand-Aligned Projected Reference):</strong> Because hardware cannot deterministically snapshot hidden friction states, Track 2 physical failure states are approximated via replay-linked resets—replaying joint trajectories to the onset pose while hand-aligning objects to an overlaid camera projection of the onset frame.
+        <strong>To reset a physical trial,</strong> we replay the robot’s joint movements up to the first visible error and align objects by hand with an overlay of the recorded camera frame. This recreates the pose approximately, since contact conditions such as friction can vary.
       </p>
 
       <div class="rr-visual-split">
@@ -833,26 +895,29 @@
     </div>
   </section>
 
-  <!-- 8. Discussion & Conclusion -->
+  <!-- 9. Conclusion -->
   <section class="takeaway-section" id="takeaways" aria-labelledby="takeaways-title">
     <div class="wrap">
       <div class="takeaway-head">
-        <span class="section-kicker">06 · Discussion &amp; Conclusion</span>
-        <h2 id="takeaways-title">Discussion &amp; Conclusion</h2>
+        <span class="section-kicker">07 · Conclusion</span>
+        <h2 id="takeaways-title">What happens after control returns?</h2>
       </div>
       <div class="conclusion-prose">
-        <p>REGAIN treats failure handling as a full loop: a monitor raises an alarm, a recoverer repairs the state, and control returns to the source policy to finish the task. Replayable failure states let us compare each step under matched conditions, and physical trials agree with simulation in monitor rankings and recovery profiles.</p>
-        <p>The results point to a distinct challenge at each step. For detection, monitors must balance timeliness, accuracy, latency, and visual robustness: multi-second API calls cannot support closed-loop rescue, and task-tuned visual models remain sensitive to background shifts. For recovery, time-sensitive and bimanual failures remain largely unsolved, even for the strongest recoverer we evaluate. For the handoff, repaired states are often unfamiliar to the source policy, so training policies through the handoff, rather than treating recovery as a separate module, is a promising direction.</p>
+        <p>REGAIN follows each failure from the first alarm through repair and handoff. A slow monitor can miss the moment to intervene. A false alarm can interrupt a successful run. Even after a repair, the robot may face a state its original policy rarely encountered during training.</p>
+        <p>In our experiments, the original policy finished <strong>73 of 193</strong> tasks that still needed work after Astra’s repair. One direction for future research is to train the policy to resume from the states that recovery actually produces.</p>
       </div>
     </div>
   </section>
 
-  <!-- 9. Citation -->
+  <!-- 10. Citation -->
   <section class="citation-section" id="citation" aria-labelledby="citation-title">
     <div class="wrap">
       <div class="citation-grid">
         <div class="citation-copy">
-          <h2 id="citation-title">Citation</h2>
+          <span class="section-kicker">08 · Citation</span>
+          <h2 id="citation-title">Cite REGAIN</h2>
+          <p><cite>Understanding Failure Handling in Robot Foundation Models</cite></p>
+          <p>Preprint · 2026</p>
         </div>
         <div class="bibtex-wrap">
           <div class="bibtex-bar">
@@ -877,7 +942,7 @@
 <footer class="footer">
   <div class="footer-inner">
     <a class="wordmark" href="#top">REGAIN</a>
-    <span>Self-hosted assets</span>
+    <a class="back-to-top" href="#top">Back to top <span aria-hidden="true">↑</span></a>
   </div>
 </footer>
 </body>

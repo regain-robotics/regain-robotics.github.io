@@ -47,17 +47,6 @@
 .compact-layout .paper-affiliations { font-size: clamp(11px, 3.1vw, 13px); }
 .compact-layout .hero-bottom .links { gap: 8px; }
 .compact-layout .hero-bottom .button { min-width: 0; gap: 10px; padding: 11px 14px; }
-.compact-layout .hero-bottom .button-muted {
-  justify-content: center;
-  flex-basis: 100%;
-  border: none;
-  min-height: 0;
-  background: none;
-  padding: 6px 0;
-  font-size: 12px;
-  color: #e4e4e8;
-  backdrop-filter: none;
-}
 .compact-layout .hero-scroll-cue { white-space: nowrap; bottom: 8px; }
 
 /* One tap opens every section, including those beyond the width of the phone. */
@@ -101,7 +90,7 @@
   position: absolute;
   inset: calc(100% + 8px) -1px auto;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
   padding: 8px;
   max-height: calc(100svh - var(--nav-clearance));
@@ -121,9 +110,10 @@
 .compact-layout .topbar nav a,
 .compact-layout .topbar nav a.mobile-section {
   display: flex;
-  padding: 9px 12px;
+  padding: 9px 2px;
+  justify-content: center;
   min-height: 46px;
-  font-size: 14px;
+  font-size: clamp(12px, 3.6vw, 14px);
   color: var(--ink-body);
   border-radius: var(--radius-sm);
 }
@@ -135,60 +125,10 @@
   .compact-layout .topbar { transition-property: none; }
 }
 
-/* Keep the full paper figure reachable with native two-axis scrolling. */
-.figure-open { display: none; }
-@media (max-width: 960px) {
-  #overview .section-header { gap: 8px; flex-wrap: nowrap; align-items: flex-end; }
-  .figure-open:not([hidden]) {
-    display: grid;
-    place-items: center;
-    flex: 0 0 44px;
-    height: 44px;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
-    cursor: zoom-in;
-  }
-}
-html:has(.figure-viewer[open]) { overflow: hidden; }
-.figure-viewer[open] {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  width: 100%;
-  max-width: none;
-  height: 100dvh;
-  max-height: none;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  color: var(--ink);
-  background: var(--surface);
-}
-.figure-viewer form {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: max(8px, env(safe-area-inset-top)) 14px 8px;
-  border-bottom: 1px solid var(--line);
-  font-size: 14px;
-}
-.figure-viewer strong { margin-right: auto; }
-.figure-viewer button {
-  padding-inline: 12px;
-  min-height: 44px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--bg);
-  cursor: pointer;
-}
-.figure-pan { min-width: 0; display: flex; overflow: auto; overscroll-behavior: contain; }
-.figure-pan img { width: 1440px; flex: none; margin: auto; max-width: none; height: auto; }
-.figure-pan.is-fitted img { width: 100%; max-height: 100%; object-fit: contain; }
-
 @media (max-width: 700px) {
   :root { --gutter: clamp(14px, 4.2vw, 24px); }
   .section, .teaser-section, .takeaway-section, .citation-section { padding-block: 40px; }
-  .section-header, .takeaway-head { margin-bottom: 20px; }
+  .section-header { margin-bottom: 20px; }
   .section-header { padding-bottom: 16px; }
   .section-header h2, .takeaway-head h2 {
     font-size: clamp(24px, 6.8vw, 30px);
@@ -209,7 +149,7 @@ html:has(.figure-viewer[open]) { overflow: hidden; }
   .insight-callout-stat strong { white-space: nowrap; }
   .conclusion-prose p { font-size: 15px; line-height: 1.65; }
   .citation-grid { gap: 12px; }
-  .citation-copy h2 { margin: 0; }
+  .citation-copy h2 { margin-bottom: 6px; }
   .bibtex-box { padding: 14px; }
   .bibtex-bar { padding: 6px 10px 6px 14px; }
   .copy-btn { min-height: 44px; padding-inline: 14px; font-size: 13px; }
@@ -218,7 +158,6 @@ html:has(.figure-viewer[open]) { overflow: hidden; }
 /* Dataset gallery and comparison panels */
 @media (max-width: 960px) {
   .tw-shell { padding: 10px; }
-  .tw-legend { display: none; }
   .tw-tabs {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -360,6 +299,7 @@ html:has(.figure-viewer[open]) { overflow: hidden; }
 
 @media (max-width: 700px) {
   #leaderboard .board-intro { margin: 0 0 16px; }
+  #leaderboard .board-intro > span { font-size: 11px; }
   #leaderboard .board-intro h3 {
     display: grid;
     justify-items: start;
@@ -372,7 +312,7 @@ html:has(.figure-viewer[open]) { overflow: hidden; }
   .seg-group { display: grid; width: 100%; gap: 3px; }
   #t1-controls-mount .seg-group { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #t1-controls-mount .seg-wrap:first-child .seg-group { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  #t3-controls-mount .seg-group { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #t3-controls-mount .seg-group { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .seg-btn {
     min-height: 44px;
     padding: 6px 3px;

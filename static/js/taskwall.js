@@ -3,15 +3,6 @@
   const mount = document.getElementById('task-wall-mount');
   if (!mount) return;
 
-  const PLATFORMS = [
-    { id: 'all',      label: 'All Tasks',   count: 46, meta: '38 simulation tasks across 4 platforms + 8 physical Franka tasks' },
-    { id: 'robotwin', label: 'RoboTwin',    count: 19, meta: '19 single & dual-arm tabletop tasks · Original + 9,000-pool variants' },
-    { id: 'maniskill',label: 'ManiSkill',   count: 9,  meta: '9 single-arm Franka tasks · Original + visual & embodiment variants' },
-    { id: 'robolab',  label: 'RoboLab',     count: 5,  meta: '5 tabletop tasks · Original + visual variants' },
-    { id: 'robodojo', label: 'RoboDojo',    count: 5,  meta: '5 dual-arm ARX-X5 tasks · Original failures only' },
-    { id: 'real',     label: 'Real Franka', count: 8,  meta: '8 physical Franka tasks (4 single-arm + 4 dual-arm) · π0.5 validation' }
-  ];
-
   const TASKS = [
     // --- RoboTwin (19) ---
     { p: 'robotwin', name: 'Place Shoe', arm: 'Dual', img: 'rt-place_shoe.jpg', video: 'static/videos/recovery/ax0_robotwin_corr.mp4', featured: true },
@@ -78,18 +69,18 @@
     real: 'Real Franka'
   };
 
+  const platforms = Object.entries(PLATFORM_LABEL).map(([id, label]) => ({
+    id, label, tasks: TASKS.filter(task => task.p === id)
+  }));
+  const filtersById = new Map([['all', TASKS], ...platforms.map(p => [p.id, p.tasks])]);
+
   mount.innerHTML = `
     <div class="tw-shell">
       <div class="tw-bar">
-        <div class="tw-legend" aria-label="Task counts by platform">
-          ${PLATFORMS.slice(1).map((p) => `
-            <span class="tw-legend-item is-${p.id}"><i></i><strong>${p.label}</strong> ${p.count}</span>
-          `).join('')}
-        </div>
         <div class="tw-tabs" role="group" aria-label="Filter tasks by platform">
-          ${PLATFORMS.map(p => `
+          ${[{ id: 'all', label: 'All tasks', tasks: TASKS }, ...platforms].map(p => `
             <button type="button" class="tw-tab" data-tw-platform="${p.id}" aria-controls="task-grid">
-              ${p.label} <span>${p.count}</span>
+              ${p.label} <span>${p.tasks.length}</span>
             </button>
           `).join('')}
         </div>
@@ -180,26 +171,28 @@
     return [task, card];
   }));
 
-  // Keep all platforms represented before expanding the phone gallery.
-  const samples = PLATFORMS.slice(1).flatMap(({ id }) =>
-    TASKS.filter(t => t.p === id && t.featured).slice(0, id === 'real' ? 2 : 1)
+  // Keep the same first row when the gallery expands or the viewport changes.
+  const samples = platforms.flatMap(({ id, tasks }) =>
+    tasks.filter(task => task.featured).slice(0, id === 'real' ? 2 : 1)
   );
-  const allTasks = samples.concat(TASKS.filter(t => !samples.includes(t)));
+  const more = platforms.flatMap(({ tasks }) =>
+    tasks.filter(task => task.featured && !samples.includes(task)).slice(0, 2)
+  ).slice(0, 6);
+  const allTasks = [...new Set([...samples, ...more, ...TASKS])];
 
   function render() {
     stopPreview?.();
-    let visible = TASKS;
-    if (compact.matches) {
-      visible = expanded ? allTasks : samples;
-      if (platform !== 'all') visible = TASKS.filter(t => t.p === platform);
-    }
+    const shown = compact.matches ? samples.length : samples.length + more.length;
+    const visible = platform === 'all'
+      ? (expanded ? allTasks : allTasks.slice(0, shown))
+      : filtersById.get(platform);
     gridEl.replaceChildren(...visible.map(task => cards.get(task)));
     filters.forEach(btn => {
       const active = btn.dataset.twPlatform === platform;
       btn.setAttribute('aria-pressed', String(active));
       btn.classList.toggle('is-active', active);
     });
-    expand.hidden = !compact.matches || platform !== 'all';
+    expand.hidden = platform !== 'all';
     expand.setAttribute('aria-expanded', String(expanded));
     expand.textContent = expanded ? 'Show fewer tasks' : `Show all ${TASKS.length} tasks`;
   }

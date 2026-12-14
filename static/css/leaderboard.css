@@ -1,30 +1,43 @@
-/* Leaderboard charts, spring-pill tabs, segmented controls, and sortable Booktabs tables on Warm Gallery Paper. */
+/* Leaderboard track switch, charts and sortable result tables. */
+#leaderboard .section-header { align-items: end; }
 
-#leaderboard .board-intro {
-  margin-top: 22px;
-  margin-bottom: 14px;
-  align-items: center;
-}
-
-/* Editorial Monochrome Spring-Pill Tab Bar */
-#leaderboard .tabs {
-  border: 1px solid var(--line, rgba(17, 19, 24, 0.09));
-  background: var(--surface, #ffffff);
-  box-shadow: 0 2px 10px -6px rgba(17, 19, 24, 0.12);
+#leaderboard .tabs:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xs);
 }
 
 #leaderboard .tabs button {
-  font-family: var(--font-sans, "Inter", sans-serif);
   min-height: 44px;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-body);
+  font-size: 14px;
+  font-weight: 560;
+  cursor: pointer;
+  transition: background .16s, color .16s;
 }
 
+#leaderboard .tabs button:hover { background: var(--bg-alt); }
 #leaderboard .tabs button[aria-selected="true"] {
-  color: var(--ui-active-ink, #ffffff);
+  background: var(--ui-active-bg);
+  color: var(--ui-active-ink);
 }
 
-#leaderboard .tab-indicator {
-  background: var(--ui-active-bg, #141519);
-  box-shadow: 0 4px 12px -4px rgba(17, 19, 24, 0.28);
+#leaderboard .board-intro {
+  margin-bottom: 18px;
+  align-items: center;
+}
+
+@media (max-width: 1030px) {
+  #leaderboard .tabs { width: 100%; }
 }
 
 .board-controls {
@@ -456,7 +469,13 @@
   font-family: var(--font-sans, "Inter", sans-serif);
   font-size: 12px;
   color: var(--ink-muted, #5c6370);
-  min-height: 20px;
+  min-height: calc(1lh + 11px);
+}
+
+@media (min-width: 701px) {
+  [data-t1-hover-readout]:empty::before { content: "Select a monitor to see both scores and its query time."; }
+  [data-t2-hover-readout]:empty::before { content: "Select a capability to compare recovery rates."; }
+  [data-t3-hover-readout]:empty::before { content: "Select a system to see how many tasks it rescued or disrupted."; }
 }
 
 .lb-chart-readout strong {
@@ -656,6 +675,7 @@
 .th-sort:hover { color: var(--ink, #111318); }
 .th-sort.is-sorted { color: var(--ink, #111318); font-weight: 600; }
 .sort-arrow { color: var(--ink, #111318); font-weight: 600; flex: 0 0 auto; }
+.sort-arrow:empty::before { content: "↕"; font-weight: 400; color: var(--ink-muted); }
 
 #leaderboard table {
   width: 100%;
@@ -1113,15 +1133,9 @@
 }
 
 @media (max-width: 600px) {
-  #leaderboard .tabs {
-    max-width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
   #leaderboard .tabs button {
-    min-height: 44px;
-    padding: 8px 12px;
-    font-size: 12.5px;
+    padding: 8px 2px;
+    font-size: 13px;
   }
   #leaderboard .board-intro { display: grid; gap: 10px; }
   .board-controls { gap: 12px; }

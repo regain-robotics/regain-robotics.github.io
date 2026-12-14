@@ -149,7 +149,12 @@
         }
         const arrow = isActive ? (activeDir === 'asc' ? ' ↑' : ' ↓') : '';
         btn.innerHTML = `<span class="th-label">${col.label}</span><span class="sort-arrow" aria-hidden="true">${arrow}</span>`;
-        btn.addEventListener('click', () => onSort(col.key, col.defaultDir || 'desc'));
+        btn.addEventListener('click', () => {
+          const index = th.cellIndex;
+          const focused = document.activeElement === btn;
+          onSort(col.key, col.defaultDir || 'desc');
+          if (focused) thead.rows[0].cells[index].querySelector('button').focus({ preventScroll: true });
+        });
         th.append(btn);
       }
       tr.append(th);
@@ -332,13 +337,13 @@
     const controls = document.createElement('div');
     controls.className = 'board-controls';
 
-    const viewCtrl = makeSegGroup('Regime', [
+    const viewCtrl = makeSegGroup('Replays', [
       ['total', 'Total (1,500)'],
       ['clean', 'Clean (1,000)'],
       ['random', 'Random (500)']
     ], 'total', () => { sortKey = null; render(); });
 
-    const familyCtrl = makeSegGroup('Family', [
+    const familyCtrl = makeSegGroup('Monitor family', [
       ['all', 'All (25)'],
       ['lightweight', 'Policy-Signal (9)'],
       ['vlm', 'Local Visual (8)'],
@@ -352,7 +357,7 @@
       const protocol = document.createElement('details');
       protocol.className = 'board-protocol';
       protocol.dataset.boardNotes = '';
-      protocol.innerHTML = `<summary>Evaluation details &amp; footnotes</summary><p>Table II pools 1,000 clean sequences and 500 background-randomized replays. TWA gives 25% weight to the true-negative rate and 75% to the timing-weighted failure score (τ = 15 s). A monitor that never alarms scores 25%. FS denotes FailSafe; † marks Qwen adaptations. Hover or click any scatter point or table row to inspect crosshairs and cross-highlight.</p>`;
+      protocol.innerHTML = `<summary>Evaluation details &amp; footnotes</summary><p>Table II combines 1,000 clean sequences with 500 background-randomized replays. Balanced accuracy (bACC) measures whether alarms are correct. TWA also rewards alarms close to error onset. A monitor that never raises an alarm scores 25% TWA. FS denotes FailSafe and † marks Qwen adaptations.</p>`;
       panel.append(protocol);
       window.REGAIN_RENDER_MATH?.(protocol);
     }
@@ -500,14 +505,25 @@
       const head = document.createElement('div');
       head.className = 'lb-chart-head';
       const regimeLabel = view === 'clean' ? 'Clean (1,000)' : view === 'random' ? 'Random (500)' : 'Total (1,500)';
-      head.innerHTML = `
-        <div class="lb-legend" aria-label="Monitor family symbols">
-          <span class="lb-leg-item"><i class="leg-dot is-signal"></i>Policy-Signal (9)</span>
-          <span class="lb-leg-item"><i class="leg-diamond is-vlm"></i>Local Visual (8)</span>
-          <span class="lb-leg-item"><i class="leg-square is-api-pre"></i>API Prefix (4)</span>
-          <span class="lb-leg-item"><i class="leg-square-hollow is-api-win"></i>API Window (4)</span>
-        </div>
-      `;
+      const legend = document.createElement('div');
+      legend.className = 'lb-legend';
+      legend.setAttribute('aria-label', 'Monitor families shown');
+      for (const [style, name, symbol] of [
+        ['signal', 'Policy signal', 'leg-dot is-signal'],
+        ['visual', 'Local visual', 'leg-diamond is-vlm'],
+        ['prefix', 'API prefix', 'leg-square is-api-pre'],
+        ['window', 'API window', 'leg-square-hollow is-api-win']
+      ]) {
+        const count = rows.filter(item => item.style === style).length;
+        if (!count) continue;
+        const entry = document.createElement('span');
+        entry.className = 'lb-leg-item';
+        const mark = document.createElement('i');
+        mark.className = symbol;
+        entry.append(mark, `${name} (${count})`);
+        legend.append(entry);
+      }
+      head.append(legend);
 
       const chartStage = document.createElement('div');
       chartStage.className = 't1-chart-stage';
@@ -628,7 +644,7 @@
         'Qwen3.5-4B FS†': view === 'random'
           ? { dx: -10, dy: 12, anchor: 'end', short: 'Qwen3.5-4B FS†' }
           : { dx: 9, dy: 12, anchor: 'start', short: 'Qwen3.5-4B FS†' },
-        'GPT 6.1 Sol (Prefix)': { dx: 8, dy: -6, anchor: 'start', short: 'GPT 6.1 Sol (85.3%)' },
+        'GPT 6.1 Sol (Prefix)': { dx: 8, dy: -6, anchor: 'start', short: 'GPT 6.1 Sol (Prefix)' },
         'Gemini 3.8 Flash (Prefix)': { dx: -9, dy: -7, anchor: 'end', short: 'Gemini 3.8 Flash' },
         'Hide-and-Seek': { dx: 8, dy: 4, anchor: 'start', short: 'Hide-and-Seek' },
         'FailureSpot': { dx: 8, dy: -6, anchor: 'start', short: 'FailureSpot (1.1 ms)' }
@@ -742,6 +758,8 @@
       const view = viewCtrl.value;
       const family = familyCtrl.value;
       let rows = TRACK1_DATA.filter(item => family === 'all' || item.family === family);
+      const sampleSize = { total: '1,500', clean: '1,000', random: '500' }[view];
+      panel.querySelector('.board-intro > span').textContent = `${rows.length} monitors · ${sampleSize} sequences`;
       if (!rows.some(item => item.name === activeMonitor)) activeMonitor = null;
 
       const colsByView = {
@@ -879,7 +897,7 @@
       const protocol = document.createElement('details');
       protocol.className = 'board-protocol';
       protocol.dataset.boardNotes = '';
-      protocol.innerHTML = `<summary>Evaluation details &amp; footnotes</summary><p>Figure 4 reports case-level Stage SR (%) across 750 common cases (500 clean + 250 background-randomized) grouped by required recovery capability. Astra's timely-intervention cell uses the physical clock (8/21 = 38.1% when physics pauses during reasoning); FailSafe's denominator includes eight technical holds. Click any numeric column header to sort.</p>`;
+      protocol.innerHTML = `<summary>Evaluation details &amp; footnotes</summary><p>Figure 4 reports the percentage of successful stage repairs across 500 clean cases and 250 background-randomized cases. Each method starts from the same failure states. Astra’s timely-intervention score uses the running clock. It repairs 8 of 21 cases (38.1%) when physics pauses during reasoning. FailSafe’s denominator includes eight technical holds.</p>`;
       panel.append(protocol);
     }
 
@@ -1140,11 +1158,11 @@
     const rowRefs = new Map();
     const barRefs = new Map();
 
-    const platCtrl = makeSegGroup('Env.', [
+    const platCtrl = makeSegGroup('Simulator', [
       ['all', 'All (10)'],
-      ['MS', 'MS (6)'],
-      ['RT', 'RT (3)'],
-      ['RL', 'RL (1)']
+      ['MS', 'ManiSkill (6)'],
+      ['RT', 'RoboTwin (3)'],
+      ['RL', 'RoboLab (1)']
     ], 'all', render);
 
     controls.append(platCtrl.el);
@@ -1154,7 +1172,7 @@
       const protocol = document.createElement('details');
       protocol.className = 'board-protocol';
       protocol.dataset.boardNotes = '';
-      protocol.innerHTML = `<summary>Evaluation details &amp; footnotes</summary><p>Table IV uses a separate matched OFF baseline for each system and environment. OFF → ON counts task completions across paired starts; Rescue and Harm count pairs that flip in either direction; Net Gain is the percentage-point difference between Rescue and Harm. Click any bar or column header to inspect.</p>`;
+      protocol.innerHTML = `<summary>Evaluation details &amp; footnotes</summary><p>Table IV compares runs with intervention off and on from the same starting state and policy seed. Each system has its own baseline. The diamond marks the number of rescues minus harms. Dividing by the number of paired starts and multiplying by 100 gives the change in success rate in percentage points (pp).</p>`;
       panel.append(protocol);
       window.REGAIN_RENDER_MATH?.(protocol);
     }
@@ -1173,7 +1191,7 @@
 
     const cols = [
       { label: 'System' },
-      { label: 'Env.' },
+      { label: 'Simulator' },
       { label: 'N', key: 'n' },
       { label: 'OFF → ON' },
       { label: 'Rescue', key: 'rescue' },
@@ -1258,7 +1276,7 @@
           tabindex: '0',
           role: 'button',
           style: `--t3-delay: ${idx * 28}ms`,
-          'aria-label': `${item.system} ${item.env}: ${item.rescue} rescued, ${item.harm} harmed, net ${fmtSigned(item.delta, 1)} pp`
+          'aria-label': `${item.system} ${item.envLabel}: ${item.rescue} rescued, ${item.harm} harmed, net ${fmtSigned(item.delta, 1)} pp`
         });
 
         g.append(svgEl('rect', { x: 4, y: rowTop + 1, width: W - 8, height: rowH - 2, rx: 4, class: 't3-row-bg' }));
@@ -1268,7 +1286,7 @@
           y: labelY,
           'text-anchor': compact ? 'start' : 'end',
           class: 't3-sys-label'
-        }, `${item.system} · ${item.env}`));
+        }, `${item.system} · ${item.envLabel}`));
 
         // Harm bar (-H to 0)
         if (item.harm > 0) {
@@ -1376,6 +1394,10 @@
       const plat = platCtrl.value;
       buildSortableHeader(thead, cols, sortKey, sortDir, onSort);
       let filtered = TRACK3_DATA.filter(d => plat === 'all' || d.env === plat);
+      const systemCount = new Set(filtered.map(item => item.system)).size;
+      const scope = plat === 'all' ? '3 simulators' : filtered[0].envLabel;
+      panel.querySelector('.board-intro > span').textContent =
+        `${systemCount} system${systemCount === 1 ? '' : 's'} · ${scope}`;
       if (!filtered.some(item => itemKey(item) === activeKey)) activeKey = null;
       if (sortKey) {
         const mult = sortDir === 'asc' ? 1 : -1;
@@ -1392,13 +1414,14 @@
         const key = itemKey(item);
         const tr = document.createElement('tr');
         tr.append(
-          makeTagCell(item.env, 'plat'),
+          makeTagCell(item.envLabel, 'plat'),
           makeCell(String(item.n)),
           makeRatioCell(item.offOn),
           makeCell(String(item.rescue), item.rescue > 0 ? 'cell-rescue' : 'cell-zero'),
           makeCell(String(item.harm), item.harm > 0 ? 'cell-harm' : 'cell-zero'),
           makeDeltaBadgeCell(item.delta, 1)
         );
+        const offCount = parseInt(item.offOn, 10);
         const detail = buildDetailBlock(
           `${item.system} · ${item.envLabel || item.env} paired online execution`,
           [
@@ -1407,8 +1430,9 @@
             ['Rescue / Harm', `${item.rescue} rescued · ${item.harm} harmed`],
             ['Net change Δ', `${fmtSigned(item.delta, 1)} pp`]
           ],
-          ['Summary', 'Detail'],
-          [['Outcome', item.note]],
+          ['Matched trials', 'Count'],
+          [['Both succeeded', String(offCount - item.harm)],
+           ['Both failed', String(item.n - offCount - item.rescue)]],
           item.note
         );
         const ref = attachDetailToggle(tr, tbody, `det-t3-${idx}`, '', item.system, detail, colSpan);

@@ -393,6 +393,8 @@
     new ResizeObserver(() => {
       if (compactView.matches && hero.offsetHeight !== heroHeight) measureMorph();
     }).observe(hero);
+    // Filters and questions can change the page length without a scroll event.
+    new ResizeObserver(updateProgress).observe(document.body);
   }
 
   // Elastic hinge at the upper boundary of the hero
@@ -466,14 +468,21 @@
   }, { passive: false });
 
   // Offset-aware smooth anchor scrolling so fixed .topbar never overlaps section <h2>
-  function scrollToSectionTarget(href) {
+  function scrollToSectionTarget(href, fromKeyboard) {
+    const target = document.getElementById(href.slice(1));
+    if (!target) return false;
+    const section = target.closest('#leaderboard') || target;
+    if (fromKeyboard) {
+      const focusTarget = section.querySelector('.tabs [aria-selected="true"]') ||
+        section.querySelector('h2, h3') || section;
+      if (!focusTarget.hasAttribute('tabindex')) focusTarget.tabIndex = -1;
+      focusTarget.focus({ preventScroll: true });
+    }
     if (href === '#top' || href === '#main') {
       scrollTo({ top: 0, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
       return true;
     }
-    const target = document.querySelector(href);
-    if (!target) return false;
-    const heading = target.querySelector('.section-header, h2:not(.sr-only)') || target;
+    const heading = section.querySelector('.section-header, h2:not(.sr-only)') || section;
     const clearance = compactView.matches ? 82 : 96;
     const destination = Math.max(0, scrollY + heading.getBoundingClientRect().top - clearance);
     scrollTo({ top: destination, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
@@ -481,13 +490,14 @@
   }
 
   addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     const link = event.target.closest('a[href^="#"]');
     if (!link) return;
     const href = link.getAttribute('href');
     if (!href || href === '#') return;
-    if (scrollToSectionTarget(href)) {
+    if (scrollToSectionTarget(href, event.detail === 0)) {
       event.preventDefault();
-      if (history.pushState) history.pushState(null, '', href);
+      if (location.hash !== href) history.pushState(null, '', href);
     }
   });
 
@@ -496,7 +506,7 @@
   const bibEl = document.getElementById('bibtex-code');
   if (copyBtn && bibEl) {
     copyBtn.addEventListener('click', async () => {
-      const text = bibEl.innerText.trim();
+      const text = bibEl.textContent.trim();
       try {
         await navigator.clipboard.writeText(text);
         const orig = copyBtn.textContent;

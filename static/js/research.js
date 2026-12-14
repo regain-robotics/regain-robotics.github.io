@@ -53,7 +53,6 @@
     if ((!legacyMount && !chartSlot && !compMount) || !Array.isArray(DATA.FAILURE_TAXONOMY)) return;
 
     const taxonomy = DATA.FAILURE_TAXONOMY;
-    const augmentations = DATA.AUGMENTATIONS || [];
     const families = DATA.RFM_FAMILIES || [];
     const meta = DATA.CORPUS_META || { totalRecords: 12368, totalTasks: 38, totalSourcePolicies: 9, top4Pct: 80.3, longTailPct: 19.7 };
 
@@ -214,13 +213,10 @@
       { name: 'Cosmos3-Edge', fam: 'WAM', count: 342,  pct: 2.9,  color: 'var(--fam-wam)' }
     ];
 
-    const variantStats = augmentations.map(v => ({
-      ...v, name: v.label, color: 'var(--accent)'
-    }));
     const capStats = [...DATA.TRACK2_CAPABILITIES].sort((a, b) => b.n - a.n)
       .map(c => ({ name: c.label, count: c.n }));
 
-    function buildBarList(items, maxVal, opts = {}) {
+    function buildBarList(items, total) {
       const ul = el('ul', { className: 'stat-bars' });
       items.forEach(it => {
         const li = el('li', { className: 'stat-bar-row' });
@@ -229,16 +225,15 @@
         if (it.fam) {
           nameSpan.appendChild(el('em', { className: `stat-fam-tag is-${it.fam.toLowerCase()}` }, it.fam));
         } else if (it.tasks) {
-          nameSpan.appendChild(el('em', { className: 'stat-sub-tag' }, `${it.tasks}t`));
+          nameSpan.appendChild(el('em', { className: 'stat-sub-tag' }, `${it.tasks} tasks`));
         }
-        const valText = opts.pctOnly === false
-          ? fmtNum(it.count)
-          : `${fmtNum(it.count)} (${it.pct.toFixed(1)}%)`;
+        const pct = it.pct ?? 100 * it.count / total;
+        const valText = `${fmtNum(it.count)} (${pct.toFixed(1)}%)`;
         top.append(nameSpan, el('span', { className: 'stat-bar-val' }, valText));
         const track = el('div', { className: 'stat-bar-track' });
         track.appendChild(el('span', {
           className: 'stat-bar-fill',
-          style: `width:${Math.max(2, (it.count / maxVal) * 100).toFixed(1)}%;background:${it.color || 'var(--accent)'}`
+          style: `width:${pct.toFixed(1)}%;background:${it.color || 'var(--accent)'}`
         }));
         li.append(top, track);
         ul.appendChild(li);
@@ -246,37 +241,28 @@
       return ul;
     }
 
-    // Col 1: Simulators + Variants
+    // The columns use different populations. Scale bars to their stated denominator.
     const col1 = el('div', { className: 'fig2-subblock' });
     col1.append(
-      el('h4', {}, 'By Platform (12,368)'),
-      buildBarList(platformStats, 7236),
-      el('h4', { className: 'stat-subhead' }, 'By Variant (12,368)'),
-      buildBarList(variantStats, 6000)
+      el('h4', {}, 'Platforms · 12,368 records'),
+      buildBarList(platformStats, meta.totalRecords),
+      el('h4', { className: 'stat-subhead' }, 'Model families · 12,368 records'),
+      buildBarList(families.map(f => ({ ...f, name: f.label, color: `var(${f.colorVar})` })), meta.totalRecords)
     );
 
-    // Appendix Table A.13 covers the original three-platform inventory.
     const col2 = el('div', { className: 'fig2-subblock' });
-    const pHead = el('div', { className: 'stat-head-row' });
-    pHead.append(
-      el('h4', {}, 'By Source Policy (12,000)'),
-      el('span', { className: 'stat-fam-legend' }, 'ManiSkill, RoboTwin and RoboLab · Table A.13')
-    );
     col2.append(
-      pHead, buildBarList(policyStats, 2583),
-      el('h4', { className: 'stat-subhead' }, 'By Model Family (12,368)'),
-      el('span', { className: 'stat-fam-legend' }, '9 source policies across 4 simulators, including OpenWAM on RoboDojo'),
-      buildBarList(families.map(f => ({ ...f, name: f.label, color: `var(${f.colorVar})` })), 6207)
+      el('h4', {}, 'Source policies · 12,000 records'),
+      buildBarList(policyStats, 12000),
+      el('p', { className: 'stat-fam-legend' }, 'Table A.13 covers three simulators. The full dataset also includes 368 RoboDojo records with OpenWAM among the source policies.')
     );
 
-    // Col 3: Recovery Capabilities (750-case cohort)
     const col3 = el('div', { className: 'fig2-subblock' });
-    const cHead = el('div', { className: 'stat-head-row' });
-    cHead.append(
-      el('h4', {}, 'By Capability (750 Eval Cases)'),
-      el('span', { className: 'stat-fam-legend' }, 'Multi-label')
+    col3.append(
+      el('h4', {}, 'Capabilities · 750 evaluation cases'),
+      buildBarList(capStats, 750),
+      el('p', { className: 'stat-fam-legend' }, 'A failure can require several capabilities. Each percentage uses all 750 Track 2 cases as the denominator.')
     );
-    col3.append(cHead, buildBarList(capStats, 457, { pctOnly: false }));
 
     if (chartSlot || compMount) {
       if (chartSlot) {
@@ -303,23 +289,23 @@
     if (!mount) return;
 
     const TAU = (DATA.TRACK1_META && DATA.TRACK1_META.tau) || 15;
-    const LAMBDA = (DATA.TRACK1_META && DATA.TRACK1_META.lambda) || 0.25;
     const twa = dt => 1 / (1 + (dt / TAU) ** 2);
 
     let isMissed = false;
-    let currentDt = 1.1;
+    let currentDt = 0;
 
     const wrap = el('div', { className: 'twa-explorer' });
     const head = el('div', { className: 'twa-exp-head' });
     head.append(
-      el('div', { className: 'qa-vis-title' }, 'Interactive TWA timing-weight curve'),
-      el('span', { className: 'twa-params' }, `Half-width ${TAU} s · FP weight ${LAMBDA}`)
+      el('div', { className: 'qa-vis-title' }, 'Credit for a single failure'),
+      el('span', { className: 'twa-params' }, `Half credit at ±${TAU} s`)
     );
 
     const presets = [
       { label: '−15 s', dt: -15, missed: false },
-      { label: '0 s (Onset)', dt: 0, missed: false },
+      { label: 'Onset', dt: 0, missed: false },
       { label: '+7.5 s', dt: 7.5, missed: false },
+      { label: '+15 s', dt: 15, missed: false },
       { label: '+30 s', dt: 30, missed: false },
       { label: 'Missed', dt: 35, missed: true }
     ];
@@ -337,13 +323,13 @@
     });
 
     // SVG Lorentzian Explorer
-    const W = 560, H = 198;
-    const xL = 44, xR = 474, xMiss = 528, yTop = 34, yBot = 158;
+    const W = 432, H = 186;
+    const xL = 38, xR = 354, xMiss = 398, yTop = 36, yBot = 154;
     const dtMin = -20, dtMax = 35;
     const xOf = dt => xL + ((dt - dtMin) / (dtMax - dtMin)) * (xR - xL);
     const yOf = w => yBot - w * (yBot - yTop);
 
-    const svg = svgEl('svg', { className: 'twa-svg', viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Interactive Lorentzian TWA decay kernel curve' });
+    const svg = svgEl('svg', { class: 'twa-svg', viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Timing weight peaks at error onset and falls to half at 15 seconds on either side.' });
 
     // ±tau shaded region (-15s to +15s)
     const xTauL = xOf(-TAU), xTauR = xOf(TAU);
@@ -351,10 +337,6 @@
       x: xTauL.toFixed(1), y: yTop, width: (xTauR - xTauL).toFixed(1), height: yBot - yTop,
       fill: 'var(--accent-soft)'
     }));
-    svg.appendChild(svgEl('text', {
-      x: ((xTauL + xTauR) / 2).toFixed(1), y: yBot - 10,
-      'text-anchor': 'middle', class: 'twa-svg-band-label'
-    }, `±${TAU} s band (weight ≥ 0.50)`));
 
     // Horizontal gridlines
     [0, 0.5, 1].forEach(val => {
@@ -382,7 +364,7 @@
     }));
 
     // Reference anchor dots (-15, 0, +7.5, +30, Missed)
-    [-15, 0, 7.5, 30].forEach(d => {
+    [-15, 0, 7.5, 15, 30].forEach(d => {
       svg.appendChild(svgEl('circle', {
         cx: xOf(d).toFixed(1), cy: yOf(twa(d)).toFixed(1), r: '3.2',
         fill: 'var(--surface)', stroke: d === 0 ? 'var(--sig-anchor)' : 'var(--accent)', 'stroke-width': '1.6'
@@ -396,11 +378,10 @@
     // X-axis labels
     [
       { x: xOf(-15), label: '−15s' },
-      { x: xOf(0), label: '0s (onset)' },
-      { x: xOf(7.5), label: '+7.5s' },
+      { x: xOf(0), label: 'Onset' },
       { x: xOf(15), label: '+15s' },
       { x: xOf(30), label: '+30s' },
-      { x: xMiss, label: '+∞' }
+      { x: xMiss, label: 'Missed' }
     ].forEach(tk => {
       svg.appendChild(svgEl('text', { x: tk.x.toFixed(1), y: yBot + 17, 'text-anchor': 'middle', class: 'twa-svg-tick' }, tk.label));
     });
@@ -412,16 +393,16 @@
     const cursorHalo = svgEl('circle', { class: 'twa-drag-halo', r: '10', fill: 'var(--sig-anchor, #c4760a)', opacity: '0.26' });
     const cursorDot = svgEl('circle', { r: '5.5', fill: 'var(--sig-anchor, #c4760a)', stroke: '#ffffff', 'stroke-width': '2' });
     dragGroup.append(dragHit, cursorHalo, cursorDot);
-    const cursorLabelBg = svgEl('rect', { width: '68', height: '19', rx: '5', class: 'twa-svg-live-bg', 'pointer-events': 'none' });
+    const cursorLabelBg = svgEl('rect', { width: '64', height: '22', rx: '5', class: 'twa-svg-live-bg', 'pointer-events': 'none' });
     const cursorLabel = svgEl('text', { 'text-anchor': 'middle', class: 'twa-svg-live', 'pointer-events': 'none' });
     svg.append(cursorLine, dragGroup, cursorLabelBg, cursorLabel);
 
     // Slider
     const sliderRow = el('div', { className: 'twa-slider-row' });
-    const sliderLabel = el('label', { for: 'twa-dt-slider', className: 'twa-slider-label' }, 'Alarm offset from onset (drag amber handle or slide)');
+    const sliderLabel = el('label', { for: 'twa-dt-slider', className: 'twa-slider-label' }, 'Alarm offset');
     const slider = el('input', {
       id: 'twa-dt-slider', type: 'range', min: String(dtMin), max: String(dtMax), step: '0.5', value: String(currentDt),
-      className: 'twa-slider', 'aria-label': 'Alarm offset delta t in seconds'
+      className: 'twa-slider', 'aria-label': 'Alarm offset from onset in seconds'
     });
     slider.addEventListener('input', () => {
       isMissed = false;
@@ -495,13 +476,13 @@
       cursorDot.setAttribute('cy', cy.toFixed(1));
       cursorDot.setAttribute('fill', isMissed ? 'var(--sig-fail)' : 'var(--sig-anchor, #c4760a)');
 
-      const labelX = Math.max(xL + 35, Math.min(xMiss - 18, cx));
+      const labelX = Math.max(xL + 32, Math.min(xMiss - 4, cx));
       const labelY = Math.max(18, cy - 17);
-      cursorLabelBg.setAttribute('x', (labelX - 34).toFixed(1));
-      cursorLabelBg.setAttribute('y', (labelY - 13).toFixed(1));
+      cursorLabelBg.setAttribute('x', (labelX - 32).toFixed(1));
+      cursorLabelBg.setAttribute('y', (labelY - 15).toFixed(1));
       cursorLabel.setAttribute('x', labelX.toFixed(1));
       cursorLabel.setAttribute('y', labelY.toFixed(1));
-      cursorLabel.textContent = isMissed ? 'w = 0.000' : `w = ${w.toFixed(3)}`;
+      cursorLabel.textContent = `${(w * 100).toFixed(1)}%`;
 
       presetBtns.forEach(p => {
         const active = (isMissed && p.missed) || (!isMissed && !p.missed && Math.abs(currentDt - p.dt) < 0.05);
@@ -509,31 +490,11 @@
         p.btn.setAttribute('aria-pressed', String(active));
       });
 
-      let status = 'Late alarm (weight < 0.50)';
-      let cls = 'is-late';
-      if (isMissed) {
-        status = 'Missed (weight = 0)';
-        cls = 'is-fail';
-      } else if (Math.abs(currentDt) <= 2) {
-        status = 'Near onset (weight ≥ 0.98)';
-        cls = 'is-rec';
-      } else if (currentDt < 0 && w >= 0.5) {
-        status = `Early within −${TAU} s (weight ≥ 0.50)`;
-        cls = 'is-rec';
-      } else if (currentDt < 0) {
-        status = 'Early false-lead risk';
-        cls = 'is-anchor';
-      } else if (w >= 0.5) {
-        status = `Within +${TAU} s (weight ≥ 0.50)`;
-        cls = 'is-rec';
-      }
-
       const dtStr = isMissed ? 'Missed' : `${currentDt > 0 ? '+' : currentDt < 0 ? '−' : ''}${Math.abs(currentDt).toFixed(1)} s`;
-      readoutBar.innerHTML = '';
-      readoutBar.append(
-        el('div', { className: 'twa-metric' }, [el('span', {}, 'Alarm offset'), el('strong', {}, dtStr)].reduce((frag, c) => (frag.appendChild(c), frag), document.createDocumentFragment())),
-        el('div', { className: 'twa-metric' }, [el('span', {}, 'Timing weight'), el('strong', {}, w.toFixed(3))].reduce((frag, c) => (frag.appendChild(c), frag), document.createDocumentFragment())),
-        el('span', { className: `twa-pill ${cls}` }, status)
+      slider.setAttribute('aria-valuetext', dtStr);
+      readoutBar.replaceChildren(
+        el('span', { className: 'twa-metric' }, ['Offset ', el('strong', {}, dtStr)]),
+        el('span', { className: 'twa-metric' }, ['Credit ', el('strong', {}, `${(w * 100).toFixed(1)}%`)])
       );
     }
 
@@ -1074,7 +1035,7 @@
     if (!mount || !f) return;
 
     const wrap = el('div', { className: 'qa4-funnel' });
-    wrap.appendChild(el('div', { className: 'qa-vis-title' }, 'Handoff bottleneck flow by Astra'));
+    wrap.appendChild(el('div', { className: 'qa-vis-title' }, 'What happens after Astra intervenes?'));
 
     const compact = narrowChart.matches;
     const W = compact ? 340 : 600, H = 228;
@@ -1249,8 +1210,8 @@
     const T3_ENVS = {
       maniskill: {
         label: 'ManiSkill',
-        titleParts: ['Track 3 counterfactuals · π', el('sub', {}, '0.5'), ' OFF vs. +BGR ON'],
-        meta: 'ManiSkill · BGR (3 rescues, 21 harms)',
+        titleParts: ['Online rescue with BGR'],
+        meta: 'ManiSkill · 3 rescues and 21 harms across 82 pairs',
         rescue: {
           task: 'Stack cube',
           speed: '',
@@ -1274,8 +1235,8 @@
       },
       robolab: {
         label: 'RoboLab',
-        titleParts: ['Track 3 counterfactuals · RoboLab + BGR'],
-        meta: 'RoboLab · BGR (3 rescues, 3 harms)',
+        titleParts: ['Online rescue with BGR'],
+        meta: 'RoboLab · 3 rescues and 3 harms across 100 pairs',
         rescue: {
           task: 'Banana & Rubik\'s cube',
           speed: '',

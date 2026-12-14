@@ -1,15 +1,6 @@
-// Section tracking, shared fluid highlights, and leaderboard tab transitions.
+// Section tracking, leaderboard navigation and the overview figure viewer.
 (() => {
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-
-  const tabbar = document.querySelector('.tabs');
-  const tabs = tabbar ? [...tabbar.querySelectorAll('[role="tab"]')] : [];
-  const tabIndicator = document.querySelector('.tab-indicator');
-  const boardStage = document.querySelector('.board-stage');
-  const boardPanels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
-  let indicatorAnimation;
-  let boardAnimations = [];
-  let boardGeneration = 0;
 
   function moveFluidIndicator(container, indicator, target, animation, animate) {
     if (!container || !indicator || !target) return animation;
@@ -34,93 +25,70 @@
     );
   }
 
-  function positionIndicator(tab, animate = false) {
-    indicatorAnimation = moveFluidIndicator(tabbar, tabIndicator, tab, indicatorAnimation, animate);
-  }
+  // Without JavaScript, all three result tables remain in document order.
+  const tabbar = document.querySelector('#leaderboard .tabs');
+  if (tabbar) {
+    const tabs = [...tabbar.querySelectorAll('[role="tab"]')];
+    const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
+    const boardHeading = tabbar.closest('.section-header');
 
-  function clearBoardTransition(selected) {
-    boardGeneration++;
-    boardAnimations.forEach(animation => animation.cancel());
-    boardAnimations = [];
-    if (boardStage) boardStage.style.height = '';
-    boardPanels.forEach((panel, index) => {
-      if (!panel) return;
-      panel.classList.remove('is-leaving');
-      panel.hidden = index !== selected;
-      panel.inert = index !== selected;
-      if (index === selected) panel.removeAttribute('aria-hidden');
-      else panel.setAttribute('aria-hidden', 'true');
-    });
-  }
-
-  function activate(tab) {
-    if (!boardStage || !tab) return;
-    const previous = tabs.findIndex(item => item.getAttribute('aria-selected') === 'true');
-    const next = tabs.indexOf(tab);
-    if (next === previous || previous < 0) return;
-    const oldHeight = boardStage.getBoundingClientRect().height;
-    const oldTransform = getComputedStyle(boardPanels[previous]).transform;
-    const oldOpacity = getComputedStyle(boardPanels[previous]).opacity;
-    positionIndicator(tab, true);
-    clearBoardTransition(next);
-    tabs.forEach(item => {
-      const selected = item === tab;
-      item.setAttribute('aria-selected', String(selected));
-      item.tabIndex = selected ? 0 : -1;
-    });
-    if (reducedMotion.matches) return;
-    const direction = next > previous ? 1 : -1;
-    const outgoing = boardPanels[previous];
-    const incoming = boardPanels[next];
-    const newHeight = incoming.offsetHeight;
-    outgoing.hidden = false;
-    outgoing.classList.add('is-leaving');
-    boardStage.style.height = `${newHeight}px`;
-    const timing = { duration: 440, easing: 'cubic-bezier(.25,.8,.25,1)' };
-    boardAnimations = [
-      outgoing.animate([{ transform: oldTransform, opacity: oldOpacity }, { transform: `translateX(${-direction * 100}%)`, opacity: 0 }], timing),
-      incoming.animate([{ transform: `translateX(${direction * 100}%)`, opacity: 0.35 }, { transform: 'translateX(0)', opacity: 1 }], timing),
-      boardStage.animate([{ height: `${oldHeight}px` }, { height: `${newHeight}px` }], timing)
-    ];
-    const generation = boardGeneration;
-    Promise.all(boardAnimations.map(animation => animation.finished)).then(() => {
-      if (generation === boardGeneration) clearBoardTransition(next);
-    }).catch(() => {});
-  }
-
-  function resetBoardLayout() {
-    if (!tabs.length) return;
-    const selected = Math.max(0, tabs.findIndex(tab => tab.getAttribute('aria-selected') === 'true'));
-    clearBoardTransition(selected);
-    positionIndicator(tabs[selected]);
-  }
-
-  if (tabs.length) {
-    addEventListener('resize', resetBoardLayout);
-    reducedMotion.addEventListener('change', resetBoardLayout);
-    document.fonts.ready.then(resetBoardLayout);
-    if (typeof ResizeObserver === 'function' && tabbar) {
-      new ResizeObserver(() => {
-        const selected = Math.max(0, tabs.findIndex(tab => tab.getAttribute('aria-selected') === 'true'));
-        positionIndicator(tabs[selected], false);
-      }).observe(tabbar);
+    function selectTrack(index, updateUrl = false) {
+      tabs.forEach((tab, i) => {
+        const active = i === index;
+        tab.setAttribute('aria-selected', String(active));
+        tab.tabIndex = active ? 0 : -1;
+        panels[i].hidden = !active;
+      });
+      const hash = '#' + panels[index].id;
+      if (updateUrl && location.hash !== hash) history.pushState(null, '', hash);
     }
-    resetBoardLayout();
+
+    function indexFor(hash) {
+      if (hash === '#leaderboard') return 0;
+      return panels.findIndex(panel => '#' + panel.id === hash);
+    }
 
     tabs.forEach((tab, index) => {
-      tab.addEventListener('click', () => activate(tab));
+      panels[index].setAttribute('role', 'tabpanel');
+      panels[index].setAttribute('aria-labelledby', tab.id);
+      tab.addEventListener('click', () => selectTrack(index, true));
       tab.addEventListener('keydown', event => {
-        let next;
-        if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
-        if (event.key === 'ArrowLeft') next = (index + tabs.length - 1) % tabs.length;
-        if (event.key === 'Home') next = 0;
-        if (event.key === 'End') next = tabs.length - 1;
-        if (next === undefined) return;
+        const dest = {
+          ArrowRight: (index + 1) % tabs.length,
+          ArrowLeft: (index + tabs.length - 1) % tabs.length,
+          Home: 0,
+          End: tabs.length - 1
+        }[event.key];
+        if (dest === undefined) return;
         event.preventDefault();
-        activate(tabs[next]);
-        tabs[next].focus();
+        selectTrack(dest, true);
+        tabs[dest].focus({ preventScroll: true });
       });
     });
+    selectTrack(Math.max(0, indexFor(location.hash)));
+    tabbar.hidden = false;
+
+    // Select the panel before measuring the destination in the window click handler.
+    document.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest('a[href^="#"]');
+      if (!link) return;
+      const index = indexFor(link.hash);
+      if (index < 0) return;
+      selectTrack(index);
+    });
+    addEventListener('popstate', () => {
+      const index = indexFor(location.hash);
+      if (index >= 0 || !location.hash) selectTrack(Math.max(0, index));
+    });
+    function restoreTrackLink() {
+      const index = indexFor(location.hash);
+      if (index < 0 || location.hash === '#leaderboard') return;
+      selectTrack(index);
+      boardHeading.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
+    addEventListener('pageshow', e => { if (!e.persisted) restoreTrackLink(); });
+    addEventListener('hashchange', restoreTrackLink);
   }
 
   // Topbar section-spy pill
@@ -218,7 +186,7 @@
     syncSectionNav(false);
   }
 
-  // On a phone, inspect the original figure without losing the reading position.
+  // Inspect the original figure without losing the reading position.
   const figureLink = document.querySelector('.overview-figure a');
   const openFigure = document.querySelector('.figure-open');
   const viewer = document.getElementById('figure-viewer');
@@ -247,14 +215,22 @@
   // The leaderboard is rebuilt on filter changes. Observe the table as well as
   // its viewport so the scroll hint is only present when columns are offscreen.
   if ('ResizeObserver' in window) {
-    const tableSizes = new ResizeObserver(entries => {
-      for (const { target } of entries) {
-        const wrap = target.closest('.table-wrap');
+    const pendingTables = new Set();
+    function updateTableHints() {
+      for (const wrap of pendingTables) {
+        if (!wrap.clientWidth) continue;
         const scrollable = wrap.scrollWidth > wrap.clientWidth + 1;
+        if (wrap.classList.contains('has-overflow') === scrollable) continue;
         wrap.classList.toggle('has-overflow', scrollable);
         if (scrollable) wrap.tabIndex = 0;
         else wrap.removeAttribute('tabindex');
       }
+      pendingTables.clear();
+    }
+    const tableSizes = new ResizeObserver(entries => {
+      // The hint itself changes the wrapper height. Write after this resize pass.
+      if (!pendingTables.size) requestAnimationFrame(updateTableHints);
+      for (const { target } of entries) pendingTables.add(target.closest('.table-wrap'));
     });
     document.querySelectorAll('.table-wrap table').forEach(table => {
       const wrap = table.closest('.table-wrap');

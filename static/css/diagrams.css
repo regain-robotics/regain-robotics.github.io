@@ -901,11 +901,64 @@ html.has-reveal .rrw-cov-bar.is-revealed span {
   color: var(--ink-muted);
 }
 
-/* --- Research Q&A 01: Interactive TWA Decay Kernel Explorer --- */
+/* Research questions and the timing example */
+.research-qa { background: var(--surface); }
+.qa-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.95fr);
+  gap: 24px 48px;
+  align-items: start;
+}
+.qa-layout .section-header { border: 0; padding: 0; margin: 0; }
+.qa-questions { border-top: 1px solid var(--line-strong); min-width: 0; }
+.qa-questions details { border-bottom: 1px solid var(--line-strong); }
+.qa-questions summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 62px;
+  padding: 17px 2px;
+  font-size: clamp(16px, 1.28vw, 19px);
+  line-height: 1.4;
+  font-weight: 570;
+  letter-spacing: -.02em;
+  cursor: pointer;
+  list-style: none;
+}
+.qa-questions summary::-webkit-details-marker { display: none; }
+.qa-questions summary::after {
+  content: "";
+  width: 16px;
+  height: 16px;
+  flex: none;
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat;
+}
+.qa-questions details[open] summary::after { background-size: 100% 1.5px, 0 0; }
+.qa-questions summary:hover, .qa-questions details[open] summary { color: var(--accent); }
+.qa-questions p { font-size: 15px; line-height: 1.65; max-width: 72ch; color: var(--ink-body); }
+.qa-questions a {
+  color: var(--accent);
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  margin: 4px 0 12px;
+  font-size: 14px;
+  font-weight: 550;
+  text-decoration: none;
+}
+.qa-questions a::after { content: "↑"; }
+.qa-questions a:hover { text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 900px) {
+  .qa-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
 #twa-explorer-mount {
-  border-top: 0;
-  border-bottom: 1px solid var(--line);
-  padding: 16px 0;
+  margin-block: 20px 6px;
+  max-width: 620px;
 }
 
 .twa-explorer {
@@ -982,8 +1035,9 @@ html.has-reveal .rrw-cov-bar.is-revealed span {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  touch-action: none;
+  touch-action: pan-y;
   user-select: none;
+  cursor: crosshair;
 }
 
 .twa-drag-handle {
@@ -1067,7 +1121,7 @@ html.has-reveal .rrw-cov-bar.is-revealed span {
   min-width: 0;
   width: 100%;
   accent-color: var(--accent);
-  height: 24px;
+  height: 36px;
   cursor: pointer;
 }
 
@@ -1087,10 +1141,7 @@ html.has-reveal .rrw-cov-bar.is-revealed span {
   display: inline-flex;
   align-items: baseline;
   gap: 8px;
-}
-
-.twa-metric span {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--ink-muted);
 }
 
@@ -1102,19 +1153,15 @@ html.has-reveal .rrw-cov-bar.is-revealed span {
   font-variant-numeric: tabular-nums;
 }
 
-.twa-pill {
-  font-family: var(--font-sans);
-  font-size: 11.5px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  padding: 3px 10px;
-  border-radius: 999px;
+@media (max-width: 600px) {
+  .twa-presets { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .twa-preset-btn { padding: 6px; min-height: 44px; border-radius: 8px; }
+  .twa-slider { height: 44px; }
+  .twa-svg .twa-svg-tick { font-size: 13px; }
+  .twa-svg .twa-svg-live { font-size: 13px; }
+  .twa-readout-bar { padding: 8px; gap: 6px; }
+  .twa-metric { gap: 5px; }
 }
-
-.twa-pill.is-rec { background: var(--sig-rec-bg); color: var(--sig-rec); }
-.twa-pill.is-anchor { background: var(--sig-anchor-bg); color: var(--sig-anchor); }
-.twa-pill.is-late { background: var(--sig-anchor-bg); color: var(--sig-anchor); }
-.twa-pill.is-fail { background: var(--sig-fail-bg); color: var(--sig-fail); }
 
 /* --- Research Q&A 02: Paired Astra vs. Runner-Up Capability Chart --- */
 .qa2-chart {
@@ -2146,7 +2193,6 @@ html.has-reveal .rrw-cov-bar.is-revealed span {
     min-height: 44px;
   }
   .fig2-seg-btn,
-  .twa-preset-btn,
   #t3-env-switcher button,
   .t3-env-btn,
   [data-t3-video-env] {
