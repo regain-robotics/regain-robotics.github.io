@@ -31,6 +31,15 @@
     const tabs = [...tabbar.querySelectorAll('[role="tab"]')];
     const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
     const boardHeading = tabbar.closest('.section-header');
+    const stage = panels[0].parentElement;
+
+    // A tab change may not involve any scrolling. In that case the browser can
+    // restore the panel's fragment instead of a saved position. Include the
+    // track controls in that fragment's scroll area even when the heading wraps.
+    function sizeTrackAnchors() {
+      const offset = stage.getBoundingClientRect().top - boardHeading.getBoundingClientRect().top;
+      for (const panel of panels) panel.style.scrollMarginTop = offset + 'px';
+    }
 
     function selectTrack(index, updateUrl = false) {
       tabs.forEach((tab, i) => {
@@ -40,7 +49,7 @@
         panels[i].hidden = !active;
       });
       const hash = '#' + panels[index].id;
-      if (updateUrl && location.hash !== hash) history.pushState(null, '', hash);
+      if (updateUrl && location.hash !== hash) history.pushState({ regain: true }, '', hash);
     }
 
     function indexFor(hash) {
@@ -67,6 +76,8 @@
     });
     selectTrack(Math.max(0, indexFor(location.hash)));
     tabbar.hidden = false;
+    sizeTrackAnchors();
+    if ('ResizeObserver' in window) new ResizeObserver(sizeTrackAnchors).observe(boardHeading);
 
     // Select the panel before measuring the destination in the window click handler.
     document.addEventListener('click', event => {
@@ -81,14 +92,19 @@
       const index = indexFor(location.hash);
       if (index >= 0 || !location.hash) selectTrack(Math.max(0, index));
     });
-    function restoreTrackLink() {
+    // Only a newly entered fragment needs positioning. Back and Forward already
+    // have a native scroll position, often in the middle of the result table.
+    function markTrackEntry() {
+      history.replaceState({ ...history.state, regain: true }, '');
+    }
+    if (indexFor(location.hash) >= 0 && !history.state?.regain) markTrackEntry();
+    addEventListener('hashchange', () => {
       const index = indexFor(location.hash);
-      if (index < 0 || location.hash === '#leaderboard') return;
+      if (index < 0 || history.state?.regain) return;
+      markTrackEntry();
       selectTrack(index);
       boardHeading.scrollIntoView({ block: 'start', behavior: 'instant' });
-    }
-    addEventListener('pageshow', e => { if (!e.persisted) restoreTrackLink(); });
-    addEventListener('hashchange', restoreTrackLink);
+    });
   }
 
   // Topbar section-spy pill

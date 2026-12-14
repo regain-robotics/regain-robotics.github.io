@@ -468,9 +468,7 @@
   }, { passive: false });
 
   // Offset-aware smooth anchor scrolling so fixed .topbar never overlaps section <h2>
-  function scrollToSectionTarget(href, fromKeyboard) {
-    const target = document.getElementById(href.slice(1));
-    if (!target) return false;
+  function scrollToSectionTarget(target, fromKeyboard, behavior = reducedMotion.matches ? 'instant' : 'smooth') {
     const section = target.closest('#leaderboard') || target;
     if (fromKeyboard) {
       const focusTarget = section.querySelector('.tabs [aria-selected="true"]') ||
@@ -478,15 +476,36 @@
       if (!focusTarget.hasAttribute('tabindex')) focusTarget.tabIndex = -1;
       focusTarget.focus({ preventScroll: true });
     }
-    if (href === '#top' || href === '#main') {
-      scrollTo({ top: 0, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
-      return true;
+    if (target.id === 'top' || target.id === 'main') {
+      scrollTo({ top: 0, behavior });
+      return;
     }
     const heading = section.querySelector('.section-header, h2:not(.sr-only)') || section;
     const clearance = compactView.matches ? 82 : 96;
     const destination = Math.max(0, scrollY + heading.getBoundingClientRect().top - clearance);
-    scrollTo({ top: destination, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
-    return true;
+    scrollTo({ top: destination, behavior });
+  }
+
+  // A fresh fragment URL initially aligns the outer section, before the fonts and
+  // generated charts have settled. Match the menu destination unless the reader
+  // has already moved on. Leave reload and history restoration to the browser.
+  const entryHash = location.hash;
+  const entry = entryHash ? document.getElementById(entryHash.slice(1)) : null;
+  if (entry?.matches('main > section, .board-card, .insight-card') &&
+      performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
+    const pending = new AbortController();
+    for (const type of ['pointerdown', 'wheel', 'keydown']) {
+      addEventListener(type, () => pending.abort(), { passive: true, signal: pending.signal });
+    }
+    addEventListener('pageshow', async () => {
+      await document.fonts.ready;
+      requestAnimationFrame(() => {
+        if (!pending.signal.aborted && location.hash === entryHash) {
+          scrollToSectionTarget(entry, false, 'instant');
+        }
+        pending.abort();
+      });
+    }, { once: true });
   }
 
   addEventListener('click', (event) => {
@@ -494,11 +513,13 @@
     const link = event.target.closest('a[href^="#"]');
     if (!link) return;
     const href = link.getAttribute('href');
-    if (!href || href === '#') return;
-    if (scrollToSectionTarget(href, event.detail === 0)) {
-      event.preventDefault();
-      if (location.hash !== href) history.pushState(null, '', href);
-    }
+    const target = href.length > 1 ? document.getElementById(href.slice(1)) : null;
+    if (!target) return;
+    event.preventDefault();
+    // Create the entry before scrolling so Back remembers the previous row
+    // even when reduced motion makes the jump instantaneous.
+    if (location.hash !== href) history.pushState({ regain: true }, '', href);
+    scrollToSectionTarget(target, event.detail === 0);
   });
 
   // One-click BibTeX copy
