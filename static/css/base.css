@@ -2296,10 +2296,12 @@ tr.compare-ours td {
 }
 
 .t3-pair-videos figure {
+  display: grid;
+  grid-template-rows: auto 1fr;
   border-radius: 6px;
   overflow: hidden;
   border: 1px solid var(--line);
-  background: #0e1014;
+  background: var(--surface);
 }
 
 .t3-pair-videos video {
