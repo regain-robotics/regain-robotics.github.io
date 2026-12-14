@@ -943,7 +943,30 @@
     });
   }
 
+  // Keep the poster unobstructed until playback, then hand off to native controls.
+  const teaser = document.querySelector('.teaser-video');
+  const startTeaser = document.querySelector('.teaser-start');
+  if (teaser && startTeaser) {
+    const revealControls = () => {
+      teaser.controls = true;
+      startTeaser.hidden = true;
+    };
+    teaser.addEventListener('play', revealControls, { once: true });
+    startTeaser.addEventListener('click', event => {
+      revealControls();
+      if (!event.detail) teaser.focus({ preventScroll: true });
+      teaser.play().catch(() => {
+        // Native controls remain available if the browser rejects playback.
+      });
+    });
+    if (teaser.paused) {
+      teaser.controls = false;
+      startTeaser.hidden = false;
+    }
+  }
+
   // --- 7. Track 3 Counterfactual Videos & Hero/Teaser Offscreen Lifecycle ---
+  const background = document.querySelector('.hero-bg-video');
   const managedVideos = [
     ...document.querySelectorAll('.t3-pair-videos video'),
     ...document.querySelectorAll('.hero-bg-video, .teaser-video')
@@ -965,19 +988,24 @@
     });
 
     if ('IntersectionObserver' in window) {
+      // The background player stays in the fixed shell as it becomes the navbar.
+      // Observe the section to stop decoding when the reader passes it.
+      const heroSection = background?.closest('.hero');
+      // Exclude the strip covered by the fixed navigation.
       const vidObs = new IntersectionObserver(ioEntries => {
         ioEntries.forEach(entry => {
-          const vid = entry.target;
-          if (entry.isIntersecting) visibleManaged.add(vid);
+          const vid = entry.target === heroSection ? background : entry.target;
+          const visible = entry.isIntersecting && entry.intersectionRatio >= .12;
+          if (visible) visibleManaged.add(vid);
           else visibleManaged.delete(vid);
-          if (!entry.isIntersecting || document.hidden || reducedMotion.matches) {
+          if (!visible || document.hidden || (reducedMotion.matches && !isTeaser(vid))) {
             vid.pause();
           } else if (!isTeaser(vid) && vid.dataset.userPaused !== '1') {
             vid.play().catch(() => {});
           }
         });
-      }, { threshold: 0.12 });
-      managedVideos.forEach(vid => vidObs.observe(vid));
+      }, { rootMargin: '-64px 0px 0px', threshold: 0.12 });
+      managedVideos.forEach(vid => vidObs.observe(vid === background ? heroSection : vid));
     }
 
     document.addEventListener('visibilitychange', () => {

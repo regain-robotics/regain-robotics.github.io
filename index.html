@@ -10,20 +10,20 @@
 <link rel="icon" type="image/svg+xml" href="static/images/favicon.svg">
 <link rel="stylesheet" href="static/vendor/katex/katex.min.css">
 <link rel="stylesheet" href="static/css/tokens.css?v=20261210b">
-<link rel="stylesheet" href="static/css/base.css?v=20261214guide">
+<link rel="stylesheet" href="static/css/base.css?v=20261214curve">
 <link rel="stylesheet" href="static/css/overview-fig.css?v=20261214guide">
 <link rel="stylesheet" href="static/css/diagrams.css?v=20261214guide">
 <link rel="stylesheet" href="static/css/recovery.css?v=20261214mobile">
 <link rel="stylesheet" href="static/css/leaderboard.css?v=20261214guide">
 <link rel="stylesheet" href="static/css/visualizers.css?v=20261212a">
-<link rel="stylesheet" href="static/css/mobile.css?v=20261214guide">
+<link rel="stylesheet" href="static/css/mobile.css?v=20261214curve">
 <script src="static/vendor/katex/katex.min.js" defer></script>
 <script src="static/vendor/katex/auto-render.min.js" defer></script>
 <script src="static/js/math.js?v=20261209" defer></script>
 <script src="static/js/data.js?v=20261212audit" defer></script>
-<script src="static/js/scroll.js?v=20261214links" defer></script>
+<script src="static/js/scroll.js?v=20261214round" defer></script>
 <script src="static/js/navigation.js?v=20261214links" defer></script>
-<script src="static/js/animations.js?v=20261214mobile" defer></script>
+<script src="static/js/animations.js?v=20261214curve" defer></script>
 <script src="static/js/recovery.js?v=20261214mobile" defer></script>
 <script src="static/js/leaderboard.js?v=20261214guide" defer></script>
 <script src="static/js/visualizers.js?v=20261214mobile" defer></script>
@@ -33,6 +33,22 @@
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:fixed;left:-9999px;top:-9999px;pointer-events:none;">
   <defs>
+    <mask id="wm-halo">
+      <rect width="64" height="64" fill="#fff"/>
+      <circle cx="17.1" cy="34.5" r="8.4" fill="#000"/>
+    </mask>
+    <clipPath id="wm-base">
+      <rect x="0" y="7" width="64" height="48"/>
+    </clipPath>
+    <g id="regain-mark" fill="none">
+      <g mask="url(#wm-halo)">
+        <path class="wm-soft" d="M17 34 H35.5 C43.8 34, 49 29.2, 49 22.5 C49 15.8, 43.8 11, 35.5 11 H13" stroke-width="8" stroke-linecap="butt"/>
+        <path class="wm-accent-stroke" d="M17 35 C27 35, 31 49, 44 50.8 H53" stroke-width="8.2" stroke-linecap="butt" clip-path="url(#wm-base)"/>
+        <rect class="wm-ink" x="13" y="7" width="8.2" height="48"/>
+      </g>
+      <circle class="wm-ink-stroke" cx="17.1" cy="34.5" r="5" stroke-width="2.5"/>
+      <circle class="wm-accent" cx="17.1" cy="34.5" r="2.5"/>
+    </g>
     <filter id="liquid-glass-lens" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
       <feImage id="lg-disp-img" result="dispMap" preserveAspectRatio="none" x="0" y="0" width="100%" height="100%"/>
       <feDisplacementMap in="SourceGraphic" in2="dispMap" scale="10" xChannelSelector="R" yChannelSelector="G" result="refracted"/>
@@ -44,22 +60,7 @@
 <header class="topbar wrap">
   <a class="wordmark" href="#top" aria-label="REGAIN home">
     <svg class="wordmark-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-      <defs>
-        <mask id="wm-halo">
-          <rect width="64" height="64" fill="#fff"/>
-          <circle cx="17.1" cy="34.5" r="8.4" fill="#000"/>
-        </mask>
-        <clipPath id="wm-base">
-          <rect x="0" y="7" width="64" height="48"/>
-        </clipPath>
-      </defs>
-      <g mask="url(#wm-halo)">
-        <path class="wm-soft" d="M17 34 H35.5 C43.8 34, 49 29.2, 49 22.5 C49 15.8, 43.8 11, 35.5 11 H13" stroke-width="8" stroke-linecap="butt"/>
-        <path class="wm-accent-stroke" d="M17 35 C27 35, 31 49, 44 50.8 H53" stroke-width="8.2" stroke-linecap="butt" clip-path="url(#wm-base)"/>
-        <rect class="wm-ink" x="13" y="7" width="8.2" height="48"/>
-      </g>
-      <circle class="wm-ink-stroke" cx="17.1" cy="34.5" r="5" stroke-width="2.5"/>
-      <circle class="wm-accent" cx="17.1" cy="34.5" r="2.5"/>
+      <use href="#regain-mark"/>
     </svg>
     <span>REGAIN</span>
   </a>
@@ -85,102 +86,117 @@
 </header>
 
 <main id="main">
-  <!-- 1. Hero (Original Y-Fork Cinema Frame) -->
+  <!-- 1. Hero -->
   <header class="hero" id="top">
     <div class="hero-shell" id="authors">
-      <div class="hero-background">
-        <video class="hero-bg-video" autoplay muted loop playsinline preload="auto" aria-hidden="true">
-          <source src="static/videos/hero-bg.mp4" type="video/mp4">
-        </video>
-        <div class="hero-scrim" aria-hidden="true"></div>
-      </div>
-      <svg class="hero-y-canvas" viewBox="0 0 1440 900" aria-hidden="true">
-        <defs>
-          <clipPath id="hero-y-clip" clipPathUnits="userSpaceOnUse">
-            <path data-hy-pocket d="M 300 450 C 300 228, 410 136, 600 136 H 1440 V 764 H 600 C 410 764, 300 672, 300 450 Z"/>
-          </clipPath>
-          <path id="hy-arc-top" data-hy-arc-top d="M 300 434 C 300 212, 410 120, 600 120 H 1440" fill="none"/>
-          <path id="hy-arc-bot" data-hy-arc-bot d="M 300 472 C 300 694, 410 786, 600 786 H 1440" fill="none"/>
-          <linearGradient id="hy-prefix" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="300" y2="0">
-            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
-            <stop offset="100%" stop-color="#ffffff" stop-opacity="0.88"/>
-          </linearGradient>
-          <linearGradient id="hy-branch" gradientUnits="userSpaceOnUse" x1="300" y1="0" x2="1440" y2="0">
-            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.88"/>
-            <stop offset="55%" stop-color="#ffffff" stop-opacity="0.52"/>
-            <stop offset="100%" stop-color="#ffffff" stop-opacity="0.20"/>
-          </linearGradient>
-        </defs>
-        <path class="hy-path" data-hy-prefix d="M 0 450 H 300" stroke="url(#hy-prefix)" stroke-width="1.6" fill="none"/>
-        <path class="hy-path" data-hy-upper d="M 300 450 C 300 228, 410 136, 600 136 H 1440" stroke="url(#hy-branch)" stroke-width="1.6" fill="none"/>
-        <path class="hy-path" data-hy-lower d="M 300 450 C 300 672, 410 764, 600 764 H 1440" stroke="url(#hy-branch)" stroke-width="1.6" fill="none"/>
-        <path class="hy-pulse hy-pulse-orig" data-hy-upper d="M 300 450 C 300 228, 410 136, 600 136 H 1440" stroke="rgba(255,255,255,0.86)" stroke-width="2" fill="none" stroke-linecap="round"/>
-        <path class="hy-pulse hy-pulse-corr" data-hy-lower d="M 300 450 C 300 672, 410 764, 600 764 H 1440" stroke="rgba(255,255,255,0.86)" stroke-width="2" fill="none" stroke-linecap="round"/>
-        <g class="hy-labels" data-hy-labels>
-          <text class="hy-label" data-hy-label-prefix x="252" y="434" text-anchor="end">FAILURE DETECTION</text>
-          <text class="hy-label hy-arc-label" data-hy-arc-top-label><textPath href="#hy-arc-top" data-hy-tp-top startOffset="22%" text-anchor="middle">STAGE RECOVERY</textPath></text>
-          <text class="hy-label hy-arc-label"><textPath href="#hy-arc-bot" startOffset="22%" text-anchor="middle">ONLINE RESCUE</textPath></text>
-        </g>
-        <g data-hy-node transform="translate(300, 450)">
-          <circle class="hy-ring" cx="0" cy="0" r="18" fill="none" stroke="rgba(255,255,255,0.34)" stroke-width="1"/>
-          <circle cx="0" cy="0" r="8.5" fill="#09090b" stroke="rgba(255,255,255,0.88)" stroke-width="1.4"/>
-          <circle cx="0" cy="0" r="3.2" fill="#ffffff"/>
-          <text data-hy-node-label x="-16" y="-14" text-anchor="end" fill="rgba(255,255,255,0.72)" font-family="var(--font-mono)" font-size="10.5" font-weight="500" letter-spacing="0.08em">ONSET</text>
-        </g>
-      </svg>
-      <div class="hero-copy">
-        <h1>REGAIN</h1>
-        <p class="hero-title"><span>Understanding <em>Failure Handling</em></span><span>in Robot Foundation Models</span></p>
-        <div class="paper-byline">
-          <ul class="paper-authors" aria-label="Authors">
-            <li>Jiajun Liu<sup>1,2,4,*</sup></li>
-            <li>Yifan Chen<sup>1,*</sup></li>
-            <li>Mingkang Zhang<sup>1,*</sup></li>
-            <li>Yangming Xiong<sup>2,*</sup></li>
-            <li>Heyang Li<sup>1</sup></li>
-            <li>Chenyu Zhang<sup>1</sup></li>
-            <li>Haozhe Lou<sup>1</sup></li>
-            <li>Weili Fu<sup>1</sup></li>
-            <li>Chuxi Xu<sup>1</sup></li>
-            <li>Liu Cao<sup>1,4</sup></li>
-            <li>Ruoqu Chen<sup>1,4</sup></li>
-            <li>Sicheng He<sup>1</sup></li>
-            <li>Jinyi Bai<sup>2</sup></li>
-            <li>Caiyun Liu<sup>3</sup></li>
-            <li>Yiming Li<sup>1,†</sup></li>
-            <li>Mengdi Xu<sup>1,4,†</sup></li>
-          </ul>
-          <ul class="paper-affiliations" aria-label="Affiliations">
-            <li><sup>1</sup> Tsinghua University</li>
-            <li><sup>2</sup> Renmin University</li>
-            <li><sup>3</sup> Peking University</li>
-            <li><sup>4</sup> Shanghai Qizhi Institute</li>
-          </ul>
-          <p class="paper-credits"><span>* Equal contribution</span><span>† Equal advising</span></p>
+      <div class="hero-stage">
+        <div class="hero-background">
+          <video class="hero-bg-video" poster="static/images/hero-bg.webp" autoplay muted loop playsinline preload="auto" aria-hidden="true">
+            <source src="static/videos/hero-mobile.mp4?v=20261214render" media="(max-width: 700px)" type="video/mp4">
+            <source src="static/videos/hero-bg.mp4?v=20261214render" type="video/mp4">
+          </video>
+          <div class="hero-scrim" aria-hidden="true"></div>
         </div>
-        <div class="hero-bottom">
-          <nav class="links" aria-label="Project resources">
-            <a class="button primary" href="#teaser"><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor" aria-hidden="true"><path d="M1 1 11 7 1 13Z"/></svg>Teaser</a>
-            <a class="button" href="#leaderboard">Leaderboard <span aria-hidden="true">↓</span></a>
-          </nav>
-          <p class="resource-status">Paper, code and dataset coming soon</p>
+        <svg class="hero-y-canvas" aria-hidden="true">
+          <defs>
+            <clipPath id="hero-y-clip" clipPathUnits="userSpaceOnUse">
+              <path data-hy-pocket d="M 252 450 A 333 333 0 0 1 585 117 H 1440 V 783 H 585 A 333 333 0 0 1 252 450 Z"/>
+            </clipPath>
+            <path id="hy-recovery-arc" d="M 240 450 A 345 345 0 0 1 585 105"/>
+            <path id="hy-rescue-arc" d="M 232 450 A 353 353 0 0 0 585 803"/>
+            <linearGradient id="hy-prefix" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="300" y2="0">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0.88"/>
+            </linearGradient>
+            <linearGradient id="hy-branch" gradientUnits="userSpaceOnUse" x1="300" y1="0" x2="1440" y2="0">
+              <stop offset="0%" stop-color="#83abff" stop-opacity="0.85"/>
+              <stop offset="100%" stop-color="#749cff" stop-opacity="0.18"/>
+            </linearGradient>
+            <linearGradient id="hy-rescue" href="#hy-branch">
+              <stop offset="0%" stop-color="#74dccf" stop-opacity="0.8"/>
+              <stop offset="100%" stop-color="#5ccfbe" stop-opacity="0.18"/>
+            </linearGradient>
+          </defs>
+          <path data-hy-prefix d="M 0 450 H 252" stroke="url(#hy-prefix)" stroke-width="1" fill="none"/>
+          <path data-hy-upper d="M 252 450 A 333 333 0 0 1 585 117 H 1440" stroke="url(#hy-branch)" stroke-width="1.4" fill="none"/>
+          <path data-hy-lower d="M 252 450 A 333 333 0 0 0 585 783 H 1440" stroke="url(#hy-rescue)" stroke-width="1.4" fill="none"/>
+          <g>
+            <text class="hy-label" data-hy-label-prefix x="252" y="434" text-anchor="end">FAILURE DETECTION</text>
+            <text class="hy-label hy-arc-label" text-anchor="middle"><textPath href="#hy-recovery-arc" startOffset="58%">STAGE RECOVERY</textPath></text>
+            <text class="hy-label hy-arc-label" text-anchor="middle"><textPath href="#hy-rescue-arc" startOffset="58%">ONLINE RESCUE</textPath></text>
+          </g>
+          <g data-hy-node transform="translate(252, 450)">
+            <circle cx="0" cy="0" r="15" fill="none" stroke="rgba(255,255,255,0.34)" stroke-width="1"/>
+            <circle cx="0" cy="0" r="9" fill="#0b1428" stroke="#bbd2ff" stroke-width="1.5"/>
+            <circle cx="0" cy="0" r="3.5" fill="#9cb8ff"/>
+            <text data-hy-node-label x="-16" y="-14" text-anchor="end" fill="rgba(255,255,255,0.72)" font-family="var(--font-mono)" font-size="10.5" font-weight="500" letter-spacing="0.08em">ONSET</text>
+          </g>
+        </svg>
+        <div class="hero-copy">
+          <h1><span class="hero-initial">R<svg viewBox="10 7 43 48" fill="none" aria-hidden="true"><use href="#regain-mark"/></svg></span>EGAIN</h1>
+          <p class="hero-title"><span>Understanding <em>Failure Handling</em></span><span>in Robot Foundation Models</span></p>
+          <div class="paper-byline">
+            <ul class="paper-authors" aria-label="Authors">
+              <li>Jiajun Liu<sup>1,2,4,*</sup></li>
+              <li>Yifan Chen<sup>1,*</sup></li>
+              <li>Mingkang Zhang<sup>1,*</sup></li>
+              <li class="line-end">Yangming Xiong<sup>2,*</sup></li>
+              <li>Heyang Li<sup>1</sup></li>
+              <li>Chenyu Zhang<sup>1</sup></li>
+              <li>Haozhe Lou<sup>1</sup></li>
+              <li>Weili Fu<sup>1</sup></li>
+              <li class="line-end">Chuxi Xu<sup>1</sup></li>
+              <li>Liu Cao<sup>1,4</sup></li>
+              <li>Ruoqu Chen<sup>1,4</sup></li>
+              <li>Sicheng He<sup>1</sup></li>
+              <li>Jinyi Bai<sup>2</sup></li>
+              <li class="line-end">Caiyun Liu<sup>3</sup></li>
+              <li>Yiming Li<sup>1,†</sup></li>
+              <li>Mengdi Xu<sup>1,4,†</sup></li>
+            </ul>
+            <ul class="paper-affiliations" aria-label="Affiliations">
+              <li><sup>1</sup> Tsinghua University</li>
+              <li class="line-end"><sup>2</sup> Renmin University of China</li>
+              <li><sup>3</sup> Peking University</li>
+              <li><sup>4</sup> Shanghai Qizhi Institute</li>
+            </ul>
+            <p class="paper-credits"><span>* Equal contribution</span><span>† Equal advising</span></p>
+          </div>
+          <div class="hero-bottom">
+            <nav class="links" aria-label="Project resources">
+              <a class="button primary" href="#teaser"><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor" aria-hidden="true"><path d="M1 1 11 7 1 13Z"/></svg>Teaser</a>
+              <a class="button" href="#leaderboard">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M2 14V7h4v7M6 14V2h4v12M10 14v-4h4v4M1 14h14"/></svg>
+                Leaderboard
+              </a>
+              <button type="button" class="button resource-status" disabled>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 4.5V8l2.4 1.5"/></svg>
+                Paper, code and dataset coming soon
+              </button>
+            </nav>
+          </div>
         </div>
+        <a class="hero-scroll-cue" href="#teaser" aria-label="Scroll to teaser video">
+          Scroll to explore
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 2v12m-5-5 5 5 5-5"/>
+          </svg>
+        </a>
       </div>
-      <a class="hero-scroll-cue" href="#teaser" aria-label="Scroll to teaser video">Scroll to explore ↓</a>
     </div>
   </header>
 
   <!-- 2. Teaser Video -->
   <section class="teaser-section" id="teaser" aria-labelledby="teaser-title">
     <div class="wrap">
-      <div class="teaser-head">
-        <h2 id="teaser-title">Project video</h2>
-        <span><time datetime="PT2M36S">2 min 36 s</time></span>
-      </div>
+      <h2 class="teaser-head" id="teaser-title">Project video</h2>
       <div class="teaser-player">
         <video class="teaser-video" controls loop playsinline preload="metadata" poster="static/videos/teaser-poster.jpg?v=8b9bd3e739" aria-label="REGAIN teaser overview video with narration and captions">
           <source src="static/videos/teaser.mp4?v=b3bfd1bd93" type="video/mp4">
         </video>
+        <button class="teaser-start" type="button" aria-label="Play project video" hidden>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4a1 1 0 0 1 1.5-.87l14 8a1 1 0 0 1 0 1.74l-14 8A1 1 0 0 1 6 20Z"/></svg>
+        </button>
       </div>
     </div>
   </section>

@@ -3,30 +3,147 @@
   const root = document.documentElement;
   const hero = document.querySelector('.hero');
   const heroCopy = document.querySelector('.hero-copy');
-  const hyCanvas = document.querySelector('.hero-y-canvas');
+  if (!hero || !heroCopy) return;
   const hyPocket = document.querySelector('[data-hy-pocket]');
-  const hyArcTop = document.querySelector('[data-hy-arc-top]');
-  const hyArcBot = document.querySelector('[data-hy-arc-bot]');
   const hyLabelPrefix = document.querySelector('[data-hy-label-prefix]');
   const hyPrefixGrad = document.querySelector('#hy-prefix');
   const hyBranchGrad = document.querySelector('#hy-branch');
   const hyPrefix = document.querySelector('[data-hy-prefix]');
   const hyNode = document.querySelector('[data-hy-node]');
   const hyNodeLabel = document.querySelector('[data-hy-node-label]');
-  const hyTpTop = document.querySelector('[data-hy-tp-top]');
-  const hyTpBottom = document.querySelector('textPath[href="#hy-arc-bot"]');
-  const hyUppers = [...document.querySelectorAll('[data-hy-upper]')];
-  const hyLowers = [...document.querySelectorAll('[data-hy-lower]')];
+  const upper = hero.querySelector('[data-hy-upper]');
+  const lower = hero.querySelector('[data-hy-lower]');
+  const recoveryArc = hero.querySelector('#hy-recovery-arc');
+  const rescueArc = hero.querySelector('#hy-rescue-arc');
+  const labels = [...hero.querySelectorAll('.hy-arc-label')];
+  const textPaths = labels.map(label => label.querySelector('textPath'));
+  const cue = hero.querySelector('.hero-scroll-cue');
   const topbar = document.querySelector('.topbar');
-  if (!hero || !heroCopy || !topbar) return;
+  if (!topbar) return;
 
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const compactView = matchMedia('(max-width: 700px), (max-width: 960px) and (max-height: 520px)');
-  let morphFrame = 0;
-  let heroHeight = 0;
+  const compactView = matchMedia('(max-width: 700px), (max-width: 900px) and (max-height: 780px), (max-height: 590px)');
   const darkBands = [...document.querySelectorAll('.takeaway-section, .teaser-player')];
   const altBands = [...document.querySelectorAll('.section.is-alt, .section.leaderboard-band')];
+  let morphFrame = 0;
+  let heroHeight = 0;
+  let viewportWidth = 0;
+  let fork;
   let lastNavTone = '';
+
+  const draw = (el, key, value) => el.style.setProperty(key, value);
+  const clamp = t => Math.max(0, Math.min(1, t));
+  function smooth(start, end, value) {
+    const t = clamp((value - start) / (end - start));
+    return t * t * (3 - 2 * t);
+  }
+
+  function placeLabel(label, x, y, anchor) {
+    label.setAttribute('x', x);
+    label.setAttribute('y', y);
+    label.setAttribute('text-anchor', anchor);
+  }
+
+  // Measure the fork and the byline once per layout, never during a scroll.
+  function layoutFork(w, h, compact) {
+    const portrait = compact || w <= 900 || w < .92 * h;
+    root.classList.toggle('hero-portrait', portrait);
+    root.classList.toggle('hero-compact', !portrait && w < 1160);
+    const cx = w / 2, cy = h / 2;
+    let x, y, tip, rx, ry, stem, width, offset, available;
+
+    if (portrait) {
+      x = cx;
+      y = Math.max(54, Math.min(98, h * .095));
+      const margin = w <= 480 ? 14 : 28;
+      // A shallower arch keeps the title clear on short and wide screens.
+      rx = cx - margin;
+      ry = Math.min(rx, h * .19, 210);
+      const end = h - Math.max(56, Math.min(78, h * .08));
+      stem = [cx, 0];
+      tip = [cx, end];
+      placeLabel(hyLabelPrefix, cx + 14, y - 28, 'start');
+      placeLabel(hyNodeLabel, -14, -28, 'end');
+      width = Math.min(620, w - 2 * margin - 28);
+      offset = 0;
+      available = Math.min(cy - y - 48, end - cy - 18);
+    } else {
+      x = Math.max(188, Math.min(318, w * .175));
+      y = cy;
+      const left = x + Math.min(204, w * .125);
+      const right = w - Math.min(64, w * .035);
+      width = Math.min(760, right - left);
+      offset = (left + right) / 2 - cx;
+      hero.style.setProperty('--hero-copy-max-w', width + 'px');
+      // Both quarter circles share a center and meet the straight edges tangentially.
+      rx = ry = Math.min(cy - 58, Math.max(h * .37, heroCopy.offsetHeight / 2 + 34));
+      available = ry - 14;
+      stem = [0, cy];
+      tip = [w, cy];
+      placeLabel(hyLabelPrefix, x - 26, cy - 13, 'end');
+      placeLabel(hyNodeLabel, -26, 22, 'end');
+    }
+
+    const origin = [x, y];
+    for (const [gradient, from, to] of [[hyPrefixGrad, stem, origin], [hyBranchGrad, origin, tip]]) {
+      gradient.setAttribute('x1', from[0]);
+      gradient.setAttribute('y1', from[1]);
+      gradient.setAttribute('x2', to[0]);
+      gradient.setAttribute('y2', to[1]);
+    }
+    hero.style.setProperty('--hero-copy-max-w', width + 'px');
+    const copyHeight = heroCopy.offsetHeight;
+    const scale = compact ? 1 : Math.min(1, available * 2 / copyHeight);
+
+    // Use the same elliptical arcs for the outline, film mask and label guides.
+    let previous;
+    function reveal(open) {
+      if (open === previous) return;
+      previous = open;
+      const lerp = (from, to) => from + (to - from) * open;
+      const node = portrait ? [cx, lerp(y, -1)] : [lerp(x, -1), cy];
+      const dx = portrait ? lerp(rx, cx + 1) : rx * (1 - open);
+      const dy = portrait ? ry * (1 - open) : lerp(ry, cy + 1);
+      const a = portrait ? [cx - dx, node[1] + dy] : [node[0] + dx, cy - dy];
+      const b = portrait ? [cx + dx, a[1]] : [a[0], cy + dy];
+      const sweep = portrait ? 0 : 1;
+      const arc = (direction, pad = 0) => ` A ${dx + pad} ${dy + pad} 0 0 ${direction} `;
+      const far = portrait ? ' V ' + lerp(tip[1], h + 1) : ' H ' + w;
+      const cross = portrait ? ' H ' + b[0] : ' V ' + b[1];
+      const start = 'M ' + node;
+      const edge = start + arc(sweep) + a + far;
+      hyNode.setAttribute('transform', 'translate(' + node + ')');
+      hyPrefix.setAttribute('d', 'M ' + stem + ' L ' + node);
+      upper.setAttribute('d', edge);
+      lower.setAttribute('d', start + arc(1 - sweep) + b + far);
+      hyPocket.setAttribute('d', edge + cross + ' L ' + b + arc(sweep) + node + ' Z');
+
+      if (!portrait && open < .15) {
+        recoveryArc.setAttribute('d', 'M ' + [node[0] - 12, cy] + arc(1, 12) + [a[0], a[1] - 12]);
+        rescueArc.setAttribute('d', 'M ' + [node[0] - 20, cy] + arc(0, 20) + [b[0], b[1] + 20]);
+      }
+      hero.style.setProperty('--video-left', (portrait ? 0 : Math.max(0, node[0])) + 'px');
+      if (portrait) hero.style.setProperty('--cue-space', (h - tip[1]) * (1 - open) + 'px');
+    }
+    reveal(0);
+    // Use the tangent on each short shoulder to keep the phone labels legible
+    // and avoid stale textPath metrics when the viewport changes orientation.
+    labels.forEach((label, i) => {
+      if (portrait) {
+        const side = i ? 1 : -1;
+        const angle = .57;
+        const px = x + side * rx * Math.sin(angle);
+        const py = y + ry * (1 - Math.cos(angle));
+        const slope = Math.atan(ry / rx * Math.tan(angle)) * 180 / Math.PI;
+        if (label.firstElementChild) label.textContent = textPaths[i].textContent;
+        label.setAttribute('transform', `translate(${px} ${py}) rotate(${side * slope}) translate(0 -12)`);
+      } else {
+        label.removeAttribute('transform');
+        if (!label.firstElementChild) label.replaceChildren(textPaths[i]);
+      }
+    });
+    return { offset, copyHeight, scale, reveal };
+  }
 
   function resolveNavTone(probeY, collapse) {
     if (collapse < 0.55) return 'light';
@@ -58,242 +175,59 @@
     updateProgress();
   }
 
+  // Reveal the film through the fork first, then bring the whole frame up to
+  // the navigation. Both directions use the same scroll position, with no timer.
   function drawMorph() {
     morphFrame = 0;
-    const mobile = compactView.matches;
-    const inset = 24;
-    const navHeight = 64;
-    const distance = Math.max(320, Math.min(720, heroHeight * 0.68));
-    const target = mobile ? 0 : Math.max(0, Math.min(distance, scrollY));
-    const raw = target / distance;
-    const progress = reducedMotion.matches
-      ? (raw >= 0.5 ? 1 : 0)
-      : raw * raw * raw * (raw * (raw * 6 - 15) + 10);
+    const y = Math.max(0, scrollY);
+    const reduced = reducedMotion.matches;
+    const distance = heroHeight - 80;
+    const t = clamp(y / distance);
+    const open = reduced ? 0 : smooth(.015, .34, t);
+    const dock = reduced ? Number(t === 1) : smooth(.26, 1, t);
+    const glass = reduced ? dock : smooth(.79, .97, dock);
+    const nav = reduced ? dock : smooth(.865, .978, dock);
+    const top = 16 * dock;
+    const inset = Math.max(24, (viewportWidth - 1220) / 2) * smooth(.06, .96, dock);
+    const height = reduced
+      ? Math.max(64, heroHeight - y - top)
+      : heroHeight - (heroHeight - 64) * dock;
+    const ink = 1 - smooth(.33, .94, open);
+    const text = reduced ? 1 - dock : 1 - smooth(.27, .67, dock);
+    const scale = Math.min(fork.scale * (1 - dock * .47), Math.max(.3, (height - 26) / fork.copyHeight));
+    const hint = 1 - smooth(0, .16, t);
 
-    const vw = root.clientWidth || innerWidth;
-    const finalWidth = Math.min(vw - 2 * inset, 1220);
-    const smooth = (t) => {
-      const c = Math.max(0, Math.min(1, t));
-      return c * c * (3 - 2 * c);
-    };
-
-    const expand = reducedMotion.matches ? (progress >= 0.25 ? 1 : 0) : smooth(progress / 0.36);
-    const collapse = reducedMotion.matches ? (progress >= 0.5 ? 1 : 0) : smooth((progress - 0.36) / 0.64);
-    const lerp = (start, end, t) => start + (end - start) * t;
-    const shellTopPx = lerp(0, 16, collapse);
-    const shellLeftPx = lerp(0, (vw - finalWidth) / 2, collapse);
-    const shellWidthPx = lerp(vw, finalWidth, collapse);
-    const shellHeightPx = lerp(heroHeight, navHeight, collapse);
-
-    root.style.setProperty('--shell-top', `${shellTopPx}px`);
-    root.style.setProperty('--shell-left', `${shellLeftPx}px`);
-    root.style.setProperty('--shell-width', `${shellWidthPx}px`);
-    root.style.setProperty('--shell-height', `${shellHeightPx}px`);
-    root.style.setProperty('--shell-radius', `${lerp(0, 18, collapse)}px`);
-    root.style.setProperty('--nav-height', `${navHeight}px`);
-
-    const W = Math.max(1, shellWidthPx);
-    const H = Math.max(1, shellHeightPx);
-    const midY = H / 2;
-    const copyBaseHalfH = heroCopy.offsetHeight / 2;
-    const portrait = mobile || W <= 900 || W < H * 0.92;
-    root.classList.toggle('hero-portrait', portrait);
-    root.classList.toggle('hero-compact', !portrait && W < 1160);
-
-    let copyOffsetX = 0;
-    let maxIdleHalf = midY;
-
-    if (hyCanvas) hyCanvas.setAttribute('viewBox', `0 0 ${W.toFixed(1)} ${H.toFixed(1)}`);
-
-    if (portrait) {
-      const nyBase = Math.max(54, Math.min(98, H * 0.095));
-      const padBase = W <= 480 ? 14 : 28;
-      const byBase = nyBase + Math.min(72, H * 0.072);
-      const fyBase = nyBase + Math.min(138, H * 0.138);
-      const yBotBase = H - Math.max(56, Math.min(78, H * 0.08));
-
-      const ny = lerp(nyBase, -44, expand);
-      const padX = lerp(padBase, 0, expand);
-      const by = lerp(byBase, 0, expand);
-      const fy = lerp(fyBase, 0, expand);
-      const yBot = collapse <= 0 ? lerp(yBotBase, H, expand) : H;
-      const cx = W / 2;
-      const leftCtrlX = lerp(cx - (cx - padBase) * 0.705, 0, expand);
-      const rightCtrlX = lerp(cx + (cx - padBase) * 0.705, W, expand);
-      const leftX = padX;
-      const rightX = W - padX;
-
-      if (hyPrefixGrad) {
-        hyPrefixGrad.setAttribute('x1', cx.toFixed(1));
-        hyPrefixGrad.setAttribute('y1', '0');
-        hyPrefixGrad.setAttribute('x2', cx.toFixed(1));
-        hyPrefixGrad.setAttribute('y2', Math.max(1, ny).toFixed(1));
-      }
-      if (hyBranchGrad) {
-        hyBranchGrad.setAttribute('x1', '0');
-        hyBranchGrad.setAttribute('y1', Math.max(0, ny).toFixed(1));
-        hyBranchGrad.setAttribute('x2', '0');
-        hyBranchGrad.setAttribute('y2', yBot.toFixed(1));
-      }
-      if (hyPrefix) {
-        hyPrefix.setAttribute('d', ny > 0 ? `M ${cx.toFixed(1)} 0 V ${ny.toFixed(1)}` : `M ${cx.toFixed(1)} 0 V 0`);
-      }
-      if (hyPocket) {
-        hyPocket.setAttribute(
-          'd',
-          `M ${cx.toFixed(1)} ${ny.toFixed(1)} C ${leftCtrlX.toFixed(1)} ${ny.toFixed(1)}, ${leftX.toFixed(1)} ${by.toFixed(1)}, ${leftX.toFixed(1)} ${fy.toFixed(1)} V ${yBot.toFixed(1)} H ${rightX.toFixed(1)} V ${fy.toFixed(1)} C ${rightX.toFixed(1)} ${by.toFixed(1)}, ${rightCtrlX.toFixed(1)} ${ny.toFixed(1)}, ${cx.toFixed(1)} ${ny.toFixed(1)} Z`
-        );
-      }
-      const dLeft = `M ${cx.toFixed(1)} ${ny.toFixed(1)} C ${leftCtrlX.toFixed(1)} ${ny.toFixed(1)}, ${leftX.toFixed(1)} ${by.toFixed(1)}, ${leftX.toFixed(1)} ${fy.toFixed(1)} V ${yBot.toFixed(1)}`;
-      const dRight = `M ${cx.toFixed(1)} ${ny.toFixed(1)} C ${rightCtrlX.toFixed(1)} ${ny.toFixed(1)}, ${rightX.toFixed(1)} ${by.toFixed(1)}, ${rightX.toFixed(1)} ${fy.toFixed(1)} V ${yBot.toFixed(1)}`;
-      hyUppers.forEach((p) => p.setAttribute('d', dLeft));
-      hyLowers.forEach((p) => p.setAttribute('d', dRight));
-      if (hyArcTop) {
-        const axL = Math.max(0, leftX - 14);
-        hyArcTop.setAttribute('d', `M ${axL.toFixed(1)} ${fy.toFixed(1)} C ${axL.toFixed(1)} ${by.toFixed(1)}, ${leftCtrlX.toFixed(1)} ${(ny - 12).toFixed(1)}, ${(cx - 12).toFixed(1)} ${(ny - 12).toFixed(1)}`);
-      }
-      if (hyTpTop) hyTpTop.setAttribute('startOffset', '52%');
-      if (hyArcBot) {
-        const axR = Math.min(W, rightX + 14);
-        hyArcBot.setAttribute('d', `M ${(cx + 12).toFixed(1)} ${(ny - 12).toFixed(1)} C ${rightCtrlX.toFixed(1)} ${(ny - 12).toFixed(1)}, ${axR.toFixed(1)} ${by.toFixed(1)}, ${axR.toFixed(1)} ${fy.toFixed(1)}`);
-      }
-      if (hyTpBottom) hyTpBottom.setAttribute('startOffset', '48%');
-      if (hyLabelPrefix) {
-        hyLabelPrefix.setAttribute('text-anchor', 'start');
-        hyLabelPrefix.setAttribute('x', (cx + 18).toFixed(1));
-        hyLabelPrefix.setAttribute('y', Math.max(20, ny - 32).toFixed(1));
-      }
-      if (hyNodeLabel) {
-        hyNodeLabel.setAttribute('x', '-14');
-        hyNodeLabel.setAttribute('y', '-32');
-        hyNodeLabel.setAttribute('text-anchor', 'end');
-      }
-      if (hyNode) {
-        hyNode.setAttribute('transform', `translate(${cx.toFixed(1)}, ${ny.toFixed(1)})`);
-        hyNode.style.opacity = Math.max(0, 1 - smooth((expand - 0.25) / 0.55)).toFixed(3);
-      }
-
-      const maxCopyW = Math.min(620, Math.max(260, W - (padBase * 2 + 28)));
-      root.style.setProperty('--hero-copy-max-w', `${maxCopyW.toFixed(0)}px`);
-      copyOffsetX = 0;
-      const topClear = nyBase + 38;
-      const botClear = H - yBotBase + 18;
-      maxIdleHalf = Math.max(120, Math.min(midY - topClear, midY - botClear));
-    } else {
-      const nxBase = Math.max(206, Math.min(340, W * (300 / 1440)));
-      const fxBase = Math.min(W * 0.43, nxBase + Math.max(165, Math.min(300, W * 0.205)));
-      const bxBase = nxBase + (fxBase - nxBase) * 0.37;
-
-      const pocketInnerLeft = nxBase + (fxBase - nxBase) * 0.36;
-      const rightPad = Math.max(28, Math.min(64, W * 0.035));
-      const maxCopyW = Math.min(760, Math.max(320, W - pocketInnerLeft - rightPad));
-      root.style.setProperty('--hero-copy-max-w', `${maxCopyW.toFixed(0)}px`);
-
-      const minClearHalf = copyBaseHalfH + Math.min(44, Math.max(20, heroHeight * 0.04));
-      const maxHalf = Math.max(120, midY - 56);
-      const openHalf = Math.min(maxHalf, Math.max(heroHeight * (298 / 860), minClearHalf));
-      maxIdleHalf = openHalf;
-      const halfGap = collapse <= 0 ? lerp(openHalf, midY, expand) : midY;
-
-      const nx = lerp(nxBase, -56, expand);
-      const bx = lerp(bxBase, -28, expand);
-      const fx = lerp(fxBase, 0, expand);
-      const yUp = midY - halfGap;
-      const yLo = midY + halfGap;
-      const cyUp = midY - halfGap * 0.705;
-      const cyLo = midY + halfGap * 0.705;
-
-      if (hyPrefixGrad) {
-        hyPrefixGrad.setAttribute('x1', '0');
-        hyPrefixGrad.setAttribute('y1', '0');
-        hyPrefixGrad.setAttribute('x2', Math.max(1, nx).toFixed(1));
-        hyPrefixGrad.setAttribute('y2', '0');
-      }
-      if (hyBranchGrad) {
-        hyBranchGrad.setAttribute('x1', Math.max(0, nx).toFixed(1));
-        hyBranchGrad.setAttribute('y1', '0');
-        hyBranchGrad.setAttribute('x2', W.toFixed(1));
-        hyBranchGrad.setAttribute('y2', '0');
-      }
-      if (hyPrefix) hyPrefix.setAttribute('d', nx > 0 ? `M 0 ${midY.toFixed(1)} H ${nx.toFixed(1)}` : `M 0 ${midY.toFixed(1)} H 0`);
-      if (hyPocket) {
-        hyPocket.setAttribute(
-          'd',
-          `M ${nx.toFixed(1)} ${midY.toFixed(1)} C ${nx.toFixed(1)} ${cyUp.toFixed(1)}, ${bx.toFixed(1)} ${yUp.toFixed(1)}, ${fx.toFixed(1)} ${yUp.toFixed(1)} H ${W.toFixed(1)} V ${yLo.toFixed(1)} H ${fx.toFixed(1)} C ${bx.toFixed(1)} ${yLo.toFixed(1)}, ${nx.toFixed(1)} ${cyLo.toFixed(1)}, ${nx.toFixed(1)} ${midY.toFixed(1)} Z`
-        );
-      }
-      if (hyArcTop) {
-        hyArcTop.setAttribute('d', `M ${nx.toFixed(1)} ${(midY - 16).toFixed(1)} C ${nx.toFixed(1)} ${(cyUp - 16).toFixed(1)}, ${bx.toFixed(1)} ${(yUp - 16).toFixed(1)}, ${fx.toFixed(1)} ${(yUp - 16).toFixed(1)} H ${W.toFixed(1)}`);
-      }
-      if (hyTpTop) hyTpTop.setAttribute('startOffset', '22%');
-      if (hyTpBottom) hyTpBottom.setAttribute('startOffset', '22%');
-      if (hyArcBot) {
-        hyArcBot.setAttribute('d', `M ${nx.toFixed(1)} ${(midY + 22).toFixed(1)} C ${nx.toFixed(1)} ${(cyLo + 22).toFixed(1)}, ${bx.toFixed(1)} ${(yLo + 22).toFixed(1)}, ${fx.toFixed(1)} ${(yLo + 22).toFixed(1)} H ${W.toFixed(1)}`);
-      }
-      if (hyLabelPrefix) {
-        const labelOffset = W < 1160 ? 28 : 34;
-        const labelX = Math.max(14, nx - labelOffset);
-        hyLabelPrefix.setAttribute('text-anchor', labelX <= 18 ? 'start' : 'end');
-        hyLabelPrefix.setAttribute('x', (labelX <= 18 ? 14 : nx - labelOffset).toFixed(1));
-        hyLabelPrefix.setAttribute('y', (midY - 14).toFixed(1));
-      }
-      if (hyNodeLabel) {
-        hyNodeLabel.setAttribute('x', '-14');
-        hyNodeLabel.setAttribute('y', '26');
-        hyNodeLabel.setAttribute('text-anchor', 'end');
-      }
-      if (hyNode) {
-        hyNode.setAttribute('transform', `translate(${nx.toFixed(1)}, ${midY.toFixed(1)})`);
-        hyNode.style.opacity = Math.max(0, 1 - smooth((expand - 0.25) / 0.55)).toFixed(3);
-      }
-      const dUp = `M ${nx.toFixed(1)} ${midY.toFixed(1)} C ${nx.toFixed(1)} ${cyUp.toFixed(1)}, ${bx.toFixed(1)} ${yUp.toFixed(1)}, ${fx.toFixed(1)} ${yUp.toFixed(1)} H ${W.toFixed(1)}`;
-      const dLo = `M ${nx.toFixed(1)} ${midY.toFixed(1)} C ${nx.toFixed(1)} ${cyLo.toFixed(1)}, ${bx.toFixed(1)} ${yLo.toFixed(1)}, ${fx.toFixed(1)} ${yLo.toFixed(1)} H ${W.toFixed(1)}`;
-      hyUppers.forEach((p) => p.setAttribute('d', dUp));
-      hyLowers.forEach((p) => p.setAttribute('d', dLo));
-
-      const pocketCenter = (pocketInnerLeft + (W - rightPad)) / 2;
-      copyOffsetX = Math.max(0, pocketCenter - W / 2) * (1 - expand);
-    }
-
-    if (mobile) {
-      heroCopy.inert = false;
-      lastNavTone = root.dataset.navTone = 'light';
-      drawCompactNav();
-      return;
-    }
-
-    const fitMargin = Math.min(32, midY * 0.14);
-    const collapseFit = Math.min(1, Math.max(0, (midY - fitMargin) / Math.max(1, copyBaseHalfH)));
-    const idleFit = Math.min(1, Math.max(0.64, (maxIdleHalf - 14) / Math.max(1, copyBaseHalfH)));
-    const unitScale = collapse <= 0 ? idleFit : Math.max(0.28, Math.min(collapseFit, idleFit * (1 - collapse * 0.42)));
-    const copyFade = collapse <= 0 ? 1 : 1 - smooth((collapse - 0.08) / 0.48);
-
-    root.style.setProperty('--copy-offset-x', `${copyOffsetX.toFixed(2)}px`);
-    root.style.setProperty('--copy-shift', '0px');
-    root.style.setProperty('--copy-scale-x', unitScale.toFixed(4));
-    root.style.setProperty('--copy-scale-y', unitScale.toFixed(4));
-    root.style.setProperty('--copy-blur', `${(collapse <= 0 ? 0 : smooth(collapse / 0.65) * 2.4).toFixed(2)}px`);
-    root.style.setProperty('--copy-opacity', copyFade.toFixed(3));
-    root.style.setProperty('--hy-label-opacity', Math.max(0, 1 - smooth((expand - 0.2) / 0.55)).toFixed(3));
-    root.style.setProperty('--cue-opacity', Math.max(0, 1 - expand * 2.2).toFixed(3));
-    root.style.setProperty('--y-opacity', Math.max(0, 1 - smooth((expand - 0.65) / 0.35)).toFixed(3));
-    root.toggleAttribute('data-edge-ready', scrollY <= 1);
-    root.style.setProperty('--media-opacity', Math.max(0, 1 - smooth((collapse - 0.38) / 0.42)).toFixed(3));
-    root.style.setProperty('--nav-opacity', Math.max(0, Math.min(1, (collapse - 0.58) / 0.42)));
-    const glass = Math.max(0, Math.min(1, (collapse - 0.60) / 0.40));
-    root.style.setProperty('--shell-alpha', (1 - glass * 0.78).toFixed(3));
-    root.style.setProperty('--glass-blur', `${(glass * 2.5).toFixed(2)}px`);
-    root.style.setProperty('--glass-strength', glass.toFixed(3));
-    updateProgress();
-    topbar.inert = collapse < 0.72;
-    topbar.setAttribute('aria-hidden', String(collapse < 0.72));
-    heroCopy.inert = collapse > 0.45;
-    root.classList.toggle('nav-settled', collapse >= 0.96);
-    const navTone = resolveNavTone(shellTopPx + navHeight * 0.5, collapse);
+    draw(root, '--shell-top', top + 'px');
+    draw(root, '--shell-left', inset + 'px');
+    draw(root, '--shell-width', (viewportWidth - 2 * inset) + 'px');
+    draw(root, '--shell-height', height + 'px');
+    draw(root, '--shell-radius', (18 * smooth(0, .4, dock)) + 'px');
+    draw(root, '--media-opacity', 1 - glass);
+    draw(root, '--nav-opacity', nav);
+    draw(root, '--shell-alpha', 1 - glass * .78);
+    draw(root, '--glass-blur', (glass * 2.5) + 'px');
+    draw(root, '--glass-strength', glass);
+    draw(hero, '--film-opacity', 1 - smooth(.63, .94, dock));
+    draw(hero, '--ink-opacity', ink);
+    draw(hero, '--label-opacity', 1 - smooth(0, .15, open));
+    draw(hero, '--cue-opacity', hint);
+    draw(hero, '--copy-offset-x', (fork.offset * (1 - open)) + 'px');
+    draw(hero, '--copy-scale', reduced ? fork.scale : scale);
+    draw(hero, '--copy-opacity', text);
+    draw(hero, '--copy-blur', (text > 0 && text < 1 ? 3 * (1 - text) : 0) + 'px');
+    // In reduced motion, scroll the artwork normally instead of zooming it.
+    draw(hero, '--stage-y', reduced ? -Math.min(y, distance) / 2 + 'px' : '0px');
+    fork.reveal(open);
+    heroCopy.inert = text < .5;
+    cue.inert = hint < .5;
+    topbar.inert = nav < .5;
+    topbar.setAttribute('aria-hidden', String(topbar.inert));
+    root.classList.toggle('nav-settled', dock === 1);
+    const navTone = resolveNavTone(top + 32, dock);
     if (navTone !== lastNavTone) {
-      lastNavTone = navTone;
-      root.dataset.navTone = navTone;
+      lastNavTone = root.dataset.navTone = navTone;
     }
+    updateProgress();
   }
 
   function queueMorph() {
@@ -301,10 +235,20 @@
   }
 
   function measureMorph() {
-    root.classList.toggle('compact-layout', compactView.matches);
+    const compact = compactView.matches;
+    root.classList.toggle('compact-layout', compact);
+    viewportWidth = root.clientWidth;
     heroHeight = hero.offsetHeight;
+    hero.style.setProperty('--stage-width', viewportWidth + 'px');
+    hero.style.setProperty('--stage-height', heroHeight + 'px');
+    fork = layoutFork(viewportWidth, heroHeight, compact);
+    if (compact) {
+      heroCopy.inert = cue.inert = false;
+      lastNavTone = root.dataset.navTone = 'light';
+    }
     cancelAnimationFrame(morphFrame);
-    morphFrame = requestAnimationFrame(drawMorph);
+    morphFrame = 0;
+    queueMorph();
   }
 
   root.classList.add('has-morph');
@@ -391,81 +335,11 @@
   document.fonts.ready.then(measureMorph);
   if ('ResizeObserver' in window) {
     new ResizeObserver(() => {
-      if (compactView.matches && hero.offsetHeight !== heroHeight) measureMorph();
+      if (hero.offsetHeight !== heroHeight) measureMorph();
     }).observe(hero);
     // Filters and questions can change the page length without a scroll event.
     new ResizeObserver(updateProgress).observe(document.body);
   }
-
-  // Elastic hinge at the upper boundary of the hero
-  let edgePosition = 0;
-  let edgeGoal = 0;
-  let edgeVelocity = 0;
-  let edgeFrame = 0;
-  let edgeTime = 0;
-  let edgeReleaseTimer;
-
-  function paintEdge() {
-    root.style.setProperty('--edge-angle', `${(-edgePosition * 0.018).toFixed(3)}deg`);
-    root.style.setProperty('--edge-y', `${(edgePosition * 0.12).toFixed(3)}px`);
-    root.style.setProperty('--edge-scale', (1 + edgePosition * 0.000075).toFixed(5));
-    root.style.setProperty('--edge-copy-y', `${(edgePosition * 0.05).toFixed(3)}px`);
-  }
-
-  function settleEdge(time) {
-    const dt = edgeTime ? Math.min(0.032, (time - edgeTime) / 1000) : 1 / 60;
-    edgeTime = time;
-    edgeVelocity += ((edgeGoal - edgePosition) * 240 - edgeVelocity * 27) * dt;
-    edgePosition += edgeVelocity * dt;
-    if (Math.abs(edgeGoal - edgePosition) < 0.03 && Math.abs(edgeVelocity) < 0.1) {
-      edgePosition = edgeGoal;
-      edgeVelocity = 0;
-      edgeFrame = 0;
-      edgeTime = 0;
-      paintEdge();
-      return;
-    }
-    paintEdge();
-    edgeFrame = requestAnimationFrame(settleEdge);
-  }
-
-  function releaseEdge() {
-    clearTimeout(edgeReleaseTimer);
-    edgeGoal = 0;
-    if (!edgeFrame && edgePosition) edgeFrame = requestAnimationFrame(settleEdge);
-  }
-
-  function pullHeroEdge(delta, event) {
-    if (compactView.matches || reducedMotion.matches || scrollY > 1 || delta >= 0) return false;
-    event.preventDefault();
-    edgeGoal = Math.min(40, edgeGoal + Math.min(10, Math.abs(delta) * 0.15));
-    if (!edgeFrame) edgeFrame = requestAnimationFrame(settleEdge);
-    clearTimeout(edgeReleaseTimer);
-    edgeReleaseTimer = setTimeout(releaseEdge, 110);
-    return true;
-  }
-
-  addEventListener('scroll', () => { if (scrollY > 1) releaseEdge(); }, { passive: true });
-
-  reducedMotion.addEventListener('change', () => {
-    if (!reducedMotion.matches) return;
-    cancelAnimationFrame(edgeFrame);
-    clearTimeout(edgeReleaseTimer);
-    edgeFrame = 0;
-    edgeTime = 0;
-    edgePosition = 0;
-    edgeGoal = 0;
-    edgeVelocity = 0;
-    paintEdge();
-  });
-
-  addEventListener('wheel', (event) => {
-    if (event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
-    if (event.target.closest('.table-wrap,video,input,textarea,select')) return;
-    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1;
-    if (pullHeroEdge(event.deltaY * unit, event)) return;
-    if (event.deltaY > 0) releaseEdge();
-  }, { passive: false });
 
   // Offset-aware smooth anchor scrolling so fixed .topbar never overlaps section <h2>
   function scrollToSectionTarget(target, fromKeyboard, behavior = reducedMotion.matches ? 'instant' : 'smooth') {
