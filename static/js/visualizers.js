@@ -57,6 +57,36 @@
     };
   }
 
+  function observeLazyVideos(container, isPausedFn) {
+    const videos = Array.from(container.querySelectorAll("video[data-src]"));
+    if (!videos.length) return;
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const activate = (v) => {
+      if (!v.getAttribute("src") && v.dataset.src) {
+        v.src = v.dataset.src;
+      }
+      if (!motion.matches && !(isPausedFn && isPausedFn())) {
+        v.play().catch(() => {});
+      }
+    };
+    if (!("IntersectionObserver" in window)) {
+      videos.forEach(activate);
+      return;
+    }
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        const v = entry.target;
+        if (entry.isIntersecting) {
+          activate(v);
+        } else if (v.getAttribute("src")) {
+          v.pause();
+        }
+      });
+    }, { rootMargin: "200px 0px" });
+    videos.forEach((v) => obs.observe(v));
+    return obs;
+  }
+
   /* =========================================================================
    * 1. ALL-11 FAILURE TAXONOMY — UNIFIED VIDEO SPOTLIGHT + DISTRIBUTION CHART
    * ========================================================================= */
@@ -229,9 +259,9 @@
 
       <div class="variant-video-grid">
         <div class="vwipe-stage" data-vw-stage style="--vwipe: 50%;">
-          <video data-vw-after autoplay muted loop playsinline preload="metadata" src="${VWIPE_PAIRS[0].bg}"></video>
+          <video data-vw-after muted loop playsinline preload="none" data-src="${VWIPE_PAIRS[0].bg}"></video>
           <div class="vwipe-before">
-            <video data-vw-before autoplay muted loop playsinline preload="metadata" src="${VWIPE_PAIRS[0].orig}"></video>
+            <video data-vw-before muted loop playsinline preload="none" data-src="${VWIPE_PAIRS[0].orig}"></video>
           </div>
           <span class="variant-wipe-badge is-left">Original</span>
           <span class="variant-wipe-badge is-right">Background</span>
@@ -242,11 +272,11 @@
 
         <div class="vwipe-emb-stack">
           <figure class="vwipe-emb-card">
-            <video autoplay muted loop playsinline preload="metadata" src="static/videos/variants/emb_xarm6.mp4" aria-label="xArm6 cross-embodiment rollout"></video>
+            <video muted loop playsinline preload="none" data-src="static/videos/variants/emb_xarm6.mp4" aria-label="xArm6 cross-embodiment rollout"></video>
             <figcaption><strong>xArm6</strong><span>Embodiment variant</span></figcaption>
           </figure>
           <figure class="vwipe-emb-card">
-            <video autoplay muted loop playsinline preload="metadata" src="static/videos/variants/emb_ur10e.mp4" aria-label="UR10e cross-embodiment rollout"></video>
+            <video muted loop playsinline preload="none" data-src="static/videos/variants/emb_ur10e.mp4" aria-label="UR10e cross-embodiment rollout"></video>
             <figcaption><strong>UR10e</strong><span>Embodiment variant</span></figcaption>
           </figure>
         </div>
@@ -292,6 +322,8 @@
         const idx = Number(btn.dataset.vwIdx);
         const pair = VWIPE_PAIRS[idx];
         mount.querySelectorAll("[data-vw-idx]").forEach((b, i) => b.classList.toggle("is-active", i === idx));
+        vBefore.dataset.src = pair.orig;
+        vAfter.dataset.src = pair.bg;
         vBefore.src = pair.orig;
         vAfter.src = pair.bg;
         vBefore.load();
@@ -300,6 +332,8 @@
         vAfter.play().catch(() => {});
       });
     });
+
+    observeLazyVideos(mount);
   }
 
   /* =========================================================================
@@ -377,10 +411,12 @@
     const pauseBtn = mount.querySelector("[data-arena-pause]");
     let paused = false;
 
+    let arenaObserver = null;
     function renderCase(idx) {
       activeIdx = idx;
       const c = ARENA_CASES[idx];
       mount.querySelectorAll("[data-arena-idx]").forEach((b, i) => b.classList.toggle("is-active", i === idx));
+      if (arenaObserver) arenaObserver.disconnect();
 
       gridEl.innerHTML = c.cols.map((col) => `
         <figure class="arena-card ${col.winner ? "is-winner" : ""}">
@@ -388,11 +424,12 @@
             <strong>${col.name}</strong>
             <span class="arena-outcome ${col.cls}">${col.tag}</span>
           </div>
-          <video autoplay muted loop playsinline preload="metadata" src="${col.src}" aria-label="${col.name} rollout"></video>
+          <video muted loop playsinline preload="none" data-src="${col.src}" aria-label="${col.name} rollout"></video>
         </figure>
       `).join("");
       paused = false;
       pauseBtn.textContent = "Pause All";
+      arenaObserver = observeLazyVideos(gridEl, () => paused);
     }
 
     mount.querySelectorAll("[data-arena-idx]").forEach((btn) => {

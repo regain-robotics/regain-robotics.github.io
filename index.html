@@ -8,7 +8,11 @@
 <meta name="theme-color" content="#faf9f6">
 <title>REGAIN: Understanding Failure Handling in Robot Foundation Models</title>
 <link rel="icon" type="image/svg+xml" href="static/images/favicon.svg">
-<link rel="stylesheet" href="static/vendor/katex/katex.min.css">
+<link rel="preload" as="image" href="static/images/hero-bg.webp" fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="static/fonts/inter-latin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="static/fonts/newsreader-latin.woff2" crossorigin>
+<link rel="stylesheet" href="static/vendor/katex/katex.min.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="static/vendor/katex/katex.min.css"></noscript>
 <link rel="stylesheet" href="static/css/tokens.css?v=20261210b">
 <link rel="stylesheet" href="static/css/base.css?v=20261214captions">
 <link rel="stylesheet" href="static/css/overview-fig.css?v=20261214guide">
@@ -22,11 +26,11 @@
 <script src="static/js/math.js?v=20261209" defer></script>
 <script src="static/js/data.js?v=20261212audit" defer></script>
 <script src="static/js/scroll.js?v=20261214round" defer></script>
-<script src="static/js/navigation.js?v=20261214links" defer></script>
+<script src="static/js/navigation.js?v=20261218opt" defer></script>
 <script src="static/js/animations.js?v=20261214curve" defer></script>
 <script src="static/js/recovery.js?v=20261214mobile" defer></script>
 <script src="static/js/leaderboard.js?v=20261214guide" defer></script>
-<script src="static/js/visualizers.js?v=20261214mobile" defer></script>
+<script src="static/js/visualizers.js?v=20261218opt" defer></script>
 <script src="static/js/research.js?v=20261214guide" defer></script>
 <script src="static/js/taskwall.js?v=20261214guide" defer></script>
 </head>
@@ -91,9 +95,9 @@
     <div class="hero-shell" id="authors">
       <div class="hero-stage">
         <div class="hero-background">
-          <video class="hero-bg-video" poster="static/images/hero-bg.webp" autoplay muted loop playsinline preload="auto" aria-hidden="true">
-            <source src="static/videos/hero-mobile.mp4?v=20261214render" media="(max-width: 700px)" type="video/mp4">
-            <source src="static/videos/hero-bg.mp4?v=20261214render" type="video/mp4">
+          <video class="hero-bg-video" poster="static/images/hero-bg.webp" autoplay muted loop playsinline preload="metadata" aria-hidden="true">
+            <source src="static/videos/hero-mobile.mp4?v=20261218opt" media="(max-width: 700px)" type="video/mp4">
+            <source src="static/videos/hero-bg.mp4?v=20261218opt" type="video/mp4">
           </video>
           <div class="hero-scrim" aria-hidden="true"></div>
         </div>
@@ -191,8 +195,8 @@
     <div class="wrap">
       <h2 class="teaser-head" id="teaser-title">Project video</h2>
       <div class="teaser-player">
-        <video class="teaser-video" controls loop playsinline preload="none" poster="static/videos/teaser-poster.jpg?v=bef0e88a4f" aria-label="REGAIN teaser overview video with narration and captions">
-          <source src="static/videos/teaser.mp4?v=0986b0ec50" type="video/mp4">
+        <video class="teaser-video" controls loop playsinline preload="none" poster="static/videos/teaser-poster.webp?v=20261218opt" aria-label="REGAIN teaser overview video with narration and captions">
+          <source src="static/videos/teaser.mp4?v=20261218opt" type="video/mp4">
         </video>
         <button class="teaser-start" type="button" aria-label="Play project video" hidden>
           <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4a1 1 0 0 1 1.5-.87l14 8a1 1 0 0 1 0 1.74l-14 8A1 1 0 0 1 6 20Z"/></svg>
@@ -232,7 +236,7 @@
       </nav>
       <figure class="overview-figure">
         <a href="static/images/regain-arxiv-overview.webp" aria-label="Open Figure 3 at full resolution">
-          <img src="static/images/regain-arxiv-overview.webp" width="3200" height="1140" loading="lazy"
+          <img src="static/images/regain-arxiv-overview.webp" width="2200" height="784" loading="lazy" decoding="async"
                alt="Figure 3. REGAIN pairs a failed rollout with a correction from the same state, labels seven recovery capabilities, and evaluates failure detection, stage recovery, and online rescue.">
         </a>
       </figure>
@@ -288,28 +292,28 @@
           <div class="var4-grid" aria-label="Same-scene Original, Background, and Embodiment variants">
             <figure class="var4-card">
               <div class="var4-media">
-                <img src="static/images/variants/original.jpg" alt="Original clean StackCube scene with Franka arm" loading="lazy" width="640" height="360">
+                <img src="static/images/variants/original.webp" alt="Original clean StackCube scene with Franka arm" loading="lazy" decoding="async" width="640" height="360">
                 <span class="var4-badge">Original</span>
               </div>
               <figcaption><strong>Original setup</strong><span>3,368 (27.2%)</span></figcaption>
             </figure>
             <figure class="var4-card">
               <div class="var4-media">
-                <img src="static/images/variants/background.jpg" alt="Background randomized StackCube scene with pink table and green backdrop" loading="lazy" width="640" height="360">
+                <img src="static/images/variants/background.webp" alt="Background randomized StackCube scene with pink table and green backdrop" loading="lazy" decoding="async" width="640" height="360">
                 <span class="var4-badge is-bg">Background</span>
               </div>
               <figcaption><strong>New background</strong><span>6,000 (48.5%)</span></figcaption>
             </figure>
             <figure class="var4-card">
               <div class="var4-media">
-                <img src="static/images/variants/embodiment.jpg" alt="Embodiment variant with UR10e arm on identical scene" loading="lazy" width="640" height="360">
+                <img src="static/images/variants/embodiment.webp" alt="Embodiment variant with UR10e arm on identical scene" loading="lazy" decoding="async" width="640" height="360">
                 <span class="var4-badge is-emb">Embodiment</span>
               </div>
               <figcaption><strong>New robot</strong><span>1,000 (8.1%)</span></figcaption>
             </figure>
             <figure class="var4-card">
               <div class="var4-media">
-                <img src="static/images/variants/combined.jpg" alt="Cross-embodiment xArm6 on identical scene" loading="lazy" width="640" height="360">
+                <img src="static/images/variants/combined.webp" alt="Cross-embodiment xArm6 on identical scene" loading="lazy" decoding="async" width="640" height="360">
                 <span class="var4-badge is-comb">Combined</span>
               </div>
               <figcaption><strong>Both changes</strong><span>2,000 (16.2%)</span></figcaption>

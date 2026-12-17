@@ -329,21 +329,21 @@
   if (wipeMount) {
     const VARIANTS = {
       background: {
-        src: 'static/images/variants/background.jpg',
+        src: 'static/images/variants/background.webp',
         alt: 'Background-randomized StackCube-v1 scene with pink table and green backdrop',
         badge: 'Background · 6,000',
         title: 'Original vs. Background (6,000)',
         desc: 'Franka Panda clean frame compared against randomized table texture and green studio backdrop.'
       },
       embodiment: {
-        src: 'static/images/variants/embodiment.jpg',
+        src: 'static/images/variants/embodiment.webp',
         alt: 'Embodiment variant of StackCube-v1 with UR10e and Robotiq-85 gripper',
         badge: 'Embodiment · 1,000',
         title: 'Original vs. Embodiment (1,000)',
         desc: 'Franka Panda clean frame compared against UR10e arm with Robotiq-85 gripper at the same onset state.'
       },
       combined: {
-        src: 'static/images/variants/combined.jpg',
+        src: 'static/images/variants/combined.webp',
         alt: 'Combined variant of StackCube-v1 with xArm6, Robotiq gripper, and background shift',
         badge: 'Combined · 2,000',
         title: 'Original vs. Combined (2,000)',
