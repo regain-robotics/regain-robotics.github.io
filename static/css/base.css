@@ -2879,3 +2879,30 @@ tr.compare-ours td {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* Disable accidental text selection on UI chrome, controls, badges, and interactive diagrams */
+button,
+[role="button"],
+[role="tab"],
+[role="slider"],
+summary,
+.topbar,
+.wordmark,
+.track-guide a,
+.hero-actions a,
+.section-kicker,
+.var4-badge,
+.variant-wipe-badge,
+.fail11-branch-pill,
+.rr-stage-pill,
+.arena-outcome,
+.wipe-stage,
+.vwipe-stage,
+.rrw-chart,
+.rrw-axis-labels,
+.lb-svg-wrap,
+svg text,
+th[data-sort] {
+  -webkit-user-select: none;
+  user-select: none;
+}
