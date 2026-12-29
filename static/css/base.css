@@ -598,9 +598,11 @@ html[data-nav-tone="dark"] .nav-indicator {
 }
 
 .links {
-  display: flex;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
   gap: 10px;
+  max-width: 356px;
+  margin-inline: auto;
 }
 
 .button {
@@ -649,13 +651,25 @@ html[data-nav-tone="dark"] .nav-indicator {
 .button[href]:active { transform: translateY(1px); }
 
 .resource-status {
-  color: #d8dce5;
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.resource-status .button {
+  flex: 1 0 auto;
+  gap: 6px;
+  padding-inline: 10px;
+}
+
+.resource-status .button:disabled {
+  background: #c3c6cb;
+  border-color: transparent;
+  color: #454950;
   -webkit-text-fill-color: currentColor;
-  opacity: 1;
-  background: rgba(10, 14, 22, .32);
-  border-color: rgba(255, 255, 255, .26);
-  font-weight: 400;
-  font-size: 13px;
+  opacity: .78;
+  cursor: not-allowed;
 }
 
 @container (width < 610px) {
@@ -663,16 +677,9 @@ html[data-nav-tone="dark"] .nav-indicator {
 }
 
 @container (width < 540px) {
-  .links {
-    display: grid;
-    grid-template-columns: 1fr 1.25fr;
-    gap: 8px;
-    max-width: 322px;
-    margin-inline: auto;
-  }
-
+  .links { max-width: 322px; gap: 8px; }
   .button { min-height: 44px; padding-inline: 6px; gap: 7px; }
-  .resource-status { grid-column: 1 / -1; font-size: min(4.7cqi, 13px); }
+  .resource-status .button { gap: 4px; padding-inline: 4px; font-size: min(4.3cqi, 13px); }
 }
 
 .hero-scroll-cue {

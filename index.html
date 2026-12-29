@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="static/vendor/katex/katex.min.css" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="static/vendor/katex/katex.min.css"></noscript>
 <link rel="stylesheet" href="static/css/tokens.css?v=20261210b">
-<link rel="stylesheet" href="static/css/base.css?v=20261218select">
+<link rel="stylesheet" href="static/css/base.css?v=20261229arxiv">
 <link rel="stylesheet" href="static/css/overview-fig.css?v=20261214guide">
 <link rel="stylesheet" href="static/css/diagrams.css?v=20261214guide">
 <link rel="stylesheet" href="static/css/recovery.css?v=20261214mobile">
@@ -168,15 +168,16 @@
           </div>
           <div class="hero-bottom">
             <nav class="links" aria-label="Project resources">
-              <a class="button primary" href="#teaser"><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor" aria-hidden="true"><path d="M1 1 11 7 1 13Z"/></svg>Teaser</a>
+              <div class="resource-status" role="group" aria-label="Paper, code and dataset">
+                <a class="button primary" href="https://arxiv.org/abs/2612.43849" target="_blank" rel="noopener noreferrer" aria-label="Paper on arXiv"><img src="static/images/arxiv.svg" width="16" height="16" alt="">Paper</a>
+                <button class="button" type="button" disabled aria-label="GitHub, coming soon" title="Code coming soon"><img src="static/images/github.svg" width="16" height="16" alt="">GitHub</button>
+                <button class="button" type="button" disabled aria-label="Hugging Face, coming soon" title="Dataset coming soon"><img src="static/images/huggingface.svg" width="16" height="16" alt="">Hugging Face</button>
+              </div>
+              <a class="button" href="#teaser"><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor" aria-hidden="true"><path d="M1 1 11 7 1 13Z"/></svg>Teaser</a>
               <a class="button" href="#leaderboard">
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M2 14V7h4v7M6 14V2h4v12M10 14v-4h4v4M1 14h14"/></svg>
                 Leaderboard
               </a>
-              <button type="button" class="button resource-status" disabled>
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 4.5V8l2.4 1.5"/></svg>
-                Paper, code and dataset coming soon
-              </button>
             </nav>
           </div>
         </div>
@@ -936,8 +937,8 @@
         <div class="citation-copy">
           <span class="section-kicker">08 · Citation</span>
           <h2 id="citation-title">Cite REGAIN</h2>
-          <p><cite>Understanding Failure Handling in Robot Foundation Models</cite></p>
-          <p>Preprint · 2026</p>
+          <p><cite>REGAIN: Understanding Failure Handling in Robot Foundation Models</cite></p>
+          <p><a href="https://arxiv.org/abs/2612.43849" target="_blank" rel="noopener noreferrer">arXiv:2612.43849</a> [cs.RO] · 2026</p>
         </div>
         <div class="bibtex-wrap">
           <div class="bibtex-bar">
@@ -945,13 +946,16 @@
             <button type="button" class="copy-btn" data-copy-bibtex>Copy</button>
           </div>
           <pre class="bibtex-box" id="bibtex-code" aria-label="REGAIN BibTeX citation"><code>@misc{liu2026regain,
-  title     = {REGAIN: Understanding Failure Handling in Robot Foundation Models},
-  author    = {Jiajun Liu and Yifan Chen and Mingkang Zhang and Yangming Xiong and
-               Heyang Li and Chenyu Zhang and Haozhe Lou and Weili Fu and
-               Chuxi Xu and Liu Cao and Ruoqu Chen and Sicheng He and
-               Jinyi Bai and Caiyun Liu and Yiming Li and Mengdi Xu},
-  note      = {Preprint},
-  year      = {2026}
+  title         = {{REGAIN}: Understanding Failure Handling in Robot Foundation Models},
+  author        = {Jiajun Liu and Yifan Chen and Mingkang Zhang and Yangming Xiong and
+                   Heyang Li and Chenyu Zhang and Haozhe Lou and Weili Fu and
+                   Chuxi Xu and Liu Cao and Ruoqu Chen and Sicheng He and
+                   Jinyi Bai and Caiyun Liu and Yiming Li and Mengdi Xu},
+  year          = {2026},
+  eprint        = {2612.43849},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.RO},
+  url           = {https://arxiv.org/abs/2612.43849}
 }</code></pre>
         </div>
       </div>
