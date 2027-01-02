@@ -1394,10 +1394,6 @@
       const plat = platCtrl.value;
       buildSortableHeader(thead, cols, sortKey, sortDir, onSort);
       let filtered = TRACK3_DATA.filter(d => plat === 'all' || d.env === plat);
-      const systemCount = new Set(filtered.map(item => item.system)).size;
-      const scope = plat === 'all' ? '3 simulators' : filtered[0].envLabel;
-      panel.querySelector('.board-intro > span').textContent =
-        `${systemCount} system${systemCount === 1 ? '' : 's'} · ${scope}`;
       if (!filtered.some(item => itemKey(item) === activeKey)) activeKey = null;
       if (sortKey) {
         const mult = sortDir === 'asc' ? 1 : -1;

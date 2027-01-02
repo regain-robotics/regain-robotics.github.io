@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="REGAIN evaluates streaming failure detection, state-conditioned stage recovery, and online task rescue across 12,368 Y-shaped records, four simulators, nine source RFMs, and physical Franka robots.">
+<meta name="description" content="Explore REGAIN, a benchmark for failure detection and recovery in robot manipulation. Download the evaluation data, replay a recovery and compare when interventions help or hurt.">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#faf9f6">
 <title>REGAIN: Understanding Failure Handling in Robot Foundation Models</title>
@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="static/vendor/katex/katex.min.css" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="static/vendor/katex/katex.min.css"></noscript>
 <link rel="stylesheet" href="static/css/tokens.css?v=20261210b">
-<link rel="stylesheet" href="static/css/base.css?v=20261229arxiv">
+<link rel="stylesheet" href="static/css/base.css?v=20270102release">
 <link rel="stylesheet" href="static/css/overview-fig.css?v=20261214guide">
 <link rel="stylesheet" href="static/css/diagrams.css?v=20261214guide">
 <link rel="stylesheet" href="static/css/recovery.css?v=20261214mobile">
@@ -29,9 +29,9 @@
 <script src="static/js/navigation.js?v=20261218opt" defer></script>
 <script src="static/js/animations.js?v=20261214curve" defer></script>
 <script src="static/js/recovery.js?v=20261214mobile" defer></script>
-<script src="static/js/leaderboard.js?v=20261214guide" defer></script>
+<script src="static/js/leaderboard.js?v=20270102release" defer></script>
 <script src="static/js/visualizers.js?v=20261218opt" defer></script>
-<script src="static/js/research.js?v=20261214guide" defer></script>
+<script src="static/js/research.js?v=20270102release" defer></script>
 <script src="static/js/taskwall.js?v=20261214guide" defer></script>
 </head>
 <body>
@@ -168,15 +168,17 @@
           </div>
           <div class="hero-bottom">
             <nav class="links" aria-label="Project resources">
-              <div class="resource-status" role="group" aria-label="Paper, code and dataset">
-                <a class="button primary" href="https://arxiv.org/abs/2612.43849" target="_blank" rel="noopener noreferrer" aria-label="Paper on arXiv"><img src="static/images/arxiv.svg" width="16" height="16" alt="">Paper</a>
-                <button class="button" type="button" disabled aria-label="GitHub, coming soon" title="Code coming soon"><img src="static/images/github.svg" width="16" height="16" alt="">GitHub</button>
-                <button class="button" type="button" disabled aria-label="Hugging Face, coming soon" title="Dataset coming soon"><img src="static/images/huggingface.svg" width="16" height="16" alt="">Hugging Face</button>
-              </div>
+              <a class="button primary" href="https://arxiv.org/abs/2612.43849" target="_blank" rel="noopener noreferrer" aria-label="Paper on arXiv"><img src="static/images/arxiv.svg" width="16" height="16" alt="">Paper</a>
+              <a class="button" href="https://github.com/regain-robotics/rescue" target="_blank" rel="noopener noreferrer"><img src="static/images/github.svg" width="16" height="16" alt="">GitHub</a>
+              <a class="button" href="https://huggingface.co/datasets/JEdward/REGAIN-robotics" target="_blank" rel="noopener noreferrer"><img src="static/images/huggingface.svg" width="16" height="16" alt="">Hugging Face</a>
               <a class="button" href="#teaser"><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor" aria-hidden="true"><path d="M1 1 11 7 1 13Z"/></svg>Teaser</a>
-              <a class="button" href="#leaderboard">
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M2 14V7h4v7M6 14V2h4v12M10 14v-4h4v4M1 14h14"/></svg>
-                Leaderboard
+              <a class="button" href="/rescue/" aria-label="Documentation">
+                <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" aria-hidden="true"><path d="M10 5C8 3 5 3 1.5 3v12c3 0 6 0 8.5 2 2.5-2 5.5-2 8.5-2V3C15 3 12 3 10 5Zm0 0v12"/></svg>
+                Docs
+              </a>
+              <a class="button" href="/rescue/demo.html" aria-label="Interactive evaluation demo">
+                <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="3" width="17" height="14" rx="2"/><path d="m5 7 3 3-3 3m5 0h4"/></svg>
+                CLI demo
               </a>
             </nav>
           </div>
@@ -221,7 +223,7 @@
         </button>
       </div>
 
-      <nav class="track-guide" aria-label="Jump to results by evaluation track">
+      <nav class="track-guide" aria-label="Jump to benchmark results or paired analysis">
         <a href="#board-detection">
           <strong>Track 1 · Detection</strong>
           <span>How close is the first alarm to the error?</span>
@@ -231,8 +233,8 @@
           <span>Can the robot repair the failed step?</span>
         </a>
         <a href="#board-rescue">
-          <strong>Track 3 · Rescue</strong>
-          <span>Does intervention improve task completion?</span>
+          <strong>Analysis · Intervention</strong>
+          <span>Which runs did intervention help or hurt?</span>
         </a>
       </nav>
       <figure class="overview-figure">
@@ -262,6 +264,21 @@
           <p class="section-lead">Each record follows the robot up to its first visible error. From that state, one path follows the original policy to failure and the other shows a verified correction.</p>
         </div>
       </div>
+
+      <nav class="track-guide dataset-access" aria-label="Evaluation sets and full collection">
+        <a href="https://huggingface.co/datasets/JEdward/REGAIN-robotics/tree/main/track1">
+          <strong>Detection streams</strong>
+          <span>1,500 recordings · 16.25 GiB</span>
+        </a>
+        <a href="https://huggingface.co/datasets/JEdward/REGAIN-robotics/tree/main/track2">
+          <strong>Recovery cases</strong>
+          <span>750 simulator inputs · 124.1 MiB</span>
+        </a>
+        <a href="https://modelscope.cn/datasets/drizzlebreeze/ReGain_Dataset">
+          <strong>Full trajectory collection</strong>
+          <span>Request access on ModelScope</span>
+        </a>
+      </nav>
 
       <div class="subsection-head">
         <h3>Task gallery</h3>
@@ -599,7 +616,7 @@
             <div class="insight-title-col">
               <div class="insight-meta">
                 <span class="insight-index">04</span>
-                <span class="insight-track-tag">Online Task Rescue</span>
+                <span class="insight-track-tag">Handoff and intervention</span>
               </div>
               <h3>Many tasks still fail after a successful repair</h3>
             </div>
@@ -609,10 +626,10 @@
           </div>
 
           <div class="insight-stack-inner">
-            <div class="t3-pairs" aria-label="Track 3 matched OFF versus ON counterfactual rollouts showing Rescue and Online Harm">
+            <div class="t3-pairs" aria-label="Matched runs with intervention off and on showing rescues and harms">
               <div class="qa-vis-title">
                 <span data-t3-title>Matched OFF vs. ON · RoboLab + BGR</span>
-                <div id="t3-env-switcher" class="t3-env-switcher" role="tablist" aria-label="Track 3 simulation environment">
+                <div id="t3-env-switcher" class="t3-env-switcher" role="tablist" aria-label="Simulator for paired intervention analysis">
                   <button type="button" class="t3-env-btn is-active" role="tab" aria-selected="true" data-t3-video-env="robolab">RoboLab</button>
                   <button type="button" class="t3-env-btn" role="tab" aria-selected="false" data-t3-video-env="maniskill">ManiSkill</button>
                 </div>
@@ -660,12 +677,12 @@
       <div class="section-header">
         <div>
           <span class="section-kicker">04 · Leaderboard</span>
-          <h2 id="leaderboard-title">Results by evaluation track</h2>
+          <h2 id="leaderboard-title">Benchmark results and paired analysis</h2>
         </div>
-        <div class="tabs" role="tablist" aria-label="Evaluation track" hidden>
+        <div class="tabs" role="tablist" aria-label="Results and analysis" hidden>
           <button type="button" role="tab" id="tab-detection" aria-controls="board-detection" aria-selected="true">Detection</button>
           <button type="button" role="tab" id="tab-recovery" aria-controls="board-recovery" aria-selected="false" tabindex="-1">Recovery</button>
-          <button type="button" role="tab" id="tab-rescue" aria-controls="board-rescue" aria-selected="false" tabindex="-1">Rescue</button>
+          <button type="button" role="tab" id="tab-rescue" aria-controls="board-rescue" aria-selected="false" tabindex="-1">Analysis</button>
         </div>
       </div>
 
@@ -675,6 +692,7 @@
           <div class="board-intro">
             <h3><span class="board-track-badge is-t1">Track 1</span> Streaming failure detection</h3>
             <span>25 monitors · 1,500 sequences</span>
+            <a class="guide-link" href="/rescue/detection.html">Evaluate a detector ↗</a>
           </div>
           <div id="t1-controls-mount" class="board-mount"></div>
           <div id="t1-scatter-mount" class="board-mount"></div>
@@ -733,6 +751,7 @@
           <div class="board-intro">
             <h3><span class="board-track-badge is-t2">Track 2</span> State-conditioned stage recovery</h3>
             <span>7 methods · 750 failure states</span>
+            <a class="guide-link" href="/rescue/recovery.html">Evaluate a recovery policy ↗</a>
           </div>
           <div id="t2-dumbbell-mount" class="board-mount"></div>
           <div class="table-wrap">
@@ -764,11 +783,11 @@
           </div>
         </div>
 
-        <!-- Track 3: Diverging Bar Chart + Table -->
+        <!-- Optional paired intervention analysis -->
         <div id="board-rescue" class="board-card">
           <div class="board-intro">
-            <h3><span class="board-track-badge is-t3">Track 3</span> Online task rescue</h3>
-            <span>7 systems · 3 simulators</span>
+            <h3><span class="board-track-badge is-t3">Analysis</span> Rescues and harms</h3>
+            <a class="guide-link" href="/rescue/online.html">Compare two versions ↗</a>
           </div>
           <div id="t3-controls-mount" class="board-mount"></div>
           <div id="t3-diverging-mount" class="board-mount"></div>
@@ -833,8 +852,8 @@
         </details>
         <details>
           <summary>What counts as a rescue or a harm?</summary>
-          <p>Track 3 runs the same task twice from a matched start. A rescue turns a failure with intervention off into a success with it on. A harm reverses that outcome. On RoboTwin, Spotter with Astra rescued eight runs and disrupted four, for a net gain of four completions across 172 pairs.</p>
-          <a href="#board-rescue">Compare online results</a>
+          <p>Run the same source policy from the same initial state with intervention off and on. A rescue turns a failure into a success. Harm occurs when an intervention disrupts a run that would have succeeded. Even when the overall success rate improves, check which runs got worse.</p>
+          <a href="/rescue/online.html">Analyze rescues and harms ↗</a>
         </details>
       </div>
     </div>

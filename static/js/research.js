@@ -1267,7 +1267,7 @@
         id: 't3-env-switcher',
         className: 't3-env-switcher',
         role: 'group',
-        'aria-label': 'Track 3 simulator environment'
+        'aria-label': 'Simulator for paired intervention analysis'
       });
       if (titleBar) titleBar.appendChild(switcher);
       else t3Block.prepend(switcher);
