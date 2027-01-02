@@ -1553,6 +1553,16 @@
   font-weight: 600;
 }
 
+.f11-cue {
+  margin: 0;
+  padding: 12px 16px;
+  min-height: calc(2.9em + 24px);
+  font-size: 0.94rem;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--bg);
+}
+
 .f11-spot-bar {
   display: flex;
   align-items: center;

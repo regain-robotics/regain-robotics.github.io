@@ -14,25 +14,26 @@
 <link rel="stylesheet" href="static/vendor/katex/katex.min.css" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="static/vendor/katex/katex.min.css"></noscript>
 <link rel="stylesheet" href="static/css/tokens.css?v=20261210b">
-<link rel="stylesheet" href="static/css/base.css?v=20270102pills3">
+<link rel="stylesheet" href="static/css/base.css?v=20270102groups">
 <link rel="stylesheet" href="static/css/overview-fig.css?v=20261214guide">
 <link rel="stylesheet" href="static/css/diagrams.css?v=20261214guide">
 <link rel="stylesheet" href="static/css/recovery.css?v=20261214mobile">
 <link rel="stylesheet" href="static/css/leaderboard.css?v=20261214guide">
-<link rel="stylesheet" href="static/css/visualizers.css?v=20261212a">
+<link rel="stylesheet" href="static/css/visualizers.css?v=20270102gallery">
+<link rel="stylesheet" href="static/css/typography.css?v=20270102gallery">
 <link rel="stylesheet" href="static/css/mobile.css?v=20261214curve">
 <script src="static/vendor/katex/katex.min.js" defer></script>
 <script src="static/vendor/katex/auto-render.min.js" defer></script>
 <script src="static/js/math.js?v=20261209" defer></script>
-<script src="static/js/data.js?v=20261212audit" defer></script>
+<script src="static/js/data.js?v=20270102gallery" defer></script>
 <script src="static/js/scroll.js?v=20261214round" defer></script>
 <script src="static/js/navigation.js?v=20261218opt" defer></script>
 <script src="static/js/animations.js?v=20261214curve" defer></script>
-<script src="static/js/recovery.js?v=20261214mobile" defer></script>
+<script src="static/js/recovery.js?v=20270102gallery" defer></script>
 <script src="static/js/leaderboard.js?v=20270102release" defer></script>
-<script src="static/js/visualizers.js?v=20261218opt" defer></script>
-<script src="static/js/research.js?v=20270102release" defer></script>
-<script src="static/js/taskwall.js?v=20261214guide" defer></script>
+<script src="static/js/visualizers.js?v=20270102gallery" defer></script>
+<script src="static/js/research.js?v=20270102gallery" defer></script>
+<script src="static/js/taskwall.js?v=20270102gallery" defer></script>
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:fixed;left:-9999px;top:-9999px;pointer-events:none;">
@@ -169,11 +170,11 @@
           <div class="hero-bottom">
             <nav class="links" aria-label="Project resources">
               <div class="resource-status" role="group" aria-label="Paper, code and dataset">
-                <a class="button resource-arxiv" href="https://arxiv.org/abs/2612.43849" target="_blank" rel="noopener noreferrer"><img src="static/images/arxiv.svg?v=20270102small" width="16" height="22" alt="">Paper (arXiv)</a>
+                <a class="button resource-arxiv" aria-label="Paper (arXiv)" href="https://arxiv.org/abs/2612.43849" target="_blank" rel="noopener noreferrer"><img src="static/images/arxiv.svg?v=20270102small" width="16" height="22" alt=""><span>Paper<span class="resource-full"> (arXiv)</span></span></a>
                 <a class="button resource-github" href="https://github.com/regain-robotics/rescue" target="_blank" rel="noopener noreferrer" aria-label="GitHub evaluation code"><img src="static/images/github.svg?v=20270102" width="19" height="19" alt="">GitHub</a>
-                <a class="button resource-huggingface" href="https://huggingface.co/datasets/JEdward/REGAIN-robotics" target="_blank" rel="noopener noreferrer" aria-label="Hugging Face evaluation sets"><img src="static/images/huggingface.svg?v=20270102" width="21" height="20" alt="">Hugging Face</a>
+                <a class="button resource-huggingface" href="https://huggingface.co/datasets/JEdward/REGAIN-robotics" target="_blank" rel="noopener noreferrer" aria-label="Hugging Face evaluation sets"><img src="static/images/huggingface.svg?v=20270102" width="21" height="20" alt=""><span class="resource-full">Hugging Face</span><span class="resource-short">HF</span></a>
               </div>
-              <div class="hero-shortcuts">
+              <div class="hero-shortcuts" role="group" aria-label="Teaser, documentation and CLI demo">
                 <a class="button" href="#teaser">
                   <svg width="19" height="19" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                     <circle cx="10" cy="10" r="8.25" stroke="currentColor" stroke-width="1.5"/>
@@ -292,7 +293,7 @@
 
       <div class="subsection-head">
         <h3>Task gallery</h3>
-        <span>38 simulation tasks across four platforms · 8 physical Franka tasks</span>
+        <span>38 simulation tasks across four platforms · 8 physical Franka tasks · Hover or tap to play</span>
       </div>
       <div id="task-wall-mount" aria-label="Interactive 46-task visual gallery across four simulators and physical Franka"></div>
 

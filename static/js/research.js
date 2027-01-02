@@ -85,11 +85,10 @@
     function updateDetail(item) {
       activeItem = item;
       const tierLabel = item.tier === 'top4' ? 'Top-4 core (80.3%)' : item.count <= 100 ? 'Rarest-3 tail' : 'Long-tail (19.7%)';
-      const ex = item.example ? ` · Example: ${item.example}` : '';
       detailStrip.innerHTML = '';
       detailStrip.append(
         el('strong', {}, item.label),
-        el('span', { className: 'fig2-detail-meta' }, `${fmtNum(item.count)} records (${item.pct.toFixed(1)}%) · ${tierLabel}${ex}`)
+        el('span', { className: 'fig2-detail-meta' }, `${fmtNum(item.count)} records (${item.pct.toFixed(1)}%) · ${tierLabel}`)
       );
     }
 

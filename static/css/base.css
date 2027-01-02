@@ -597,113 +597,157 @@ html[data-nav-tone="dark"] .nav-indicator {
   }
 }
 
+/* Each white capsule groups three independently focusable links. */
 .links {
-  max-width: 488px;
+  --icon-size: 18px;
+  --button-pad: clamp(8px, 4.3cqi - 17px, 15px);
+  --button-gap: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 2.4cqi, 18px);
   margin-inline: auto;
   padding-top: clamp(4px, 1svh, 10px);
-  font-size: clamp(12px, 3.7cqi, 15px);
+  font-size: clamp(12.75px, 2cqi, 14px);
+}
+
+.resource-status,
+.hero-shortcuts {
+  display: flex;
+  padding: 3px 4px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 2px 4px #07101d14, 0 6px 14px #02122418;
 }
 
 .links .button {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(5px, 2cqi, 9px);
+  gap: var(--button-gap);
   min-height: 44px;
-  padding: 0 6px;
+  padding-inline: var(--button-pad);
   border-radius: 999px;
-  font-weight: 580;
-  letter-spacing: -.015em;
-  line-height: 1.2;
+  font-weight: 565;
+  letter-spacing: -.023em;
+  line-height: 1.1;
   text-decoration: none;
   white-space: nowrap;
-  transition: background-color .26s ease, color .26s ease;
+  color: #131d2a;
+  background-color: #fff;
+  transition: background-color .22s ease-out, box-shadow .2s ease-out;
+  touch-action: manipulation;
 }
 
-.resource-status {
-  display: flex;
-  gap: clamp(10px, 3.3cqi, 18px);
+.links .button + .button::before {
+  content: "";
+  position: absolute;
+  left: -.5px;
+  top: 30%;
+  width: 1px;
+  height: 40%;
+  background: #dbe0e6;
+  transition: opacity .14s ease;
 }
 
-.resource-arxiv { --hover-bg: #f9d0cf; }
-.resource-github { --hover-bg: #c5ceda; }
-.resource-huggingface { --hover-bg: #ffe99d; }
-
-.resource-status .button {
-  flex: 1 0 auto;
-  min-height: clamp(44px, 12cqi, 48px);
-  color: #151922;
-  background-color: #fafbff;
-  box-shadow: 0 2px 6px rgb(0 0 0 / 14%);
+.links .button :is(img, svg) {
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  object-fit: contain;
 }
 
-.hero-shortcuts {
-  display: flex;
-  justify-content: center;
-  gap: clamp(10px, 3.3cqi, 18px);
-  margin-top: clamp(16px, 2.4svh, 22px);
-  font-size: clamp(12px, 3.6cqi, 14px);
+.links .resource-arxiv img {
+  width: calc(var(--icon-size) * .81);
+  height: calc(var(--icon-size) * 1.1);
 }
 
-.hero-shortcuts .button {
-  padding-inline: clamp(10px, 3.6cqi, 22px);
-  font-weight: 520;
-}
+.links .resource-huggingface img { width: calc(var(--icon-size) + 1px); }
+.hero-shortcuts svg { color: #243850; stroke-width: 1.65; }
+.hero-shortcuts circle { stroke-width: 1.65; }
+.resource-short { display: none; }
 
-.hero-shortcuts svg { width: 17px; height: 17px; }
-
-.hero-shortcuts [href="#teaser"] {
-  color: #d6e6ff;
-  background-color: #173259;
-  box-shadow: inset 0 0 0 1px #92baff77;
-  --hover-bg: #b7d6ff;
-  --hover-ink: #132545;
-}
-
-.hero-shortcuts [href="/rescue/"] {
-  color: #b6f5e6;
-  background-color: #123a38;
-  box-shadow: inset 0 0 0 1px #8eefda70;
-  --hover-bg: #aff5e7;
-  --hover-ink: #103a39;
-}
-
-.hero-shortcuts [href="/rescue/demo.html"] {
-  color: #e8deff;
-  background-color: #332856;
-  box-shadow: inset 0 0 0 1px #c6b2ff77;
-  --hover-bg: #ded2ff;
-  --hover-ink: #2a2047;
-}
+.resource-arxiv { --hover-bg: #ffdedb; }
+.resource-github { --hover-bg: #dfe6f1; }
+.resource-huggingface { --hover-bg: #ffedb1; }
+.hero-shortcuts [href="#teaser"] { --hover-bg: #d7e8ff; }
+.hero-shortcuts [href="/rescue/"] { --hover-bg: #c9f2ec; }
+.hero-shortcuts [href="/rescue/demo.html"] { --hover-bg: #dce4ff; }
 
 .links .button:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 3px;
+  outline: 2px solid #2859c5;
+  outline-offset: -2px;
+  background-color: var(--hover-bg);
 }
 
-.links .button:is(:focus-visible, :active) {
+.links .button:active {
   background-color: var(--hover-bg);
-  color: var(--hover-ink, #151922);
+  box-shadow: inset 0 0 0 2px #0b24422b;
 }
+
+.links .button:is(:focus-visible, :active)::before,
+.links .button:is(:focus-visible, :active) + .button::before { opacity: 0; }
 
 @media (hover: hover) {
-  .links .button:hover {
-    background-color: var(--hover-bg);
-    color: var(--hover-ink, #151922);
+  .links .button:hover { background-color: var(--hover-bg); }
+  .links .button:hover::before,
+  .links .button:hover + .button::before { opacity: 0; }
+}
+
+/* The compact hero drops its side padding at 700px. Keep the two rows there. */
+@media (max-width: 700px) {
+  .hero-bottom {
+    container-type: inline-size;
+    max-width: 436px;
+    margin-inline: auto;
   }
 }
 
-@container (width < 400px) {
-  .links .button { gap: 5px; }
-  .resource-status .button { padding-inline: 4px; }
-  .resource-status img { height: 16px; width: auto; }
-  .hero-shortcuts svg { width: 15px; height: 15px; }
+@container (606px <= width < 655px) {
+  .links {
+    --icon-size: 16px;
+    --button-pad: 8px;
+    --button-gap: 5px;
+    font-size: 12.5px;
+  }
 }
 
-@container (width < 325px) {
-  .resource-status { gap: 8px; }
-  .resource-status .button { flex-direction: column; gap: 4px; min-height: 58px; }
-  .hero-shortcuts .button { padding-inline: 8px; }
+@container (width < 606px) {
+  .links {
+    --icon-size: 17px;
+    --button-pad: 4px;
+    --button-gap: 6px;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 436px;
+    font-size: clamp(12px, 3.3cqi, 14px);
+  }
+
+  .resource-status,
+  .hero-shortcuts {
+    display: grid;
+    grid-template-columns: 1.1fr .88fr 1.2fr;
+    width: 100%;
+  }
+}
+
+@container (width < 402px) {
+  .links {
+    --icon-size: 16px;
+    --button-gap: 5px;
+    max-width: clamp(276px, 94cqi, 354px);
+    font-size: clamp(12px, 3.9cqi, 14px);
+  }
+
+  .resource-status,
+  .hero-shortcuts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .resource-full { display: none; }
+  .resource-short { display: inline; }
+}
+
+@container (width < 310px) {
+  .links { --icon-size: 15px; --button-pad: 1px; --button-gap: 4px; }
 }
 
 .track-guide.dataset-access a::after { content: "↗"; }

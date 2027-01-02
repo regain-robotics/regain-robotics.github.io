@@ -268,17 +268,72 @@
   ];
 
   const FAILURE_TAXONOMY = [
-    { id: 'spatial_misalignment', label: 'Spatial misalignment', count: 4120, pct: 33.3, tier: 'top4', example: 'π₀.₅ · place shoe' },
-    { id: 'stalled_progress', label: 'Stalled progress', count: 3068, pct: 24.8, tier: 'top4', example: 'π₀.₅ · stack blocks three' },
-    { id: 'grasp_slippage', label: 'Grasp slippage', count: 1804, pct: 14.6, tier: 'top4', example: 'π₀.₅ · beat block hammer' },
-    { id: 'mistimed_gripper', label: 'Mistimed gripper', count: 934, pct: 7.6, tier: 'top4', example: 'RDT · hanging mug' },
-    { id: 'insufficient_motion', label: 'Insufficient motion', count: 817, pct: 6.6, tier: 'longtail' },
-    { id: 'wrong_target', label: 'Wrong target', count: 511, pct: 4.1, tier: 'longtail' },
-    { id: 'path_collision', label: 'Path collision', count: 506, pct: 4.1, tier: 'longtail' },
-    { id: 'orientation_error', label: 'Orientation error', count: 386, pct: 3.1, tier: 'longtail' },
-    { id: 'excessive_motion', label: 'Excessive motion', count: 99, pct: 0.8, tier: 'longtail' },
-    { id: 'bimanual_coordination', label: 'Bimanual coordination', count: 78, pct: 0.6, tier: 'longtail' },
-    { id: 'subtask_misordering', label: 'Subtask misordering', count: 45, pct: 0.4, tier: 'longtail' }
+    {
+      id: 'spatial_misalignment', label: 'Spatial misalignment', count: 4120, pct: 33.3, tier: 'top4',
+      key: 'spatial_alignment', platform: 'ManiSkill', policy: 'FastWAM',
+      failure: 'The peg catches on the edge of the opening.',
+      recovery: 'The gripper lines up the peg and slides it into the opening.'
+    },
+    {
+      id: 'stalled_progress', label: 'Stalled progress', count: 3068, pct: 24.8, tier: 'top4',
+      key: 'stagnation', platform: 'ManiSkill', policy: 'π0-FAST',
+      failure: 'The gripper holds the cube next to the green goal and stalls.',
+      recovery: 'The gripper moves the cube into the green goal.'
+    },
+    {
+      id: 'grasp_slippage', label: 'Grasp slippage', count: 1804, pct: 14.6, tier: 'top4',
+      key: 'contact_instability', platform: 'RoboLab', policy: 'Cosmos3-Edge',
+      failure: 'The bottle slips out of the gripper on the way to the bin.',
+      recovery: 'The gripper picks up the fallen bottle and puts it in the bin.'
+    },
+    {
+      id: 'mistimed_gripper', label: 'Mistimed gripper', count: 934, pct: 7.6, tier: 'top4',
+      key: 'gripper_control', platform: 'ManiSkill', policy: 'RDT',
+      failure: 'The gripper opens before the red cube is over the green one.',
+      recovery: 'The gripper releases the red cube on top of the green one.'
+    },
+    {
+      id: 'insufficient_motion', label: 'Insufficient motion', count: 817, pct: 6.6, tier: 'longtail',
+      key: 'grasp_miss', platform: 'ManiSkill', policy: 'LingBot-VA',
+      failure: 'The push leaves the blue cube short of the target.',
+      recovery: 'A longer push brings the cube to the outer ring.'
+    },
+    {
+      id: 'wrong_target', label: 'Wrong target', count: 511, pct: 4.1, tier: 'longtail',
+      key: 'target_selection', platform: 'RoboLab', policy: 'Cosmos3-Edge',
+      failure: 'The gripper reaches for the hammer instead of the black clamp.',
+      recovery: 'The gripper picks up the black clamp and puts it in the bin.'
+    },
+    {
+      id: 'path_collision', label: 'Path collision', count: 506, pct: 4.1, tier: 'longtail',
+      key: 'motion_path', platform: 'RoboTwin', policy: 'FastWAM',
+      failure: 'The gripper knocks the green cube off the stack as it moves away.',
+      recovery: 'The gripper clears the stack before reaching for the blue cube.'
+    },
+    {
+      id: 'orientation_error', label: 'Orientation error', count: 386, pct: 3.1, tier: 'longtail',
+      key: 'orientation', platform: 'RoboTwin', policy: 'FastWAM',
+      failure: 'The shoe lands on the mat with its toe pointing right.',
+      recovery: 'The gripper turns the shoe so the toe points left.'
+    },
+    {
+      id: 'excessive_motion', label: 'Excessive motion', count: 99, pct: 0.8, tier: 'longtail',
+      key: 'overshoot', platform: 'ManiSkill', policy: 'π0.5',
+      failure: 'The blue tool pushes the red cube past the target.',
+      recovery: 'The tool nudges the red cube back onto the target.'
+    },
+    {
+      id: 'bimanual_coordination', label: 'Bimanual coordination', count: 78, pct: 0.6, tier: 'longtail',
+      key: 'bimanual_coordination', platform: 'RoboTwin', policy: 'FastWAM',
+      failure: 'The block falls between the grippers during the handoff.',
+      recovery: 'The second gripper secures the block and carries it to the blue pad.'
+    },
+    {
+      id: 'subtask_misordering', label: 'Subtask misordering', count: 45, pct: 0.4, tier: 'longtail',
+      key: 'task_sequence', platform: 'RoboLab', policy: 'π0.5',
+      failure: 'The cube goes into the bowl before the banana.',
+      recovery: 'The gripper sets the cube aside and puts the banana in first.'
+    }
   ];
 
   const PLATFORMS = [

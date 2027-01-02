@@ -690,7 +690,7 @@
       viewer.setAttribute('aria-label', `${capName} ${platLabel} Track 2 paired rollout`);
       updateCarouselMeta();
 
-      const v = info.isReal ? '1' : '5';
+      const v = info.isReal ? '1' : '6';
       const urls = {
         prefix: info.prefixSrc || `static/videos/recovery/ax${selectedAxis}_${selectedPlatform}_prefix.mp4?v=${v}`,
         corrective: info.corrSrc || `static/videos/recovery/ax${selectedAxis}_${selectedPlatform}_corr.mp4?v=${v}`

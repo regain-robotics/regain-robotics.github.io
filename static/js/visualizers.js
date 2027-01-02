@@ -90,19 +90,7 @@
   /* =========================================================================
    * 1. ALL-11 FAILURE TAXONOMY — UNIFIED VIDEO SPOTLIGHT + DISTRIBUTION CHART
    * ========================================================================= */
-  const FAIL11_ITEMS = [
-    { key: "spatial_alignment",     label: "Spatial misalignment",  count: 4120, pct: 33.3, platform: "RoboTwin",  policy: "RDT" },
-    { key: "stagnation",            label: "Stalled progress",      count: 3068, pct: 24.8, platform: "ManiSkill", policy: "π0-FAST" },
-    { key: "contact_instability",   label: "Grasp slippage",        count: 1804, pct: 14.6, platform: "RoboTwin",  policy: "FastWAM" },
-    { key: "gripper_control",       label: "Mistimed gripper",      count: 934,  pct: 7.6,  platform: "ManiSkill", policy: "π0.5" },
-    { key: "grasp_miss",            label: "Insufficient motion",   count: 817,  pct: 6.6,  platform: "RoboTwin",  policy: "H-RDT" },
-    { key: "target_selection",      label: "Wrong target",          count: 511,  pct: 4.1,  platform: "ManiSkill", policy: "LingBot-VA" },
-    { key: "motion_path",           label: "Path collision",        count: 506,  pct: 4.1,  platform: "ManiSkill", policy: "π0-FAST" },
-    { key: "orientation",           label: "Orientation error",     count: 386,  pct: 3.1,  platform: "ManiSkill", policy: "RDT" },
-    { key: "overshoot",             label: "Excessive motion",      count: 99,   pct: 0.8,  platform: "ManiSkill", policy: "π0.5" },
-    { key: "bimanual_coordination", label: "Bimanual coordination", count: 78,   pct: 0.6,  platform: "RoboTwin",  policy: "H-RDT" },
-    { key: "task_sequence",         label: "Subtask misordering",   count: 45,   pct: 0.4,  platform: "RoboLab",   policy: "π0.5" }
-  ];
+  const FAIL11_ITEMS = window.REGAIN_DATA.FAILURE_TAXONOMY;
 
   function initFail11Gallery() {
     const mount = document.getElementById("fail11-gallery-mount");
@@ -123,6 +111,7 @@
               <button type="button" class="f11-b-btn" data-f11-branch="rec">Recovery ✓</button>
             </div>
           </div>
+          <p class="f11-cue" data-f11-cue aria-live="polite"></p>
           <div class="f11-spot-bar">
             <div class="f11-spot-info">
               <strong data-f11-title></strong>
@@ -145,20 +134,22 @@
     const pill = mount.querySelector("[data-f11-pill]");
     const titleEl = mount.querySelector("[data-f11-title]");
     const metaEl = mount.querySelector("[data-f11-meta]");
+    const cue = mount.querySelector("[data-f11-cue]");
     const countEl = mount.querySelector("[data-f11-count]");
     const branchBtns = [...mount.querySelectorAll("[data-f11-branch]")];
 
     function renderActive(broadcast = true) {
       const it = FAIL11_ITEMS[activeIdx];
       const isRec = activeBranch === "rec";
-      const src = `static/videos/failures/${it.key}_${activeBranch}.mp4?v=hd2`;
+      const src = `static/videos/failures/${it.key}_${activeBranch}.mp4?v=20261220`;
       setVideo(src);
       video.setAttribute("aria-label", `${it.label} ${isRec ? "recovery" : "failure"} rollout`);
 
       pill.textContent = isRec ? "Recovery ✓" : "Failure";
       pill.classList.toggle("is-rec", isRec);
       titleEl.textContent = it.label;
-      metaEl.textContent = `${it.count.toLocaleString("en-US")} records (${it.pct.toFixed(1)}%) · ${it.platform} · ${it.policy}`;
+      cue.textContent = isRec ? it.recovery : it.failure;
+      metaEl.textContent = `${it.count.toLocaleString("en-US")} records (${it.pct.toFixed(1)}%) · ${it.platform} · Source policy ${it.policy}`;
       countEl.textContent = `${activeIdx + 1} / ${FAIL11_ITEMS.length}`;
 
       branchBtns.forEach((b) => {
@@ -175,6 +166,7 @@
       const idx = Number(e.detail && e.detail.index);
       if (Number.isInteger(idx) && idx >= 0 && idx < FAIL11_ITEMS.length && idx !== activeIdx) {
         activeIdx = idx;
+        activeBranch = "fail";
         renderActive(false);
       }
     });
@@ -188,10 +180,12 @@
 
     mount.querySelector("[data-f11-prev]").addEventListener("click", () => {
       activeIdx = (activeIdx - 1 + FAIL11_ITEMS.length) % FAIL11_ITEMS.length;
+      activeBranch = "fail";
       renderActive(true);
     });
     mount.querySelector("[data-f11-next]").addEventListener("click", () => {
       activeIdx = (activeIdx + 1) % FAIL11_ITEMS.length;
+      activeBranch = "fail";
       renderActive(true);
     });
 
