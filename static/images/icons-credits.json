@@ -1,0 +1,22 @@
+[
+  {
+    "file": "arxiv.svg",
+    "name": "arXiv Small Logomark",
+    "source": "https://cornell.box.com/v/arxiv-logomark-small-svg",
+    "url": "https://info.arxiv.org/brand/logos.html",
+    "usage": "https://info.arxiv.org/brand/brand-guidelines.html",
+    "trademark": true
+  },
+  {
+    "file": "huggingface.svg",
+    "icon": "logos:hugging-face-icon",
+    "name": "Hugging Face",
+    "kind": "colour",
+    "source": "gilbarbara/logos@d6960edc1b7309d392c76e40d3a320df7f9ff85c",
+    "author": "Gil Barbara",
+    "licence": "CC0-1.0",
+    "url": "https://github.com/gilbarbara/logos",
+    "trademark": true,
+    "markUrl": "https://huggingface.co/"
+  }
+]
